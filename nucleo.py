@@ -1250,9 +1250,15 @@ def _gravar_log_render(comando, progresso, linhas_log, total_linhas, inicio_data
             "",
             "Tempo de cada etapa:",
         ] + progresso.resumo_tempos() + ["", "Saída do Blender (segundos desde o início | linha):"]
-        if total_linhas > len(linhas_log):
-            cab.append(f"(as primeiras {total_linhas - len(linhas_log)} linhas foram cortadas)")
-        corpo = [f"{t:9.3f} | {l}" for t, l in linhas_log]
+        # cada entrada é (t, linha) ou (t, linha, n): n linhas iguais seguidas, juntadas numa só
+        mantidas = sum(e[2] if len(e) > 2 else 1 for e in linhas_log)
+        if total_linhas > mantidas:
+            cab.append(f"(as primeiras {total_linhas - mantidas} linhas foram cortadas)")
+        corpo = []
+        for e in linhas_log:
+            corpo.append(f"{e[0]:9.3f} | {e[1]}")
+            if len(e) > 2 and e[2] > 1:
+                corpo[-1] += f"   [repetida {e[2]} vezes seguidas, até {e[3]:.3f} s]"
         return registro_erros.gravar_log_render("\n".join(cab + corpo), agora=inicio_data, pasta_logs=pasta_logs)
     except Exception:
         return None
@@ -1316,7 +1322,14 @@ def executar_blender(comando, ao_evento, origem="app_ui (Blender)", popen=None, 
             linha_limpa = linha.strip()
             ultimas_linhas.append(linha.rstrip("\r\n"))
             total_linhas += 1
-            linhas_log.append((relogio() - t0, linha.rstrip("\r\n")))
+            texto_log, agora_log = linha.rstrip("\r\n"), relogio() - t0
+            if linhas_log and texto_log and linhas_log[-1][1] == texto_log:
+                # linha igual à anterior (ex.: milhares de "Python context internal state bug"):
+                # vira uma só com a contagem, para não encher o limite do log
+                ant = linhas_log[-1]
+                linhas_log[-1] = (ant[0], ant[1], (ant[2] if len(ant) > 2 else 1) + 1, agora_log)
+            else:
+                linhas_log.append((agora_log, texto_log))
             if linha_limpa.startswith("Traceback (most recent call last)") or linha_limpa.startswith("Error: Python:"):
                 teve_traceback = True
             with trava:

@@ -80,6 +80,23 @@ def marcar_etapa(id_etapa, descricao):
     i = ETAPAS_MOTOR.index(id_etapa) + 1
     print(f"PTM_ETAPA {id_etapa} {i}/{len(ETAPAS_MOTOR)} {descricao}", flush=True)
 
+def _nodes_sempre_ligado():
+    """No Blender 5.0+ Material.use_nodes e World.use_nodes são obsoletos (os nós estão sempre ligados e
+    acessar a propriedade gera DeprecationWarning). Nas versões anteriores ela ainda é necessária."""
+    versao = getattr(bpy.app, "version", None)
+    return bool(versao) and tuple(versao) >= (5, 0, 0)
+
+def ativar_nodes(dado):
+    """Liga os nós de um Material/World só onde a propriedade ainda existe e é necessária."""
+    if not _nodes_sempre_ligado() and hasattr(dado, "use_nodes"):
+        dado.use_nodes = True
+
+def tem_nodes(dado):
+    """True se o Material/World usa nós (sem tocar em use_nodes no Blender 5.0+)."""
+    if _nodes_sempre_ligado():
+        return getattr(dado, "node_tree", None) is not None
+    return bool(getattr(dado, "use_nodes", False))
+
 def hex_para_rgba(hex_color, alpha=1.0):
     if not hex_color or not hex_color.startswith('#'): 
         return (0.36, 0.25, 0.20, alpha) # Fallback seguro tom MDF cru
@@ -127,7 +144,7 @@ def aplicar_textura_mdf_procedural(mat, cor_preenchimento_rgba):
     Aplica a textura procedural de MDF cru com fibras visíveis e relevo tátil,
     sem clarear excessivamente e sem alterar a matiz da cor base.
     """
-    mat.use_nodes = True
+    ativar_nodes(mat)
     nodes = mat.node_tree.nodes
     links = mat.node_tree.links
     nodes.clear()
@@ -205,7 +222,7 @@ def aplicar_material_acrilico_gravado(mat, cor_base_rgba=(0.95, 0.95, 0.95, 1.0)
     Cria um material difuso/esbranquiçado e fosco com relevo tátil 
     que simula a fresta e o desgaste do laser no acrílico.
     """
-    mat.use_nodes = True
+    ativar_nodes(mat)
     nodes = mat.node_tree.nodes
     links = mat.node_tree.links
     nodes.clear()
@@ -256,7 +273,7 @@ def carregar_estudio_e_hdri(caminho_blend):
         print(f">>> Carregando estúdio base: {caminho_blend}", flush=True)
         bpy.ops.wm.open_mainfile(filepath=caminho_blend)
         
-        if bpy.context.scene.world and bpy.context.scene.world.use_nodes:
+        if bpy.context.scene.world and tem_nodes(bpy.context.scene.world):
             world_node_tree = bpy.context.scene.world.node_tree
             nodes = world_node_tree.nodes
             
@@ -756,7 +773,7 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_v
         else:
             if not mat:
                 mat = bpy.data.materials.new(name=nome_mat_unico)
-                mat.use_nodes = True
+                ativar_nodes(mat)
                 nodes, links = mat.node_tree.nodes, mat.node_tree.links
 
                 if tipo_material == 'ACRILICO':
@@ -797,7 +814,7 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_v
 
         # --- APLICAÇÃO FORÇADA DE PROPRIEDADES FÍSICAS (ROUGHNESS, TRANSMISSION E IOR) ---
         # Executado SEMPRE fora do "if not mat", garantindo que materiais existentes recebam as regras ativas
-        if mat and mat.use_nodes:
+        if mat and tem_nodes(mat):
             nodes = mat.node_tree.nodes
             bsdf = nodes.get("Principled BSDF") or next((n for n in nodes if n.type == 'BSDF_GLOSSY'), None)
 
@@ -1002,7 +1019,7 @@ def processar_resina_3d(elementos_mapeados, suporte_dos_objetos, caminho_modelo_
         resina_3d_obj.data.materials.clear()
         nome_mat_resina = f"Mat_Resina_{dados_resina_pendente['nome_base']}"
         mat_resina = bpy.data.materials.new(name=nome_mat_resina)
-        mat_resina.use_nodes = True
+        ativar_nodes(mat_resina)
         nodes = mat_resina.node_tree.nodes
         bsdf = nodes.get("Principled BSDF")
         if bsdf:
