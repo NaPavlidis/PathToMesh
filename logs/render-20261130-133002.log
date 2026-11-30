@@ -1,0 +1,57 @@
+PathToMesh - registro de renderização
+Data: 2026-11-30 13:30:02
+Versão: f4ca7e7 (2026-11-28)
+Sistema: Windows 11 (10.0.26300), Python 3.14.10
+
+Início: 2026-11-30 13:30:02
+Duração total: 2.1 s
+Código de saída do Blender: 0
+Resultado: falhou
+Render automático: True  ·  Samples: 32  ·  Câmeras: Camera_Direita
+Pesos: preparação 0.116, render 0.869, final 0.015  ·  câmera: preparo 0.060, principal 0.920, freestyle 0.000, gravar 0.020  ·  Freestyle: None
+Comando: "<CAMINHO>/blender.exe" "--background" "--python" "<CAMINHO>/blender_engine.py" "--" "<CAMINHO>/mercedes MINI.svg" "<CAMINHO>/imagens 3d" "<CAMINHO>/<CONFIG>" "True" "True" "32" "False" "<CAMINHO>/kart resina.obj" "Camera_Direita" "tratar=1;merge_mm=0.5;dissolve=1;dissolve_graus=5.0;arredondar=1;bevel_mm=1.0;bevel_segmentos=5;bevel_bordas=topo;bevel_pecas=todas;suavizar=1;suavizar_graus=80.0;resolucao_curva=24"
+
+Tempo de cada etapa:
+  Abrir o estúdio base: concluida, 0.0 s
+  Ler e importar o SVG: erro, 0.2 s
+  Aplicar materiais e extrusões: pendente
+  Montar o troféu: pendente
+  Posicionar as câmeras: pendente
+  Renderizar câmera 1 de 1 (Camera_Direita): pendente
+  Gravar as imagens e fechar o Blender: pendente
+
+Saída do Blender (segundos desde o início | linha):
+    1.809 | ℹ️  blendkit: Verbose is enabled [13:30:03.955, addon_updater.py:158]
+    1.810 | ℹ️  blendkit: Read in JSON settings from file [13:30:03.956, addon_updater.py:158]
+    1.811 | ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [13:30:03.958, client_lib.py:163]
+    1.816 | Created history step 6f17246b-e126-419b-866e-fae424cb8b7c
+    1.816 | ℹ️  blendkit: Created new search history step [13:30:03.962, search.py:2799]
+    1.816 | ℹ️  blendkit: No temporarily enabled addons to clean up [13:30:03.962, download.py:465]
+    1.849 | PTM_ETAPA estudio 1/7 Abrindo o estúdio base
+    1.849 | >>> Carregando estúdio base: <CAMINHO>/<CONFIG>
+    1.849 | 00:01.797  blend            | Read blend: "<CAMINHO>/<CONFIG>"
+    1.877 | ℹ️  blendkit: No temporarily enabled addons to clean up [13:30:04.023, download.py:465]
+    1.884 | PTM_ETAPA svg 2/7 Lendo e importando o SVG
+    1.885 | >>> Analisando e importando o arquivo SVG...
+    1.888 | Traceback (most recent call last):
+    1.890 |   File "<CAMINHO>/blender_engine.py", line 1414, in <module>
+    1.890 |     processar_svg_no_blender(
+    1.890 |     ~~~~~~~~~~~~~~~~~~~~~~~~^
+    1.890 |         caminho_svg,
+    1.890 |         ^^^^^^^^^^^^
+    1.890 |     ...<8 lines>...
+    1.890 |         opcoes_malha
+    1.890 |         ^^^^^^^^^^^^
+    1.890 |     )
+    1.890 |     ^
+    1.890 |   File "<CAMINHO>/blender_engine.py", line 1364, in processar_svg_no_blender
+    1.890 |     objetos_importados = importar_e_converter_svg(caminho_temp, opcoes_malha)
+    1.890 |   File "<CAMINHO>/blender_engine.py", line 398, in importar_e_converter_svg
+    1.890 |     bpy.ops.object.select_all(action='DESELECT')
+    1.890 |     ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+    1.890 | RuntimeError: Operator bpy.ops.object.select_all.poll() failed, context is incorrect
+    1.892 | ℹ️  blendkit: Unregistering Blendkit add-on [13:30:04.039, __init__.py:3089]
+    1.893 | ℹ️  blendkit: No temporarily enabled addons to clean up [13:30:04.039, download.py:465]
+    1.980 | Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+    2.048 | 
+    2.048 | Blender quit
