@@ -26,8 +26,8 @@
   padding: var(--sm) var(--md); border-radius: var(--r); border: 0;
   color: var(--on-surface-variant); text-decoration: none;
   font-family: var(--f-corpo); font-size: 14px; line-height: 21px;
-  transition: background-color var(--t-botao) ease-out, color var(--t-botao) ease-out,
-    box-shadow var(--t-botao) ease-out, transform var(--t-botao) ease-out;
+  transition: background-color var(--t-botao) var(--t-curva), color var(--t-botao) var(--t-curva),
+    box-shadow var(--t-botao) var(--t-curva), transform var(--t-botao) var(--t-curva);
 }
 .nav-item:hover { background: var(--surface-container); color: var(--on-surface); }
 .nav-item.ativo {
@@ -44,12 +44,10 @@
   display: flex; flex-direction: column; gap: var(--xl); min-height: 100%;
 }
 #tela-catalogo { height: 100%; }
-/* transição entre telas (app.js, mostrarTela): a nova entra com fade + deslize de 8 px; com
-   movimento reduzido, só o fade. Só opacity/transform: não refaz o layout nem trava a tela. */
-.tela.entrando { animation: tela-entrar 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }   /* = --t-dur / --t-curva */
-@keyframes tela-entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes tela-esmaecer { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .tela.entrando { animation-name: tela-esmaecer; animation-duration: 120ms; } }
+/* transição entre telas (app.js, mostrarTela): a nova entra com fade + deslize de 4 px; com
+   movimento reduzido, nada anima. Só opacity/translate: não refaz o layout nem trava a tela. */
+.tela.entrando { animation: tela-entrar var(--t-dur) var(--t-curva) both; }   /* nome com prefixo "tela-": o app.js tira a classe no animationend */
+@keyframes tela-entrar { from { opacity: 0; translate: 0 var(--t-desloca); } to { opacity: 1; translate: 0 0; } }
 
 /* painéis, avisos e resultados que aparecem (o atributo hidden sai: display volta e a animação roda) */
 #analise-dados, #analise-erro, #analise-descartadas, #svg-dica, #proc-imagens, #imagem-carregando,
@@ -116,13 +114,11 @@
 .botao-icone {
   display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; cursor: pointer;
   border-radius: var(--r); background: var(--surface-container); color: var(--on-surface-variant);
-  border: 0; transition: background-color var(--t-botao) ease-out, color var(--t-botao) ease-out,
-    box-shadow var(--t-botao) ease-out, transform var(--t-botao) ease-out, opacity var(--t-botao) ease-out;
+  border: 0; transition: background-color var(--t-botao) var(--t-curva), color var(--t-botao) var(--t-curva),
+    box-shadow var(--t-botao) var(--t-curva), transform var(--t-botao) var(--t-curva), opacity var(--t-botao) var(--t-curva);
 }
 .botao-icone:hover { background: var(--surface-container-high); color: var(--on-surface); }
-.botao-icone:active:not(:disabled) { transform: scale(0.94); }
-.nav-item:active { transform: scale(0.99); }
-@media (prefers-reduced-motion: reduce) { .botao-icone:active:not(:disabled), .nav-item:active { transform: none; } }
+.botao-icone:active:not(:disabled), .nav-item:active { transform: scale(0.98); }
 .botao-icone:focus { outline: none; }
 .botao-icone:focus-visible { outline: none; box-shadow: var(--anel-foco); }
 
@@ -164,16 +160,14 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
 .avancado { margin-top: var(--sm); }
 .avancado > summary { cursor: pointer; padding: var(--xs) 0; }
 .avancado[open] > summary { margin-bottom: var(--sm); }
-/* Avançado recolhível com altura animada (Chromium/WebView2 recente: ::details-content); onde não
-   há suporte, abre e fecha direto como antes */
+/* Avançado: só fade (sem animar altura: não há salto em nenhum tamanho de janela). Chromium/WebView2
+   recente (::details-content); onde não há suporte, abre e fecha direto. Saída 180 ms. */
 @supports selector(::details-content) {
   .avancado::details-content {
-    block-size: 0; overflow: clip; opacity: 0;
-    transition: block-size var(--t-dur) var(--t-curva), opacity var(--t-dur) var(--t-curva),
-      content-visibility var(--t-dur) allow-discrete;
+    opacity: 0;
+    transition: opacity var(--t-sai) var(--t-curva), content-visibility var(--t-sai) allow-discrete;
   }
-  .avancado[open]::details-content { block-size: auto; opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { .avancado::details-content { transition: none; } }
+  .avancado[open]::details-content { opacity: 1; transition-duration: var(--t-dur); }
 }
 
 /* ---------------------------------------------------------------- análise do SVG */
@@ -235,12 +229,12 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
 .trilho {
   position: relative; flex: none; width: 100%; height: 18px; margin: 0; padding: 0;
   background: var(--surface-container-lowest); border: 0;
-  border-radius: 9999px; overflow: hidden; transition: background-color 240ms ease-out, box-shadow 240ms ease-out;
+  border-radius: 9999px; overflow: hidden; transition: background-color var(--t-dur) var(--t-curva), box-shadow var(--t-dur) var(--t-curva);
 }
 .barra {
   position: relative; height: 100%; width: 0%; background: var(--primary); border-radius: 9999px; overflow: hidden;
   /* o preenchimento desliza até a porcentagem nova (os eventos chegam várias vezes por segundo) */
-  transition: width 700ms cubic-bezier(0.25, 0.1, 0.25, 1), background-color 240ms ease-out;
+  transition: width 700ms cubic-bezier(0.25, 0.1, 0.25, 1), background-color var(--t-dur) var(--t-curva);
 }
 .barra::before, .barra::after, .trilho::after { content: ""; position: absolute; pointer-events: none; opacity: 0; }
 /* listras diagonais do preenchimento (deslocadas com transform, não com background-position) */
@@ -268,7 +262,7 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
 .trilho.concluido .barra { background: var(--success); }
 .trilho.concluido .barra::after { animation: concluir 800ms ease-out 1; }
 .trilho.erro { background: var(--error-container); }
-.trilho.erro .barra { background: var(--error); transition: background-color 240ms ease-out; }
+.trilho.erro .barra { background: var(--error); transition: background-color var(--t-dur) var(--t-curva); }
 .trilho.erro .barra::before, .trilho.erro .barra::after, .trilho.erro::after { animation: none; opacity: 0; }
 @keyframes listras { from { transform: translateX(0); } to { transform: translateX(28.28px); } }
 @keyframes brilho { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(260%); } }
@@ -285,10 +279,10 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
 .proc-textos { display: flex; flex-direction: column; gap: var(--sm); min-width: 0; }
 .logo-espera {
   flex: none; width: 168px; display: flex; flex-direction: column; align-items: center; gap: var(--sm);
-  text-align: center; opacity: 0; visibility: hidden; transition: opacity 320ms ease-out, visibility 0s linear 320ms;
+  text-align: center; opacity: 0; visibility: hidden; transition: opacity var(--t-sai) var(--t-curva), visibility 0s linear var(--t-sai);
 }
 .logo-espera .label-md { overflow-wrap: anywhere; }
-.processando.demorando .logo-espera { opacity: 1; visibility: visible; transition: opacity 320ms ease-out, visibility 0s; }
+.processando.demorando .logo-espera { opacity: 1; visibility: visible; transition: opacity var(--t-dur) var(--t-curva), visibility 0s; }
 .logo-espera-anel { position: relative; width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; }
 /* trilho da órbita (anel fixo, discreto) e a bolinha que orbita em volta do logo. A órbita é um
    bloco (span com display: block, posição absoluta) do tamanho do anel que gira inteiro; a
@@ -311,19 +305,18 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
 @keyframes respirar { 0%, 100% { transform: scale(0.92); opacity: 0.78; } 50% { transform: scale(1.04); opacity: 1; } }
 
 /* Movimento reduzido (prefers-reduced-motion: no Windows, "Efeitos de animação" desligado em
-   Configurações > Acessibilidade > Efeitos visuais; o WebView2 segue essa opção). As animações de
-   FEEDBACK continuam (listras da barra rodando, faixa indeterminada do "trabalhando", bolinha
-   orbitando o logo, ponto da etapa em andamento), só mais lentas e suaves; os enfeites (brilho que
-   passa, brilho da conclusão, logo "respirando") ficam desligados. */
+   Configurações > Acessibilidade > Efeitos visuais; o WebView2 segue essa opção): o tema.css desliga
+   todas as animações e transições (entradas, botões, brilhos, "respirar"). Só os indicadores de
+   FEEDBACK de que algo está trabalhando (listras, faixa "trabalhando", bolinha orbitando, ponto da
+   etapa) continuam, bem lentos: sem eles a tela pareceria travada. */
 @media (prefers-reduced-motion: reduce) {
-  .barra { transition: width 300ms linear, background-color 240ms linear; }
-  .trilho.rodando .barra::before { animation-duration: 2.4s; }
-  .trilho.trabalhando::after { animation-duration: 3.2s; animation-timing-function: linear; }
-  .processando.demorando .logo-orbita { animation-duration: 3.6s; }
+  .trilho.rodando .barra::before { animation-duration: 2.4s !important; animation-iteration-count: infinite !important; }
+  .trilho.trabalhando::after { animation-duration: 3.2s !important; animation-iteration-count: infinite !important; animation-timing-function: linear; }
+  .processando.demorando .logo-orbita { animation-duration: 3.6s !important; animation-iteration-count: infinite !important; }
+  .linha-tempo li[data-estado="andamento"] .marca::before { animation-duration: 2.4s !important; animation-iteration-count: infinite !important; }
   .trilho.rodando .barra::after, .trilho.concluido .barra::after,
   .processando.demorando .logo-espera-anel img { animation: none; }
   .trilho.rodando .barra::after, .trilho.concluido .barra::after { opacity: 0; }
-  .logo-espera, .processando.demorando .logo-espera { transition: opacity 160ms linear, visibility 0s; }
 }
 #proc-samples { font-variant-numeric: tabular-nums; }
 .processando .secao-linha { margin-top: var(--xl); }
@@ -348,7 +341,6 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
   content: ""; width: 8px; height: 8px; border-radius: 9999px; background: var(--primary); animation: pulsar 1.2s ease-in-out infinite;
 }
 @keyframes pulsar { 50% { opacity: 0.3; } }
-@media (prefers-reduced-motion: reduce) { .linha-tempo li[data-estado="andamento"] .marca::before { animation-duration: 2.4s; } }
 .linha-tempo li[data-estado="pulada"] { color: var(--outline); text-decoration: line-through; }
 .linha-tempo li[data-estado="erro"] { color: var(--error); font-weight: 600; }
 .linha-tempo li[data-estado="erro"] .marca { background: var(--error-container); color: var(--on-error-container); }
@@ -378,10 +370,9 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
   display: flex; flex-direction: column; gap: var(--sm); width: 100%; padding: var(--sm); text-align: left;
   background: var(--surface-container-lowest); border: 0; border-radius: var(--r);
   color: var(--on-surface); cursor: pointer; font: inherit;
-  transition: background-color var(--t-botao) ease-out, box-shadow var(--t-botao) ease-out, transform var(--t-botao) ease-out;
+  transition: background-color var(--t-botao) var(--t-curva), box-shadow var(--t-botao) var(--t-curva), transform var(--t-botao) var(--t-curva);
 }
-.galeria-item:active { transform: scale(0.99); }
-@media (prefers-reduced-motion: reduce) { .galeria-item:active { transform: none; } }
+.galeria-item:active { transform: scale(0.98); }
 .galeria-item:hover { background: var(--surface-container-high); }
 .galeria-item:focus { outline: none; }
 .galeria-item:focus-visible { outline: none; box-shadow: var(--anel-foco); }
@@ -447,7 +438,7 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
 .fundo-modal {
   position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .6);
   display: flex; align-items: center; justify-content: center; padding: var(--xl);
-  animation: entrar var(--t-dur) var(--t-curva);
+  animation: esmaecer var(--t-dur) var(--t-curva) both;
 }
 .fundo-aviso { z-index: 40; }
 /* desfoque leve do app atrás das janelas (só no WebView2/Chromium que tem backdrop-filter; senão
@@ -465,7 +456,6 @@ html.translucido .barra-topo { background: transparent; }
 html.translucido .barra-topo::after {
   background: linear-gradient(90deg, var(--surface-container-high), transparent 50%, var(--surface-container-high));
 }
-@keyframes entrar { from { opacity: 0; } to { opacity: 1; } }
 .modal {
   background: var(--surface-opaca); border: 0; border-radius: var(--r-md);
   box-shadow: 0 24px 48px rgba(0, 0, 0, .5); display: flex; flex-direction: column; max-height: 100%;
@@ -483,3 +473,38 @@ html.translucido .barra-topo::after {
 .aviso-mensagem { padding: var(--sm) var(--xl) var(--lg); white-space: pre-wrap; overflow-y: auto; user-select: text; overflow-wrap: anywhere; }
 .modal-aviso.tipo-erro .botao-principal { background: var(--error); color: var(--on-error); }
 .modal-aviso.tipo-erro .botao-principal:hover { background: var(--error-container); color: var(--on-error-container); }
+
+/* ---------------------------------------------------------------- responsivo (360 px a 1920 px; alturas a partir de 400 px)
+   Sem rolagem horizontal; barras de botões, etapas e rodapés quebram linha; as animações não mudam. */
+.etapas { flex-wrap: wrap; row-gap: var(--sm); }
+.cartao-rodape, .modal-rodape { flex-wrap: wrap; }
+.linha-campo { flex-wrap: wrap; }
+.linha-campo .campo { flex: 1 1 160px; min-width: 0; }
+.campo-curto { width: min(140px, 100%); }
+.tela, .modal-rolagem { overflow-wrap: anywhere; }
+.headline-lg { font-size: clamp(22px, calc(16px + 1.2vw), 28px); line-height: 1.22; }
+.tela { padding: clamp(14px, 3vw, 32px); }
+.galeria-grade { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+.fundo-modal { padding: clamp(8px, 2.5vw, 24px); }
+.modal-aviso, .modal-config { width: min(640px, 100%); }
+.proc-cab { flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .corpo { flex-direction: column; }
+  .lateral { width: 100%; flex: none; max-height: 40%; padding: var(--md) var(--lg); gap: var(--md); }
+  .lateral-topo { gap: var(--md); }
+  .lateral-titulo, .lateral-rodape { display: none; }
+  .navegacao { flex-direction: row; flex-wrap: wrap; }
+  .nav-legenda { display: none; }
+  .etapa-linha { width: clamp(16px, 6vw, 80px); }
+  .cab-com-acao { flex-wrap: wrap; }
+  .cartao { padding: var(--lg); }
+  .botao { white-space: normal; }
+  .logo-espera { width: 100%; flex-direction: row; justify-content: center; }
+}
+@media (max-height: 500px) {
+  .barra-topo { height: 48px; }
+  .logo { height: 36px; }
+  .logo.largo { height: 28px; }
+  .tela { gap: var(--lg); }
+}

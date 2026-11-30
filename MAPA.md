@@ -9,7 +9,7 @@
 | `app_web.py` | API da interface web (`configuracoes`/`salvar_configuracoes` levam `malha`) | — |
 | `ui_web/index.html`, `app.js` | Mesmas opções no cartão "Renderização" (ids `cfg-malha-*`, `<details class="avancado">`); `CAMPOS_MALHA`, `preencherMalha`, `lerMalha` | Campos da malha na tela web |
 
-**Transições da interface web:** tokens em `ui_web/tema.css` (`--t-dur` 200 ms, `--t-curva`, `--t-desloca` 8 px, `--t-botao` 140 ms, `--anim-entrada`; reduced-motion zera o deslize). Telas: `.tela.entrando` (estilo.css, ligado por `mostrarTela`); painéis, avisos e modais animam sozinhos ao sair do `hidden`; o Avançado usa `::details-content`. Só CSS (o JS não muda); o PathDraw usa os mesmos valores. Teste: `testar_transicoes_suaves.py`.
+**Transições da interface web:** tokens em `ui_web/tema.css` (`--t-dur` 280 ms entrada, `--t-sai` 180 ms, `--t-curva` cubic-bezier(.4,0,.2,1), `--t-desloca` 4 px, `--t-botao` 160 ms, `--anim-entrada`; reduced-motion desliga todas as animações e transições). Só opacity/translate: nada anima altura. Telas: `.tela.entrando` (estilo.css, ligado por `mostrarTela`); painéis, avisos e modais animam sozinhos ao sair do `hidden`; o Avançado usa só fade em `::details-content`. Responsivo: bloco no fim do `estilo.css` (≤760 px a lateral vira faixa no topo; ≤500 px de altura cabeçalho menor) e `launcher.css` (≤560 px). Teste: `/root/co/testes/pathtomesh/testar_animacoes_responsivas.py`.
 
 `tratar` e `arredondar` (bevel) são independentes e ambos desligados por padrão; só-bevel não faz limpeza/dissolve/normais.
 
