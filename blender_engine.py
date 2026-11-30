@@ -392,10 +392,16 @@ def analisar_e_preparar_svg(caminho_svg):
     
     return caminho_temp, dados_extraidos, imagens_disponiveis
 
+def desselecionar_tudo():
+    # bpy.ops.object.select_all falha ("context is incorrect") em --background no Blender 5.x,
+    # sem janela/área 3D. Via API direta a seleção é a mesma e não depende do contexto.
+    for ob in bpy.context.view_layer.objects:
+        ob.select_set(False)
+
 def importar_e_converter_svg(caminho_temp, opcoes_malha=None):
     opcoes_malha = malha_logica.normalizar(opcoes_malha)
     objetos_antes = set(bpy.context.scene.objects)
-    bpy.ops.object.select_all(action='DESELECT')
+    desselecionar_tudo()
     bpy.ops.import_curve.svg(filepath=caminho_temp)
     objetos_importados = list(set(bpy.context.scene.objects) - objetos_antes)
     
@@ -446,7 +452,7 @@ def _aplicar_modificador(obj, mod):
     conferido. Se o operador falhar ou o modificador continuar na pilha, loga o erro e usa a malha
     avaliada (depsgraph), sem engolir o problema."""
     nome_obj, nome_mod = obj.name, mod.name
-    bpy.ops.object.select_all(action='DESELECT')
+    desselecionar_tudo()
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
     bpy.context.view_layer.update()
@@ -714,7 +720,7 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_v
             obj.location.z = altura_alvo_z
             suporte_dos_objetos[obj.name] = objeto_abaixo.name if objeto_abaixo else None
         
-        bpy.ops.object.select_all(action='DESELECT')
+        desselecionar_tudo()
         obj.select_set(True)
         bpy.context.view_layer.update()
 
@@ -731,7 +737,7 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_v
             _aplicar_modificador(obj, mod_solidify)
 
             # Garante que as coordenadas procedurais leiam a escala 1:1 real
-            bpy.ops.object.select_all(action='DESELECT')
+            desselecionar_tudo()
             obj.select_set(True)
             bpy.context.view_layer.objects.active = obj
             bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
@@ -918,7 +924,7 @@ def processar_mdf_costas(elementos_mapeados, pecas_corpo, suporte_dos_objetos):
             obj_costas.hide_set(False)
             obj_costas.hide_viewport = False
             
-            bpy.ops.object.select_all(action='DESELECT')
+            desselecionar_tudo()
             obj_costas.select_set(True)
             bpy.context.view_layer.objects.active = obj_costas
             bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
@@ -1032,7 +1038,7 @@ def processar_resina_3d(elementos_mapeados, suporte_dos_objetos, caminho_modelo_
         resina_3d_obj.data.materials.append(mat_resina)
         resina_3d_obj.hide_set(False)
         resina_3d_obj.hide_viewport = False
-        bpy.ops.object.select_all(action='DESELECT')
+        desselecionar_tudo()
         resina_3d_obj.select_set(True)
         bpy.context.view_layer.objects.active = resina_3d_obj
         bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
