@@ -1,0 +1,374 @@
+PathToMesh - registro de renderização
+Data: 2026-11-30 11:15:09
+Versão: f4ca7e7 (2026-11-28)
+Sistema: Windows 11 (10.0.26300), Python 3.14.10
+
+Início: 2026-11-30 11:15:09
+Duração total: 24.9 s
+Código de saída do Blender: 0
+Resultado: sucesso
+Render automático: True  ·  Samples: 32  ·  Câmeras: Camera_Direita
+Pesos: preparação 0.098, render 0.890, final 0.012  ·  câmera: preparo 0.050, principal 0.758, freestyle 0.176, gravar 0.017  ·  Freestyle: True
+Comando: "<CAMINHO>/blender.exe" "--background" "--python" "<CAMINHO>/blender_engine.py" "--" "<CAMINHO>/M3.svg" "<CAMINHO>/imagens 3d" "<CAMINHO>/<CONFIG>" "True" "True" "32" "False" "<CAMINHO>/kart resina.obj" "Camera_Direita" "tratar=1;merge_mm=0.5;dissolve=1;dissolve_graus=5.0;arredondar=1;bevel_mm=1.0;bevel_segmentos=5;bevel_bordas=topo;bevel_pecas=todas;suavizar=1;suavizar_graus=80.0;resolucao_curva=24"
+
+Tempo de cada etapa:
+  Abrir o estúdio base: concluida, 0.0 s
+  Ler e importar o SVG: concluida, 0.1 s
+  Aplicar materiais e extrusões: concluida, 1.1 s
+  Montar o troféu: concluida, 0.0 s
+  Posicionar as câmeras: concluida, 0.0 s
+  Renderizar câmera 1 de 1 (Camera_Direita): concluida, 22.0 s (até a 1ª sample 0.5 s; samples 0→32/32 em 15.0 s; Freestyle 32/32 samples em 5.4 s; depois da última sample 0.3 s)
+  Gravar as imagens e fechar o Blender: concluida, 0.2 s
+
+Saída do Blender (segundos desde o início | linha):
+    1.502 | PTM_ETAPA estudio 1/7 Abrindo o estúdio base
+    1.502 | >>> Carregando estúdio base: <CAMINHO>/<CONFIG>
+    1.502 | 00:01.453  blend            | Read blend: "<CAMINHO>/<CONFIG>"
+    1.515 | PTM_ETAPA svg 2/7 Lendo e importando o SVG
+    1.515 | >>> Analisando e importando o arquivo SVG...
+    1.587 | PTM_ETAPA materiais 3/7 Aplicando materiais, texturas e extrusões
+    1.588 | >>> Aplicando materiais, texturas e extrusões...
+    1.593 | >>> Bevel trofeu_shape_1.001: arredondar=ligado | tipo BASE (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 9.0000 mm, real 9.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 4 | vértices antes 8
+    1.595 | >>> Bevel trofeu_shape_1.001: vértices depois 28 (antes 8) | faces 26 (antes 6) | aplicado: sim
+    1.597 | >>> Malha trofeu_shape_1.001: vértices/faces antes 8/8 | limpeza 8/8 | dissolve 8/6 | bevel 28/26 (4 arestas, 1.00 mm) | final 28/26
+    1.603 | >>> Bevel trofeu_shape_2.001: arredondar=ligado | tipo BASE (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 9.0000 mm, real 9.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 4 | vértices antes 8
+    1.605 | >>> Bevel trofeu_shape_2.001: vértices depois 28 (antes 8) | faces 26 (antes 6) | aplicado: sim
+    1.607 | >>> Malha trofeu_shape_2.001: vértices/faces antes 8/8 | limpeza 8/8 | dissolve 8/6 | bevel 28/26 (4 arestas, 1.00 mm) | final 28/26
+    1.613 | >>> Bevel trofeu_shape_3.001: arredondar=ligado | tipo BASE (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 9.0000 mm, real 9.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 4 | vértices antes 8
+    1.615 | >>> Bevel trofeu_shape_3.001: vértices depois 28 (antes 8) | faces 26 (antes 6) | aplicado: sim
+    1.617 | >>> Malha trofeu_shape_3.001: vértices/faces antes 8/8 | limpeza 8/8 | dissolve 8/6 | bevel 28/26 (4 arestas, 1.00 mm) | final 28/26
+    1.623 | >>> Bevel trofeu_shape_4.001: arredondar=ligado | tipo ADESIVO (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 0.5000 mm, real 0.5100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0004080 (unid. Blender) = 0.4080 mm | arestas selecionadas 4 | vértices antes 8
+    1.625 | >>> Bevel trofeu_shape_4.001: vértices depois 28 (antes 8) | faces 26 (antes 6) | aplicado: sim
+    1.627 | >>> Malha trofeu_shape_4.001: vértices/faces antes 8/8 | limpeza 8/8 | dissolve 8/6 | bevel 28/26 (4 arestas, 0.41 mm) | final 28/26
+    1.764 | >>> Bevel trofeu_shape_5.001: arredondar=ligado | tipo MDF (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 3.0000 mm, real 3.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 453 | vértices antes 3307
+    1.803 | >>> Bevel trofeu_shape_5.001: vértices depois 3264 (antes 999) | faces 2694 (antes 429) | aplicado: sim
+    1.817 | >>> Malha trofeu_shape_5.001: vértices/faces antes 5150/7745 | limpeza 3307/4816 | dissolve 999/429 | bevel 3264/2694 (453 arestas, 1.00 mm) | final 3264/4056
+    1.844 | >>> Bevel trofeu_shape_6.001: arredondar=ligado | tipo MDF (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 3.0000 mm, real 6.0000 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 112 | vértices antes 483
+    1.853 | >>> Bevel trofeu_shape_6.001: vértices depois 810 (antes 229) | faces 684 (antes 105) | aplicado: sim
+    1.858 | >>> Malha trofeu_shape_6.001: vértices/faces antes 982/1477 | limpeza 483/744 | dissolve 229/105 | bevel 810/684 (112 arestas, 1.00 mm) | final 810/965
+    1.865 | >>> Bevel trofeu_shape_7.001: arredondar=ligado | tipo MDF (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 3.0000 mm, real 3.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 3 | vértices antes 6
+    1.867 | >>> Bevel trofeu_shape_7.001: vértices depois 21 (antes 6) | faces 20 (antes 5) | aplicado: sim
+    1.869 | >>> Malha trofeu_shape_7.001: vértices/faces antes 54/77 | limpeza 6/5 | dissolve 6/5 | bevel 21/20 (3 arestas, 1.00 mm) | final 21/20
+    1.912 | >>> Bevel trofeu_shape_8.001: arredondar=ligado | tipo MDF (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 3.0000 mm, real 3.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 272 | vértices antes 1277
+    1.939 | >>> Bevel trofeu_shape_8.001: vértices depois 1914 (antes 554) | faces 1602 (antes 242) | aplicado: sim
+    1.949 | >>> Malha trofeu_shape_8.001: vértices/faces antes 2154/3239 | limpeza 1277/1925 | dissolve 554/242 | bevel 1914/1602 (272 arestas, 1.00 mm) | final 1914/2299
+    1.973 | >>> Bevel trofeu_shape_9.001: arredondar=ligado | tipo MDF (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 3.0000 mm, real 3.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 194 | vértices antes 810
+    1.988 | >>> Bevel trofeu_shape_9.001: vértices depois 1368 (antes 398) | faces 1109 (antes 139) | aplicado: sim
+    1.995 | >>> Malha trofeu_shape_9.001: vértices/faces antes 1014/1529 | limpeza 810/1172 | dissolve 398/139 | bevel 1368/1109 (194 arestas, 1.00 mm) | final 1368/1687
+    2.057 | >>> Bevel trofeu_shape_10.001: arredondar=ligado | tipo ACRILICO (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 1.0000 mm, real 1.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0008080 (unid. Blender) = 0.8080 mm | arestas selecionadas 378 | vértices antes 2129
+    2.095 | >>> Bevel trofeu_shape_10.001: vértices depois 2676 (antes 761) | faces 2219 (antes 304) | aplicado: sim
+    2.106 | >>> Malha trofeu_shape_10.001: vértices/faces antes 2550/3853 | limpeza 2129/3153 | dissolve 761/304 | bevel 2676/2219 (378 arestas, 0.81 mm) | final 2676/3228
+    2.184 | >>> Bevel trofeu_shape_11.001: arredondar=ligado | tipo MDF (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 3.0000 mm, real 3.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 397 | vértices antes 1929
+    2.220 | >>> Bevel trofeu_shape_11.001: vértices depois 2790 (antes 780) | faces 2376 (antes 366) | aplicado: sim
+    2.233 | >>> Malha trofeu_shape_11.001: vértices/faces antes 4946/7431 | limpeza 1929/2992 | dissolve 780/366 | bevel 2790/2376 (397 arestas, 1.00 mm) | final 2790/3407
+    2.488 | >>> Bevel trofeu_shape_12.001: arredondar=ligado | tipo ACRILICO (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 1.0000 mm, real 1.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0008080 (unid. Blender) = 0.8080 mm | arestas selecionadas 751 | vértices antes 4993
+    2.650 | >>> Bevel trofeu_shape_12.001: vértices depois 5289 (antes 1512) | faces 4265 (antes 500) | aplicado: sim
+    2.677 | >>> Malha trofeu_shape_12.001: vértices/faces antes 6628/9942 | limpeza 4993/7133 | dissolve 1512/500 | bevel 5289/4265 (751 arestas, 0.81 mm) | final 5289/6490
+    2.678 | PTM_ETAPA montagem 4/7 Montando o troféu (corpo, costas e resina)
+    2.678 | Troféu base montado e alinhado com sucesso!
+    2.678 | PTM_ETAPA cameras 5/7 Posicionando as câmeras
+    2.679 | PTM_ETAPA render 6/7 Renderizando as câmeras
+    2.679 | PTM_PLANO 32 1 Camera_Direita
+    2.680 | PTM_PASSADAS principal,freestyle
+    2.680 | PTM_CAMERA 1/1 Camera_Direita
+    2.680 | >>> Renderizando câmera: Camera_Direita via Cycles...
+    2.681 | PTM_RENDER_INICIO
+    2.687 | PTM_STATS Mem: 0M | Synchronizing object | Light.002
+    2.687 | PTM_STATS Mem: 0M | Synchronizing object | Circle
+    2.687 | PTM_STATS Mem: 0M | Synchronizing object | trofeu_shape_6.001
+    2.687 | PTM_STATS Mem: 0M | Synchronizing object | trofeu_shape_5.001
+    2.687 | PTM_STATS Mem: 0M | Synchronizing object | trofeu_shape_12.001
+    2.687 | PTM_STATS Mem: 0M | Synchronizing object | trofeu_shape_10.001
+    2.687 | PTM_STATS Mem: 0M | Synchronizing object | trofeu_shape_11.001
+    2.689 | PTM_STATS Mem: 0M | Initializing
+    2.690 | PTM_STATS Mem: 0M | Waiting for render to start
+    2.690 | PTM_STATS Mem: 0M | Updating Scene
+    2.690 | PTM_STATS Mem: 0M | Updating Shaders
+    2.690 | PTM_STATS Mem: 0M | Loading render kernels (may take a few minutes the first time)
+    2.693 | PTM_STATS Mem: 1M | Updating Procedurals
+    2.693 | PTM_STATS Mem: 1M | Updating Background
+    2.693 | PTM_STATS Mem: 1M | Updating Scene Attribute
+    2.693 | PTM_STATS Mem: 1M | Updating Camera
+    2.693 | PTM_STATS Mem: 1M | Updating Meshes Flags
+    2.693 | PTM_STATS Mem: 1M | Updating Objects
+    2.693 | PTM_STATS Mem: 1M | Updating Objects | Copying Transformations to device
+    2.693 | PTM_STATS Mem: 1M | Updating Particle Systems
+    2.693 | PTM_STATS Mem: 1M | Updating Particle Systems | Copying Particles to device
+    2.693 | PTM_STATS Mem: 1M | Updating Meshes
+    2.693 | PTM_STATS Mem: 1M | Updating Objects | Applying Static Transformations
+    2.696 | PTM_STATS Mem: 1M | Updating Scene BVH | Building
+    2.696 | PTM_STATS Mem: 1M | Updating Scene BVH | Building BVH
+    2.696 | PTM_STATS Mem: 2M | Updating Scene BVH | Building BVH 0%
+    2.698 | PTM_STATS Mem: 3M | Updating Scene BVH | Copying BVH to device
+    2.698 | PTM_STATS Mem: 3M | Updating Mesh | Computing attributes
+    2.699 | PTM_STATS Mem: 3M | Updating Mesh | Copying Attributes to device
+    2.699 | PTM_STATS Mem: 4M | Updating Mesh | Computing normals
+    2.699 | PTM_STATS Mem: 4M | Updating Mesh | Copying Mesh to device
+    2.699 | PTM_STATS Mem: 4M | Updating Objects Flags
+    2.699 | PTM_STATS Mem: 4M | Updating Primitive Offsets
+    2.699 | PTM_STATS Mem: 4M | Updating Images
+    2.699 | PTM_STATS Mem: 4M | Updating Images | Loading M3_ImgID1.png
+    2.699 | PTM_STATS Mem: 4M | Updating Images | Loading brown_photostudio_01_4k.exr
+    2.820 | PTM_STATS Mem: 134M | Updating Volume
+    2.820 | PTM_STATS Mem: 134M | Updating Camera Volume
+    2.820 | PTM_STATS Mem: 134M | Updating Lookup Tables
+    2.820 | PTM_STATS Mem: 134M | Updating Lights
+    2.820 | PTM_STATS Mem: 134M | Updating Lights | Importance map
+    3.144 | PTM_STATS Mem: 198M | Updating Lights | Computing tree
+    3.144 | PTM_STATS Mem: 198M | Updating Integrator
+    3.144 | PTM_STATS Mem: 198M | Updating Film
+    3.144 | PTM_STATS Mem: 198M | Updating Lookup Tables
+    3.145 | PTM_STATS Mem: 198M | Updating Baking
+    3.145 | PTM_STATS Mem: 198M | Updating Device | Writing constant memory
+    3.145 | PTM_STATS Mem: 198M | Loading denoising kernels (may take a few minutes the first time)
+    3.145 | PTM_SAMPLES 0 32 principal
+    3.145 | PTM_STATS Mem: 198M | Sample 0/32
+    3.540 | PTM_SAMPLES 1 32 principal 12.25
+    3.541 | PTM_STATS Remaining: 00:12.25 | Mem: 276M | Sample 1/32
+   18.186 | PTM_SAMPLES 32 32 principal
+   18.186 | PTM_STATS Mem: 276M | Sample 32/32
+   18.186 | PTM_STATS Mem: 276M | Finished
+   18.275 | PTM_PASSADA freestyle
+   18.276 | PTM_STATS Freestyle: Mesh loading
+   18.510 | Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+   18.510 | Warning: degenerated triangle detected, correcting   [repetida 3 vezes seguidas, até 18.514 s]
+   18.517 | Warning: edge 1307 - 1310 appears twice, correcting
+   18.517 | Warning: edge 1310 - 1311 appears twice, correcting
+   18.517 | Warning: degenerated triangle detected, correcting
+   18.517 | Warning: edge 1311 - 1310 appears twice, correcting
+   18.517 | Warning: edge 1310 - 1307 appears twice, correcting
+   18.518 | Warning: edge 1 - 2 appears twice, correcting
+   18.522 | Warning: degenerated triangle detected, correcting   [repetida 14 vezes seguidas, até 18.523 s]
+   18.523 | Warning: edge 1380 - 1381 appears twice, correcting
+   18.523 | Warning: degenerated triangle detected, correcting
+   18.523 | Warning: edge 1381 - 1380 appears twice, correcting
+   18.523 | Warning: degenerated triangle detected, correcting
+   18.524 | Warning: edge 1157 - 1380 appears twice, correcting
+   18.525 | Warning: edge 1380 - 1157 appears twice, correcting
+   18.530 | Warning: edge 2450 - 2210 appears twice, correcting
+   18.534 | Warning: degenerated triangle detected, correcting   [repetida 33 vezes seguidas, até 18.535 s]
+   18.535 | Warning: edge 1495 - 1496 appears twice, correcting
+   18.535 | Warning: degenerated triangle detected, correcting   [repetida 3 vezes seguidas, até 18.535 s]
+   18.535 | Warning: edge 1496 - 1495 appears twice, correcting
+   18.536 | Warning: edge 54 - 51 appears twice, correcting
+   18.536 | Warning: edge 22 - 21 appears twice, correcting
+   18.537 | Warning: edge 2137 - 2614 appears twice, correcting
+   18.537 | Warning: edge 1796 - 2472 appears twice, correcting
+   18.537 | Warning: edge 42 - 43 appears twice, correcting
+   18.537 | Warning: edge 43 - 46 appears twice, correcting
+   18.537 | Warning: edge 46 - 48 appears twice, correcting
+   18.537 | Warning: edge 48 - 54 appears twice, correcting
+   18.537 | Warning: edge 2472 - 1796 appears twice, correcting
+   18.537 | Warning: edge 33 - 35 appears twice, correcting
+   18.537 | Warning: edge 35 - 27 appears twice, correcting
+   18.537 | Warning: edge 27 - 25 appears twice, correcting
+   18.537 | Warning: edge 25 - 22 appears twice, correcting
+   18.537 | Warning: edge 2622 - 1354 appears twice, correcting
+   18.537 | Warning: edge 1354 - 1352 appears twice, correcting
+   18.537 | Warning: edge 1352 - 1350 appears twice, correcting
+   18.537 | Warning: edge 1350 - 1348 appears twice, correcting
+   18.537 | Warning: edge 1348 - 1346 appears twice, correcting
+   18.537 | Warning: edge 1346 - 1345 appears twice, correcting
+   18.538 | Warning: edge 1345 - 2624 appears twice, correcting
+   18.538 | Warning: edge 2624 - 2741 appears twice, correcting
+   18.539 | Warning: degenerated triangle detected, correcting   [repetida 16 vezes seguidas, até 18.540 s]
+   18.540 | Warning: edge 341 - 339 appears twice, correcting
+   18.540 | Warning: degenerated triangle detected, correcting
+   18.540 | Warning: edge 339 - 341 appears twice, correcting
+   18.540 | Warning: degenerated triangle detected, correcting   [repetida 48 vezes seguidas, até 18.543 s]
+   18.543 | Warning: edge 2817 - 2816 appears twice, correcting
+   18.543 | Warning: degenerated triangle detected, correcting   [repetida 3 vezes seguidas, até 18.543 s]
+   18.543 | Warning: edge 2816 - 2817 appears twice, correcting
+   18.543 | Warning: degenerated triangle detected, correcting   [repetida 32 vezes seguidas, até 18.546 s]
+   18.546 | Warning: edge 341 - 340 appears twice, correcting
+   18.546 | Warning: edge 342 - 341 appears twice, correcting
+   18.546 | Warning: degenerated triangle detected, correcting
+   18.546 | Warning: edge 341 - 342 appears twice, correcting
+   18.546 | Warning: edge 340 - 341 appears twice, correcting
+   18.546 | Warning: degenerated triangle detected, correcting
+   18.546 | Warning: edge 319 - 318 appears twice, correcting
+   18.546 | Warning: degenerated triangle detected, correcting   [repetida 7 vezes seguidas, até 18.546 s]
+   18.546 | Warning: edge 318 - 319 appears twice, correcting
+   18.546 | Warning: degenerated triangle detected, correcting   [repetida 21 vezes seguidas, até 18.547 s]
+   18.547 | Warning: edge 3402 - 3401 appears twice, correcting
+   18.547 | Warning: degenerated triangle detected, correcting   [repetida 3 vezes seguidas, até 18.547 s]
+   18.547 | Warning: edge 3401 - 3402 appears twice, correcting
+   18.547 | Warning: degenerated triangle detected, correcting   [repetida 6 vezes seguidas, até 18.547 s]
+   18.547 | Warning: edge 339 - 343 appears twice, correcting
+   18.547 | Warning: degenerated triangle detected, correcting
+   18.547 | Warning: edge 343 - 339 appears twice, correcting
+   18.547 | Warning: degenerated triangle detected, correcting   [repetida 2 vezes seguidas, até 18.547 s]
+   18.549 | Warning: edge 317 - 318 appears twice, correcting
+   18.549 | Warning: edge 318 - 4060 appears twice, correcting
+   18.549 | Warning: edge 339 - 340 appears twice, correcting
+   18.549 | Warning: edge 2 - 4570 appears twice, correcting
+   18.549 | Warning: edge 4570 - 9 appears twice, correcting
+   18.549 | Warning: edge 9 - 2 appears twice, correcting
+   18.549 | Warning: edge 2 - 4570 appears twice, correcting
+   18.549 | Warning: edge 9 - 11 appears twice, correcting
+   18.549 | Warning: edge 11 - 2 appears twice, correcting
+   18.549 | Warning: edge 2 - 9 appears twice, correcting
+   18.549 | Warning: edge 0 - 2 appears twice, correcting
+   18.550 | Warning: edge 4570 - 0 appears twice, correcting
+   18.551 | Warning: edge 340 - 339 appears twice, correcting
+   18.551 | Warning: edge 4060 - 318 appears twice, correcting
+   18.551 | Warning: edge 318 - 317 appears twice, correcting
+   18.553 | PTM_STATS Freestyle: View map creation
+   18.661 | PTM_STATS Freestyle: Visibility computations 0%
+   18.662 | PTM_STATS Freestyle: Visibility computations 1%
+   18.663 | PTM_STATS Freestyle: Visibility computations 2%
+   18.664 | PTM_STATS Freestyle: Visibility computations 3%
+   18.665 | PTM_STATS Freestyle: Visibility computations 4%
+   18.665 | PTM_STATS Freestyle: Visibility computations 5%
+   18.666 | PTM_STATS Freestyle: Visibility computations 6%
+   18.667 | PTM_STATS Freestyle: Visibility computations 7%
+   18.667 | PTM_STATS Freestyle: Visibility computations 8%
+   18.668 | PTM_STATS Freestyle: Visibility computations 9%
+   18.668 | PTM_STATS Freestyle: Visibility computations 10%
+   18.669 | PTM_STATS Freestyle: Visibility computations 11%
+   18.669 | PTM_STATS Freestyle: Visibility computations 12%
+   18.670 | PTM_STATS Freestyle: Visibility computations 13%
+   18.671 | PTM_STATS Freestyle: Visibility computations 14%
+   18.672 | PTM_STATS Freestyle: Visibility computations 15%
+   18.673 | PTM_STATS Freestyle: Visibility computations 16%
+   18.674 | PTM_STATS Freestyle: Visibility computations 17%
+   18.675 | PTM_STATS Freestyle: Visibility computations 18%
+   18.677 | PTM_STATS Freestyle: Visibility computations 19%
+   18.678 | PTM_STATS Freestyle: Visibility computations 20%
+   18.679 | PTM_STATS Freestyle: Visibility computations 21%
+   18.680 | PTM_STATS Freestyle: Visibility computations 22%
+   18.682 | PTM_STATS Freestyle: Visibility computations 23%
+   18.683 | PTM_STATS Freestyle: Visibility computations 24%
+   18.684 | PTM_STATS Freestyle: Visibility computations 25%
+   18.685 | PTM_STATS Freestyle: Visibility computations 26%
+   18.685 | PTM_STATS Freestyle: Visibility computations 27%
+   18.686 | PTM_STATS Freestyle: Visibility computations 28%
+   18.687 | PTM_STATS Freestyle: Visibility computations 29%
+   18.688 | PTM_STATS Freestyle: Visibility computations 30%
+   18.689 | PTM_STATS Freestyle: Visibility computations 31%
+   18.690 | PTM_STATS Freestyle: Visibility computations 32%
+   18.690 | PTM_STATS Freestyle: Visibility computations 33%
+   18.691 | PTM_STATS Freestyle: Visibility computations 34%
+   18.692 | PTM_STATS Freestyle: Visibility computations 35%
+   18.693 | PTM_STATS Freestyle: Visibility computations 36%
+   18.694 | PTM_STATS Freestyle: Visibility computations 37%
+   18.695 | PTM_STATS Freestyle: Visibility computations 38%
+   18.696 | PTM_STATS Freestyle: Visibility computations 39%
+   18.697 | PTM_STATS Freestyle: Visibility computations 40%
+   18.698 | PTM_STATS Freestyle: Visibility computations 41%
+   18.699 | PTM_STATS Freestyle: Visibility computations 42%
+   18.700 | PTM_STATS Freestyle: Visibility computations 43%
+   18.702 | PTM_STATS Freestyle: Visibility computations 44%
+   18.702 | PTM_STATS Freestyle: Visibility computations 45%
+   18.702 | PTM_STATS Freestyle: Visibility computations 46%
+   18.703 | PTM_STATS Freestyle: Visibility computations 47%
+   18.703 | PTM_STATS Freestyle: Visibility computations 48%
+   18.704 | PTM_STATS Freestyle: Visibility computations 49%
+   18.704 | PTM_STATS Freestyle: Visibility computations 50%
+   18.705 | PTM_STATS Freestyle: Visibility computations 51%
+   18.705 | PTM_STATS Freestyle: Visibility computations 52%
+   18.706 | PTM_STATS Freestyle: Visibility computations 53%
+   18.706 | PTM_STATS Freestyle: Visibility computations 54%
+   18.707 | PTM_STATS Freestyle: Visibility computations 55%
+   18.708 | PTM_STATS Freestyle: Visibility computations 56%
+   18.708 | PTM_STATS Freestyle: Visibility computations 57%
+   18.709 | PTM_STATS Freestyle: Visibility computations 58%
+   18.710 | PTM_STATS Freestyle: Visibility computations 59%
+   18.711 | PTM_STATS Freestyle: Visibility computations 60%
+   18.711 | PTM_STATS Freestyle: Visibility computations 61%
+   18.712 | PTM_STATS Freestyle: Visibility computations 62%
+   18.713 | PTM_STATS Freestyle: Visibility computations 63%
+   18.714 | PTM_STATS Freestyle: Visibility computations 64%
+   18.715 | PTM_STATS Freestyle: Visibility computations 65%
+   18.716 | PTM_STATS Freestyle: Visibility computations 66%
+   18.717 | PTM_STATS Freestyle: Visibility computations 67%
+   18.718 | PTM_STATS Freestyle: Visibility computations 68%
+   18.719 | PTM_STATS Freestyle: Visibility computations 69%
+   18.720 | PTM_STATS Freestyle: Visibility computations 70%
+   18.720 | PTM_STATS Freestyle: Visibility computations 71%
+   18.721 | PTM_STATS Freestyle: Visibility computations 72%
+   18.722 | PTM_STATS Freestyle: Visibility computations 73%
+   18.723 | PTM_STATS Freestyle: Visibility computations 74%
+   18.724 | PTM_STATS Freestyle: Visibility computations 75%
+   18.726 | PTM_STATS Freestyle: Visibility computations 76%
+   18.727 | PTM_STATS Freestyle: Visibility computations 77%
+   18.728 | PTM_STATS Freestyle: Visibility computations 78%
+   18.728 | PTM_STATS Freestyle: Visibility computations 79%
+   18.729 | PTM_STATS Freestyle: Visibility computations 80%
+   18.730 | PTM_STATS Freestyle: Visibility computations 81%
+   18.731 | PTM_STATS Freestyle: Visibility computations 82%
+   18.732 | PTM_STATS Freestyle: Visibility computations 83%
+   18.733 | PTM_STATS Freestyle: Visibility computations 84%
+   18.734 | PTM_STATS Freestyle: Visibility computations 85%
+   18.735 | PTM_STATS Freestyle: Visibility computations 86%
+   18.735 | PTM_STATS Freestyle: Visibility computations 87%
+   18.736 | PTM_STATS Freestyle: Visibility computations 88%
+   18.737 | PTM_STATS Freestyle: Visibility computations 89%
+   18.738 | PTM_STATS Freestyle: Visibility computations 90%
+   18.739 | PTM_STATS Freestyle: Visibility computations 91%
+   18.739 | PTM_STATS Freestyle: Visibility computations 92%
+   18.740 | PTM_STATS Freestyle: Visibility computations 93%
+   18.741 | PTM_STATS Freestyle: Visibility computations 94%
+   18.741 | PTM_STATS Freestyle: Visibility computations 95%
+   18.742 | PTM_STATS Freestyle: Visibility computations 96%
+   18.743 | PTM_STATS Freestyle: Visibility computations 97%
+   18.744 | PTM_STATS Freestyle: Visibility computations 98%
+   18.744 | PTM_STATS Freestyle: Visibility computations 99%
+   18.745 | PTM_STATS Freestyle: Visibility computations 100%
+   18.761 | PTM_STATS Freestyle: Stroke rendering
+   18.952 | PTM_STATS Mem: 0M | Synchronizing object | 0ffffffffOB
+   18.953 | PTM_STATS Mem: 0M | Initializing
+   18.953 | PTM_STATS Mem: 0M | Waiting for render to start
+   18.953 | PTM_STATS Mem: 0M | Updating Scene
+   18.953 | PTM_STATS Mem: 0M | Updating Shaders
+   18.953 | PTM_STATS Mem: 0M | Loading render kernels (may take a few minutes the first time)
+   18.953 | PTM_STATS Mem: 1M | Updating Procedurals
+   18.953 | PTM_STATS Mem: 1M | Updating Background
+   18.953 | PTM_STATS Mem: 1M | Updating Scene Attribute
+   18.953 | PTM_STATS Mem: 1M | Updating Camera
+   18.953 | PTM_STATS Mem: 1M | Updating Meshes Flags
+   18.953 | PTM_STATS Mem: 1M | Updating Objects
+   18.953 | PTM_STATS Mem: 1M | Updating Objects | Copying Transformations to device
+   18.953 | PTM_STATS Mem: 1M | Updating Particle Systems
+   18.954 | PTM_STATS Mem: 1M | Updating Particle Systems | Copying Particles to device
+   18.954 | PTM_STATS Mem: 1M | Updating Meshes
+   18.954 | PTM_STATS Mem: 1M | Updating Objects | Applying Static Transformations
+   18.954 | PTM_STATS Mem: 1M | Updating Scene BVH | Building
+   18.954 | PTM_STATS Mem: 1M | Updating Scene BVH | Building BVH
+   18.954 | PTM_STATS Mem: 1M | Updating Scene BVH | Building BVH 0%
+   18.955 | PTM_STATS Mem: 2M | Updating Scene BVH | Copying BVH to device
+   18.955 | PTM_STATS Mem: 2M | Updating Mesh | Computing attributes
+   18.955 | PTM_STATS Mem: 2M | Updating Mesh | Copying Attributes to device
+   18.955 | PTM_STATS Mem: 4M | Updating Mesh | Computing normals
+   18.955 | PTM_STATS Mem: 4M | Updating Mesh | Copying Mesh to device
+   18.955 | PTM_STATS Mem: 4M | Updating Objects Flags
+   18.955 | PTM_STATS Mem: 4M | Updating Primitive Offsets
+   18.955 | PTM_STATS Mem: 4M | Updating Images
+   18.955 | PTM_STATS Mem: 4M | Updating Volume
+   18.955 | PTM_STATS Mem: 4M | Updating Camera Volume
+   18.955 | PTM_STATS Mem: 4M | Updating Lookup Tables
+   18.955 | PTM_STATS Mem: 5M | Updating Lights
+   18.956 | PTM_STATS Mem: 5M | Updating Lights | Computing tree
+   19.006 | PTM_STATS Mem: 10M | Updating Integrator
+   19.006 | PTM_STATS Mem: 10M | Updating Film
+   19.006 | PTM_STATS Mem: 9M | Updating Lookup Tables
+   19.007 | PTM_STATS Mem: 10M | Updating Baking
+   19.007 | PTM_STATS Mem: 10M | Updating Device | Writing constant memory
+   19.007 | PTM_STATS Mem: 10M | Loading denoising kernels (may take a few minutes the first time)
+   19.007 | PTM_SAMPLES 0 32 freestyle
+   19.007 | PTM_STATS Mem: 10M | Sample 0/32
+   19.038 | PTM_SAMPLES 1 32 freestyle 0.96
+   19.039 | PTM_STATS Remaining: 00:00.96 | Mem: 88M | Sample 1/32
+   24.373 | PTM_SAMPLES 32 32 freestyle
+   24.373 | PTM_STATS Mem: 88M | Sample 32/32
+   24.373 | PTM_STATS Mem: 88M | Finished
+   24.675 | 00:24.610  render           | Saved: '<CAMINHO>/Camera_Direita.png'
+   24.676 | PTM_STATS Time: 00:21.99 (Saving: 00:00.21)
+   24.676 | PTM_RENDER_POS
+   24.676 | PTM_RENDER_FIM
+   24.676 | PTM_CAMERA_FIM 1/1 Camera_Direita
+   24.676 | Renders salvos em: <CAMINHO>/imagens 3d
+   24.676 | PTM_ETAPA final 7/7 Finalizando
+   24.676 | PTM_FIM
+   24.828 | 
+   24.828 | Blender quit

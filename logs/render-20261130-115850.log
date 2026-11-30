@@ -1,0 +1,662 @@
+PathToMesh - registro de renderização
+Data: 2026-11-30 11:58:50
+Versão: f4ca7e7 (2026-11-28)
+Sistema: Windows 11 (10.0.26300), Python 3.14.10
+
+Início: 2026-11-30 11:58:50
+Duração total: 28.0 s
+Código de saída do Blender: 0
+Resultado: sucesso
+Render automático: True  ·  Samples: 32  ·  Câmeras: Camera_Direita
+Pesos: preparação 0.098, render 0.890, final 0.012  ·  câmera: preparo 0.050, principal 0.758, freestyle 0.176, gravar 0.017  ·  Freestyle: True
+Comando: "<CAMINHO>/blender.exe" "--background" "--python" "<CAMINHO>/blender_engine.py" "--" "<CAMINHO>/mercedes MINI.svg" "<CAMINHO>/imagens 3d" "<CAMINHO>/<CONFIG>" "True" "True" "32" "False" "<CAMINHO>/kart resina.obj" "Camera_Direita" "tratar=1;merge_mm=0.5;dissolve=1;dissolve_graus=5.0;arredondar=1;bevel_mm=1.0;bevel_segmentos=5;bevel_bordas=topo;bevel_pecas=todas;suavizar=1;suavizar_graus=80.0;resolucao_curva=24"
+
+Tempo de cada etapa:
+  Abrir o estúdio base: concluida, 0.0 s
+  Ler e importar o SVG: concluida, 0.1 s
+  Aplicar materiais e extrusões: concluida, 0.6 s
+  Montar o troféu: concluida, 0.0 s
+  Posicionar as câmeras: concluida, 0.0 s
+  Renderizar câmera 1 de 1 (Camera_Direita): concluida, 24.5 s (até a 1ª sample 0.5 s; samples 0→32/32 em 17.3 s; Freestyle 32/32 samples em 5.5 s; depois da última sample 0.4 s)
+  Gravar as imagens e fechar o Blender: concluida, 0.3 s
+
+Saída do Blender (segundos desde o início | linha):
+    2.529 | PTM_ETAPA estudio 1/7 Abrindo o estúdio base
+    2.530 | >>> Carregando estúdio base: <CAMINHO>/<CONFIG>
+    2.530 | 00:01.422  blend            | Read blend: "<CAMINHO>/<CONFIG>"
+    2.542 | PTM_ETAPA svg 2/7 Lendo e importando o SVG
+    2.543 | >>> Analisando e importando o arquivo SVG...
+    2.619 | PTM_ETAPA materiais 3/7 Aplicando materiais, texturas e extrusões
+    2.620 | >>> Aplicando materiais, texturas e extrusões...
+    2.625 | >>> Bevel trofeu_shape_1.001: arredondar=ligado | tipo BASE (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 3.0000 mm, real 3.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 4 | vértices antes 8
+    2.627 | >>> Bevel trofeu_shape_1.001: vértices depois 28 (antes 8) | faces 26 (antes 6) | aplicado: sim
+    2.629 | >>> Malha trofeu_shape_1.001: vértices/faces antes 8/8 | limpeza 8/8 | dissolve 8/6 | bevel 28/26 (4 arestas, 1.00 mm) | final 28/26
+    2.635 | >>> Bevel trofeu_shape_2.001: arredondar=ligado | tipo BASE (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 9.0000 mm, real 9.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 4 | vértices antes 8
+    2.636 | >>> Bevel trofeu_shape_2.001: vértices depois 28 (antes 8) | faces 26 (antes 6) | aplicado: sim
+    2.638 | >>> Malha trofeu_shape_2.001: vértices/faces antes 8/8 | limpeza 8/8 | dissolve 8/6 | bevel 28/26 (4 arestas, 1.00 mm) | final 28/26
+    2.687 | >>> Bevel trofeu_shape_3.001: arredondar=ligado | tipo MDF (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 3.0000 mm, real 6.0000 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 261 | vértices antes 1352
+    2.704 | >>> Bevel trofeu_shape_3.001: vértices depois 2019 (antes 663) | faces 1680 (antes 331) | aplicado: sim
+    2.715 | >>> Malha trofeu_shape_3.001: vértices/faces antes 3266/4895 | limpeza 1352/2039 | dissolve 663/331 | bevel 2019/1680 (261 arestas, 1.00 mm) | final 2019/2535
+    2.739 | >>> Bevel trofeu_shape_4.001: arredondar=ligado | tipo MDF (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 3.0000 mm, real 3.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 192 | vértices antes 938
+    2.752 | >>> Bevel trofeu_shape_4.001: vértices depois 1348 (antes 388) | faces 1106 (antes 146) | aplicado: sim
+    2.759 | >>> Malha trofeu_shape_4.001: vértices/faces antes 1062/1601 | limpeza 938/1372 | dissolve 388/146 | bevel 1348/1106 (192 arestas, 1.00 mm) | final 1348/1634
+    2.845 | >>> Bevel trofeu_shape_5.001: arredondar=ligado | tipo ACRILICO (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 1.0000 mm, real 2.0000 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 391 | vértices antes 2814
+    2.881 | >>> Bevel trofeu_shape_5.001: vértices depois 3088 (antes 1063) | faces 2563 (antes 544) | aplicado: sim
+    2.895 | >>> Malha trofeu_shape_5.001: vértices/faces antes 5094/7641 | limpeza 2814/4182 | dissolve 1063/544 | bevel 3088/2563 (391 arestas, 1.00 mm) | final 3088/3882
+    2.965 | >>> Bevel trofeu_shape_6.001: arredondar=ligado | tipo ACRILICO_GRAVADO (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 0.1000 mm, real 0.2000 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0001600 (unid. Blender) = 0.1600 mm | arestas selecionadas 681 | vértices antes 4046
+    3.004 | >>> Bevel trofeu_shape_6.001: vértices depois 4852 (antes 1426) | faces 4043 (antes 633) | aplicado: sim
+    3.022 | >>> Malha trofeu_shape_6.001: vértices/faces antes 4134/6157 | limpeza 4046/5857 | dissolve 1426/633 | bevel 4852/4043 (681 arestas, 0.16 mm) | final 4852/5717
+    3.084 | >>> Bevel trofeu_shape_7.001: arredondar=ligado | tipo ACRILICO (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 1.0000 mm, real 1.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0008080 (unid. Blender) = 0.8080 mm | arestas selecionadas 363 | vértices antes 2226
+    3.126 | >>> Bevel trofeu_shape_7.001: vértices depois 2543 (antes 728) | faces 2101 (antes 286) | aplicado: sim
+    3.137 | >>> Malha trofeu_shape_7.001: vértices/faces antes 2550/3853 | limpeza 2226/3351 | dissolve 728/286 | bevel 2543/2101 (363 arestas, 0.81 mm) | final 2543/3076
+    3.142 | >>> Bevel trofeu_shape_8.001: arredondar=ligado | tipo ADESIVO (peça recebe: True) | bordas topo | largura pedida 1.0 mm | espessura nominal 0.5000 mm, real 0.5100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0004080 (unid. Blender) = 0.4080 mm | arestas selecionadas 4 | vértices antes 8
+    3.144 | >>> Bevel trofeu_shape_8.001: vértices depois 28 (antes 8) | faces 26 (antes 6) | aplicado: sim
+    3.146 | >>> Malha trofeu_shape_8.001: vértices/faces antes 8/8 | limpeza 8/8 | dissolve 8/6 | bevel 28/26 (4 arestas, 0.41 mm) | final 28/26
+    3.191 | PTM_ETAPA montagem 4/7 Montando o troféu (corpo, costas e resina)
+    3.192 | Troféu base montado e alinhado com sucesso!
+    3.192 | PTM_ETAPA cameras 5/7 Posicionando as câmeras
+    3.192 | PTM_ETAPA render 6/7 Renderizando as câmeras
+    3.192 | PTM_PLANO 32 1 Camera_Direita
+    3.193 | PTM_PASSADAS principal,freestyle
+    3.193 | PTM_CAMERA 1/1 Camera_Direita
+    3.193 | >>> Renderizando câmera: Camera_Direita via Cycles...
+    3.193 | PTM_RENDER_INICIO
+    3.197 | PTM_STATS Mem: 0M | Synchronizing object | Light.002
+    3.198 | PTM_STATS Mem: 0M | Synchronizing object | Circle
+    3.198 | PTM_STATS Mem: 0M | Synchronizing object | trofeu_shape_7.001
+    3.199 | PTM_STATS Mem: 0M | Initializing
+    3.199 | PTM_STATS Mem: 0M | Waiting for render to start
+    3.199 | PTM_STATS Mem: 0M | Updating Scene
+    3.199 | PTM_STATS Mem: 0M | Updating Shaders
+    3.199 | PTM_STATS Mem: 0M | Loading render kernels (may take a few minutes the first time)
+    3.201 | PTM_STATS Mem: 1M | Updating Procedurals
+    3.202 | PTM_STATS Mem: 1M | Updating Background
+    3.202 | PTM_STATS Mem: 1M | Updating Scene Attribute
+    3.202 | PTM_STATS Mem: 1M | Updating Camera
+    3.202 | PTM_STATS Mem: 1M | Updating Meshes Flags
+    3.202 | PTM_STATS Mem: 1M | Updating Objects
+    3.202 | PTM_STATS Mem: 1M | Updating Objects | Copying Transformations to device
+    3.202 | PTM_STATS Mem: 1M | Updating Particle Systems
+    3.202 | PTM_STATS Mem: 1M | Updating Particle Systems | Copying Particles to device
+    3.202 | PTM_STATS Mem: 1M | Updating Meshes
+    3.202 | PTM_STATS Mem: 1M | Updating Objects | Applying Static Transformations
+    3.203 | PTM_STATS Mem: 1M | Updating Scene BVH | Building
+    3.203 | PTM_STATS Mem: 1M | Updating Scene BVH | Building BVH
+    3.204 | PTM_STATS Mem: 1M | Updating Scene BVH | Building BVH 0%
+    3.205 | PTM_STATS Mem: 2M | Updating Scene BVH | Copying BVH to device
+    3.205 | PTM_STATS Mem: 2M | Updating Mesh | Computing attributes
+    3.205 | PTM_STATS Mem: 2M | Updating Mesh | Copying Attributes to device
+    3.205 | PTM_STATS Mem: 3M | Updating Mesh | Computing normals
+    3.205 | PTM_STATS Mem: 3M | Updating Mesh | Copying Mesh to device
+    3.205 | PTM_STATS Mem: 3M | Updating Objects Flags
+    3.205 | PTM_STATS Mem: 3M | Updating Primitive Offsets
+    3.205 | PTM_STATS Mem: 3M | Updating Images
+    3.205 | PTM_STATS Mem: 3M | Updating Images | Loading brown_photostudio_01_4k.exr
+    3.205 | PTM_STATS Mem: 3M | Updating Images | Loading mercedes MINI_ImgID1.png
+    3.361 | PTM_STATS Mem: 133M | Updating Volume
+    3.365 | PTM_STATS Mem: 133M | Updating Camera Volume
+    3.366 | PTM_STATS Mem: 133M | Updating Lookup Tables
+    3.366 | PTM_STATS Mem: 134M | Updating Lights
+    3.368 | PTM_STATS Mem: 134M | Updating Lights | Importance map
+    3.679 | PTM_STATS Mem: 198M | Updating Lights | Computing tree
+    3.681 | PTM_STATS Mem: 198M | Updating Integrator
+    3.681 | PTM_STATS Mem: 198M | Updating Film
+    3.683 | PTM_STATS Mem: 197M | Updating Lookup Tables
+    3.683 | PTM_STATS Mem: 198M | Updating Baking
+    3.683 | PTM_STATS Mem: 198M | Updating Device | Writing constant memory
+    3.687 | PTM_STATS Mem: 198M | Loading denoising kernels (may take a few minutes the first time)
+    3.687 | PTM_SAMPLES 0 32 principal
+    3.687 | PTM_STATS Mem: 198M | Sample 0/32
+    4.067 | PTM_SAMPLES 1 32 principal 11.85
+    4.068 | PTM_STATS Remaining: 00:11.85 | Mem: 275M | Sample 1/32
+   21.036 | PTM_SAMPLES 32 32 principal
+   21.036 | PTM_STATS Mem: 275M | Sample 32/32
+   21.036 | PTM_STATS Mem: 275M | Finished
+   21.180 | PTM_PASSADA freestyle
+   21.181 | PTM_STATS Freestyle: Mesh loading
+   21.392 | Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+   21.392 | Warning: edge 57 - 55 appears twice, correcting
+   21.392 | Warning: edge 72 - 70 appears twice, correcting
+   21.409 | Warning: edge 35 - 36 appears twice, correcting
+   21.409 | Warning: edge 113 - 126 appears twice, correcting
+   21.409 | Warning: edge 40 - 38 appears twice, correcting
+   21.409 | Warning: edge 30 - 142 appears twice, correcting
+   21.409 | Warning: edge 144 - 30 appears twice, correcting
+   21.409 | Warning: edge 97 - 98 appears twice, correcting
+   21.409 | Warning: edge 63 - 76 appears twice, correcting
+   21.409 | Warning: edge 149 - 98 appears twice, correcting
+   21.409 | Warning: edge 98 - 151 appears twice, correcting
+   21.409 | Warning: edge 28 - 38 appears twice, correcting
+   21.409 | Warning: edge 38 - 134 appears twice, correcting
+   21.409 | Warning: edge 45 - 46 appears twice, correcting
+   21.409 | Warning: edge 46 - 108 appears twice, correcting
+   21.409 | Warning: edge 83 - 84 appears twice, correcting
+   21.409 | Warning: edge 100 - 42 appears twice, correcting
+   21.409 | Warning: edge 128 - 15 appears twice, correcting
+   21.409 | Warning: edge 201 - 93 appears twice, correcting
+   21.409 | Warning: edge 106 - 93 appears twice, correcting
+   21.409 | Warning: edge 93 - 94 appears twice, correcting
+   21.409 | Warning: edge 144 - 145 appears twice, correcting
+   21.409 | Warning: edge 142 - 144 appears twice, correcting
+   21.409 | Warning: edge 63 - 64 appears twice, correcting
+   21.409 | Warning: edge 139 - 30 appears twice, correcting
+   21.409 | Warning: edge 28 - 133 appears twice, correcting
+   21.409 | Warning: edge 0 - 193 appears twice, correcting
+   21.409 | Warning: edge 137 - 21 appears twice, correcting
+   21.410 | Warning: edge 25 - 24 appears twice, correcting
+   21.410 | Warning: edge 24 - 21 appears twice, correcting
+   21.410 | Warning: edge 100 - 11 appears twice, correcting
+   21.410 | Warning: edge 68 - 55 appears twice, correcting
+   21.410 | Warning: edge 193 - 194 appears twice, correcting
+   21.410 | Warning: edge 37 - 35 appears twice, correcting
+   21.410 | Warning: edge 149 - 37 appears twice, correcting
+   21.410 | Warning: edge 223 - 28 appears twice, correcting
+   21.410 | Warning: edge 204 - 21 appears twice, correcting
+   21.410 | Warning: edge 51 - 211 appears twice, correcting
+   21.410 | Warning: edge 174 - 187 appears twice, correcting
+   21.410 | Warning: edge 77 - 185 appears twice, correcting
+   21.410 | Warning: edge 241 - 174 appears twice, correcting
+   21.410 | Warning: edge 185 - 186 appears twice, correcting
+   21.410 | Warning: edge 77 - 185 appears twice, correcting
+   21.410 | Warning: edge 79 - 77 appears twice, correcting
+   21.410 | Warning: edge 175 - 268 appears twice, correcting
+   21.410 | Warning: edge 268 - 175 appears twice, correcting
+   21.410 | Warning: edge 175 - 277 appears twice, correcting
+   21.410 | Warning: edge 270 - 175 appears twice, correcting
+   21.410 | Warning: edge 175 - 87 appears twice, correcting
+   21.410 | Warning: edge 87 - 86 appears twice, correcting
+   21.410 | Warning: edge 9 - 179 appears twice, correcting
+   21.410 | Warning: edge 41 - 100 appears twice, correcting
+   21.410 | Warning: edge 100 - 189 appears twice, correcting
+   21.410 | Warning: edge 83 - 101 appears twice, correcting
+   21.410 | Warning: edge 84 - 181 appears twice, correcting
+   21.414 | Warning: edge 128 - 129 appears twice, correcting
+   21.414 | Warning: edge 17 - 225 appears twice, correcting
+   21.414 | Warning: edge 147 - 193 appears twice, correcting
+   21.414 | Warning: edge 144 - 30 appears twice, correcting
+   21.414 | Warning: edge 171 - 170 appears twice, correcting
+   21.414 | Warning: edge 2240 - 171 appears twice, correcting
+   21.414 | Warning: edge 171 - 170 appears twice, correcting
+   21.414 | Warning: edge 170 - 2240 appears twice, correcting
+   21.414 | Warning: edge 3 - 1339 appears twice, correcting
+   21.414 | Warning: edge 156 - 3 appears twice, correcting
+   21.415 | Warning: edge 169 - 205 appears twice, correcting
+   21.415 | Warning: edge 2 - 0 appears twice, correcting
+   21.415 | Warning: edge 13 - 11 appears twice, correcting
+   21.415 | Warning: edge 11 - 191 appears twice, correcting
+   21.415 | Warning: edge 129 - 128 appears twice, correcting
+   21.415 | Warning: edge 128 - 130 appears twice, correcting
+   21.415 | Warning: edge 16 - 128 appears twice, correcting
+   21.415 | Warning: edge 271 - 17 appears twice, correcting
+   21.415 | Warning: edge 22 - 204 appears twice, correcting
+   21.415 | Warning: edge 23 - 24 appears twice, correcting
+   21.415 | Warning: edge 35 - 149 appears twice, correcting
+   21.415 | Warning: edge 38 - 40 appears twice, correcting
+   21.415 | Warning: edge 43 - 41 appears twice, correcting
+   21.415 | Warning: edge 108 - 46 appears twice, correcting
+   21.415 | Warning: edge 46 - 116 appears twice, correcting
+   21.415 | Warning: edge 52 - 51 appears twice, correcting
+   21.415 | Warning: edge 51 - 50 appears twice, correcting
+   21.415 | Warning: edge 0 - 236 appears twice, correcting
+   21.415 | Warning: edge 236 - 2 appears twice, correcting
+   21.415 | Warning: edge 2 - 0 appears twice, correcting
+   21.415 | Warning: edge 236 - 2 appears twice, correcting
+   21.415 | Warning: edge 66 - 68 appears twice, correcting
+   21.415 | Warning: edge 58 - 137 appears twice, correcting
+   21.415 | Warning: edge 68 - 66 appears twice, correcting
+   21.415 | Warning: edge 249 - 68 appears twice, correcting
+   21.415 | Warning: edge 3049 - 211 appears twice, correcting
+   21.415 | Warning: edge 211 - 210 appears twice, correcting
+   21.415 | Warning: edge 211 - 3049 appears twice, correcting
+   21.415 | Warning: edge 50 - 51 appears twice, correcting
+   21.415 | Warning: edge 51 - 52 appears twice, correcting
+   21.415 | Warning: edge 45 - 81 appears twice, correcting
+   21.415 | Warning: edge 73 - 82 appears twice, correcting
+   21.415 | Warning: edge 82 - 238 appears twice, correcting
+   21.415 | Warning: edge 45 - 82 appears twice, correcting
+   21.415 | Warning: edge 81 - 45 appears twice, correcting
+   21.415 | Warning: edge 82 - 73 appears twice, correcting
+   21.415 | Warning: edge 87 - 175 appears twice, correcting
+   21.415 | Warning: edge 277 - 268 appears twice, correcting
+   21.415 | Warning: edge 268 - 270 appears twice, correcting
+   21.415 | Warning: edge 149 - 91 appears twice, correcting
+   21.415 | Warning: edge 91 - 96 appears twice, correcting
+   21.415 | Warning: edge 3045 - 91 appears twice, correcting
+   21.415 | Warning: edge 91 - 3045 appears twice, correcting
+   21.415 | Warning: edge 151 - 98 appears twice, correcting
+   21.415 | Warning: edge 98 - 97 appears twice, correcting
+   21.415 | Warning: edge 91 - 149 appears twice, correcting
+   21.415 | Warning: edge 96 - 91 appears twice, correcting
+   21.415 | Warning: edge 103 - 101 appears twice, correcting
+   21.415 | Warning: edge 101 - 266 appears twice, correcting
+   21.415 | Warning: edge 36 - 35 appears twice, correcting
+   21.415 | Warning: edge 148 - 147 appears twice, correcting
+   21.415 | Warning: edge 147 - 195 appears twice, correcting
+   21.415 | Warning: edge 110 - 147 appears twice, correcting
+   21.416 | Warning: edge 24 - 23 appears twice, correcting
+   21.416 | Warning: edge 116 - 46 appears twice, correcting
+   21.416 | Warning: edge 41 - 3047 appears twice, correcting
+   21.416 | Warning: edge 189 - 41 appears twice, correcting
+   21.416 | Warning: edge 3047 - 41 appears twice, correcting
+   21.416 | Warning: edge 41 - 43 appears twice, correcting
+   21.416 | Warning: edge 130 - 128 appears twice, correcting
+   21.416 | Warning: edge 128 - 16 appears twice, correcting
+   21.416 | Warning: edge 237 - 137 appears twice, correcting
+   21.416 | Warning: edge 137 - 3053 appears twice, correcting
+   21.416 | Warning: edge 3053 - 137 appears twice, correcting
+   21.416 | Warning: edge 137 - 58 appears twice, correcting
+   21.416 | Warning: edge 147 - 110 appears twice, correcting
+   21.416 | Warning: edge 193 - 147 appears twice, correcting
+   21.416 | Warning: edge 147 - 148 appears twice, correcting
+   21.416 | Warning: edge 76 - 152 appears twice, correcting
+   21.416 | Warning: edge 172 - 241 appears twice, correcting
+   21.416 | Warning: edge 242 - 241 appears twice, correcting
+   21.416 | Warning: edge 30 - 31 appears twice, correcting
+   21.416 | Warning: edge 234 - 139 appears twice, correcting
+   21.416 | Warning: edge 139 - 197 appears twice, correcting
+   21.416 | Warning: edge 76 - 3060 appears twice, correcting
+   21.416 | Warning: edge 3060 - 76 appears twice, correcting
+   21.416 | Warning: edge 76 - 75 appears twice, correcting
+   21.416 | Warning: edge 152 - 76 appears twice, correcting
+   21.416 | Warning: edge 30 - 142 appears twice, correcting
+   21.416 | Warning: edge 145 - 144 appears twice, correcting
+   21.416 | Warning: edge 144 - 146 appears twice, correcting
+   21.416 | Warning: edge 187 - 230 appears twice, correcting
+   21.416 | Warning: edge 131 - 133 appears twice, correcting
+   21.416 | Warning: edge 133 - 132 appears twice, correcting
+   21.416 | Warning: edge 133 - 131 appears twice, correcting
+   21.416 | Warning: edge 272 - 241 appears twice, correcting
+   21.416 | Warning: edge 241 - 242 appears twice, correcting
+   21.416 | Warning: edge 241 - 172 appears twice, correcting
+   21.416 | Warning: edge 232 - 187 appears twice, correcting
+   21.416 | Warning: edge 230 - 232 appears twice, correcting   [repetida 2 vezes seguidas, até 21.416 s]
+   21.416 | Warning: edge 232 - 187 appears twice, correcting
+   21.416 | Warning: edge 187 - 230 appears twice, correcting
+   21.416 | Warning: edge 246 - 2947 appears twice, correcting
+   21.416 | Warning: edge 204 - 3039 appears twice, correcting
+   21.416 | Warning: edge 252 - 204 appears twice, correcting
+   21.416 | Warning: edge 3039 - 204 appears twice, correcting
+   21.416 | Warning: edge 204 - 22 appears twice, correcting
+   21.416 | Warning: edge 11 - 3037 appears twice, correcting
+   21.416 | Warning: edge 3037 - 11 appears twice, correcting
+   21.416 | Warning: edge 11 - 13 appears twice, correcting
+   21.416 | Warning: edge 30 - 3062 appears twice, correcting
+   21.416 | Warning: edge 3062 - 30 appears twice, correcting
+   21.416 | Warning: edge 234 - 197 appears twice, correcting
+   21.416 | Warning: edge 197 - 139 appears twice, correcting
+   21.416 | Warning: edge 197 - 234 appears twice, correcting
+   21.417 | Warning: edge 77 - 216 appears twice, correcting
+   21.417 | Warning: edge 101 - 103 appears twice, correcting
+   21.417 | Warning: edge 181 - 180 appears twice, correcting
+   21.417 | Warning: edge 83 - 84 appears twice, correcting
+   21.417 | Warning: edge 266 - 101 appears twice, correcting
+   21.417 | Warning: edge 101 - 83 appears twice, correcting
+   21.417 | Warning: edge 11 - 100 appears twice, correcting
+   21.417 | Warning: edge 191 - 11 appears twice, correcting
+   21.417 | Warning: edge 2809 - 190 appears twice, correcting
+   21.417 | Warning: edge 1759 - 2809 appears twice, correcting
+   21.417 | Warning: edge 2811 - 1759 appears twice, correcting
+   21.417 | Warning: edge 2809 - 15 appears twice, correcting
+   21.417 | Warning: edge 15 - 128 appears twice, correcting
+   21.417 | Warning: edge 2811 - 1759 appears twice, correcting
+   21.417 | Warning: edge 1759 - 2809 appears twice, correcting
+   21.417 | Warning: edge 2809 - 190 appears twice, correcting
+   21.417 | Warning: edge 190 - 2811 appears twice, correcting
+   21.417 | Warning: edge 187 - 174 appears twice, correcting
+   21.417 | Warning: edge 2667 - 2666 appears twice, correcting
+   21.417 | Warning: edge 2666 - 225 appears twice, correcting
+   21.417 | Warning: edge 2669 - 2668 appears twice, correcting
+   21.417 | Warning: edge 2668 - 2667 appears twice, correcting
+   21.417 | Warning: edge 2671 - 2670 appears twice, correcting
+   21.417 | Warning: edge 2670 - 2669 appears twice, correcting
+   21.417 | Warning: edge 1790 - 1791 appears twice, correcting
+   21.417 | Warning: edge 334 - 332 appears twice, correcting
+   21.417 | Warning: edge 332 - 1795 appears twice, correcting
+   21.417 | Warning: edge 1791 - 2671 appears twice, correcting
+   21.417 | Warning: edge 2671 - 1790 appears twice, correcting
+   21.417 | Warning: edge 1795 - 1794 appears twice, correcting
+   21.417 | Warning: edge 332 - 1795 appears twice, correcting
+   21.417 | Warning: edge 1794 - 1793 appears twice, correcting
+   21.417 | Warning: edge 1793 - 1792 appears twice, correcting
+   21.417 | Warning: edge 1792 - 1791 appears twice, correcting
+   21.417 | Warning: edge 1791 - 2671 appears twice, correcting   [repetida 2 vezes seguidas, até 21.417 s]
+   21.417 | Warning: edge 2671 - 1790 appears twice, correcting
+   21.417 | Warning: edge 1790 - 1791 appears twice, correcting
+   21.417 | Warning: edge 727 - 55 appears twice, correcting
+   21.417 | Warning: edge 195 - 147 appears twice, correcting
+   21.417 | Warning: edge 135 - 28 appears twice, correcting
+   21.417 | Warning: edge 146 - 144 appears twice, correcting
+   21.417 | Warning: edge 55 - 171 appears twice, correcting
+   21.417 | Warning: edge 171 - 170 appears twice, correcting
+   21.417 | Warning: edge 170 - 2240 appears twice, correcting
+   21.417 | Warning: edge 2240 - 171 appears twice, correcting
+   21.417 | Warning: edge 2872 - 171 appears twice, correcting
+   21.417 | Warning: edge 2240 - 171 appears twice, correcting
+   21.417 | Warning: edge 171 - 2872 appears twice, correcting
+   21.417 | Warning: edge 171 - 55 appears twice, correcting
+   21.418 | Warning: edge 2240 - 171 appears twice, correcting
+   21.418 | Warning: edge 220 - 21 appears twice, correcting
+   21.418 | Warning: edge 170 - 2240 appears twice, correcting
+   21.418 | Warning: edge 937 - 113 appears twice, correcting
+   21.418 | Warning: edge 115 - 2882 appears twice, correcting
+   21.418 | Warning: edge 113 - 937 appears twice, correcting
+   21.418 | Warning: edge 2882 - 115 appears twice, correcting
+   21.418 | Warning: edge 1795 - 334 appears twice, correcting
+   21.418 | Warning: edge 46 - 45 appears twice, correcting
+   21.418 | Warning: edge 98 - 149 appears twice, correcting
+   21.418 | Warning: edge 239 - 63 appears twice, correcting
+   21.418 | Warning: edge 169 - 246 appears twice, correcting
+   21.418 | Warning: edge 2947 - 246 appears twice, correcting
+   21.418 | Warning: edge 246 - 169 appears twice, correcting
+   21.418 | Warning: edge 972 - 93 appears twice, correcting
+   21.418 | Warning: edge 94 - 93 appears twice, correcting
+   21.418 | Warning: edge 93 - 972 appears twice, correcting
+   21.418 | Warning: edge 158 - 51 appears twice, correcting
+   21.418 | Warning: edge 205 - 253 appears twice, correcting
+   21.418 | Warning: edge 3025 - 205 appears twice, correcting
+   21.418 | Warning: edge 169 - 1153 appears twice, correcting
+   21.418 | Warning: edge 1153 - 169 appears twice, correcting
+   21.418 | Warning: edge 205 - 3025 appears twice, correcting
+   21.418 | Warning: edge 15 - 190 appears twice, correcting
+   21.418 | Warning: edge 190 - 2811 appears twice, correcting
+   21.419 | Warning: edge 27 - 28 appears twice, correcting
+   21.419 | Warning: edge 50 - 48 appears twice, correcting
+   21.419 | Warning: edge 73 - 28 appears twice, correcting
+   21.419 | Warning: edge 81 - 79 appears twice, correcting
+   21.419 | Warning: edge 80 - 81 appears twice, correcting
+   21.419 | Warning: edge 81 - 18 appears twice, correcting
+   21.419 | Warning: edge 86 - 89 appears twice, correcting   [repetida 2 vezes seguidas, até 21.419 s]
+   21.420 | Warning: edge 38 - 39 appears twice, correcting
+   21.420 | Warning: edge 61 - 92 appears twice, correcting
+   21.420 | Warning: edge 35 - 36 appears twice, correcting
+   21.420 | Warning: edge 18 - 83 appears twice, correcting
+   21.420 | Warning: edge 12 - 28 appears twice, correcting
+   21.420 | Warning: edge 28 - 74 appears twice, correcting
+   21.420 | Warning: edge 92 - 95 appears twice, correcting
+   21.420 | Warning: edge 77 - 28 appears twice, correcting
+   21.420 | Warning: edge 28 - 73 appears twice, correcting
+   21.420 | Warning: edge 106 - 35 appears twice, correcting
+   21.420 | Warning: edge 65 - 66 appears twice, correcting
+   21.420 | Warning: edge 109 - 65 appears twice, correcting
+   21.420 | Warning: edge 11 - 10 appears twice, correcting
+   21.420 | Warning: edge 10 - 133 appears twice, correcting
+   21.420 | Warning: edge 133 - 11 appears twice, correcting
+   21.420 | Warning: edge 96 - 18 appears twice, correcting
+   21.420 | Warning: edge 133 - 135 appears twice, correcting
+   21.420 | Warning: edge 81 - 80 appears twice, correcting
+   21.420 | Warning: edge 18 - 81 appears twice, correcting
+   21.420 | Warning: edge 48 - 72 appears twice, correcting
+   21.420 | Warning: edge 123 - 124 appears twice, correcting
+   21.420 | Warning: edge 16 - 125 appears twice, correcting
+   21.420 | Warning: edge 106 - 121 appears twice, correcting
+   21.420 | Warning: edge 5 - 118 appears twice, correcting
+   21.420 | Warning: degenerated triangle detected, correcting   [repetida 9 vezes seguidas, até 21.421 s]
+   21.421 | Warning: edge 1325 - 1326 appears twice, correcting
+   21.421 | Warning: degenerated triangle detected, correcting   [repetida 2 vezes seguidas, até 21.421 s]
+   21.421 | Warning: edge 1326 - 1325 appears twice, correcting
+   21.421 | Warning: degenerated triangle detected, correcting   [repetida 11 vezes seguidas, até 21.422 s]
+   21.422 | Warning: edge 1326 - 1324 appears twice, correcting
+   21.422 | Warning: degenerated triangle detected, correcting   [repetida 3 vezes seguidas, até 21.422 s]
+   21.422 | Warning: edge 1324 - 1326 appears twice, correcting
+   21.422 | Warning: degenerated triangle detected, correcting
+   21.422 | Warning: edge 1427 - 1424 appears twice, correcting
+   21.422 | Warning: degenerated triangle detected, correcting
+   21.422 | Warning: edge 1424 - 1427 appears twice, correcting
+   21.422 | Warning: degenerated triangle detected, correcting   [repetida 2 vezes seguidas, até 21.423 s]
+   21.423 | Warning: edge 1425 - 1426 appears twice, correcting
+   21.423 | Warning: degenerated triangle detected, correcting
+   21.423 | Warning: edge 1426 - 1425 appears twice, correcting
+   21.423 | Warning: degenerated triangle detected, correcting   [repetida 2 vezes seguidas, até 21.423 s]
+   21.423 | Warning: edge 1325 - 1327 appears twice, correcting
+   21.423 | Warning: degenerated triangle detected, correcting
+   21.423 | Warning: edge 1327 - 1325 appears twice, correcting
+   21.423 | Warning: degenerated triangle detected, correcting
+   21.423 | Warning: edge 105 - 98 appears twice, correcting
+   21.423 | Warning: edge 127 - 128 appears twice, correcting
+   21.423 | Warning: edge 1424 - 1425 appears twice, correcting
+   21.423 | Warning: edge 1324 - 1325 appears twice, correcting
+   21.423 | Warning: edge 1325 - 1324 appears twice, correcting
+   21.423 | Warning: edge 133 - 135 appears twice, correcting
+   21.423 | Warning: edge 11 - 136 appears twice, correcting
+   21.423 | Warning: edge 162 - 163 appears twice, correcting
+   21.423 | Warning: edge 109 - 132 appears twice, correcting
+   21.424 | Warning: edge 79 - 18 appears twice, correcting
+   21.424 | Warning: edge 111 - 51 appears twice, correcting
+   21.424 | Warning: edge 51 - 1212 appears twice, correcting
+   21.424 | Warning: edge 1212 - 111 appears twice, correcting
+   21.424 | Warning: edge 92 - 272 appears twice, correcting
+   21.424 | Warning: edge 140 - 123 appears twice, correcting
+   21.424 | Warning: edge 1 - 16 appears twice, correcting
+   21.424 | Warning: edge 9 - 10 appears twice, correcting
+   21.424 | Warning: edge 10 - 9 appears twice, correcting
+   21.424 | Warning: edge 96 - 1962 appears twice, correcting
+   21.424 | Warning: edge 83 - 96 appears twice, correcting
+   21.424 | Warning: edge 74 - 12 appears twice, correcting
+   21.424 | Warning: edge 12 - 14 appears twice, correcting
+   21.424 | Warning: edge 14 - 12 appears twice, correcting
+   21.424 | Warning: edge 141 - 106 appears twice, correcting
+   21.424 | Warning: edge 119 - 35 appears twice, correcting
+   21.424 | Warning: edge 124 - 16 appears twice, correcting
+   21.424 | Warning: edge 125 - 148 appears twice, correcting
+   21.424 | Warning: edge 44 - 125 appears twice, correcting
+   21.424 | Warning: edge 23 - 55 appears twice, correcting
+   21.424 | Warning: edge 23 - 56 appears twice, correcting
+   21.424 | Warning: edge 55 - 23 appears twice, correcting
+   21.424 | Warning: edge 56 - 151 appears twice, correcting
+   21.424 | Warning: edge 33 - 56 appears twice, correcting
+   21.424 | Warning: edge 56 - 33 appears twice, correcting
+   21.424 | Warning: edge 94 - 92 appears twice, correcting
+   21.424 | Warning: edge 65 - 67 appears twice, correcting
+   21.424 | Warning: edge 109 - 132 appears twice, correcting
+   21.424 | Warning: edge 132 - 130 appears twice, correcting
+   21.424 | Warning: edge 48 - 50 appears twice, correcting
+   21.424 | Warning: edge 106 - 48 appears twice, correcting
+   21.425 | Warning: edge 79 - 81 appears twice, correcting
+   21.425 | Warning: edge 35 - 34 appears twice, correcting
+   21.425 | Warning: edge 34 - 35 appears twice, correcting
+   21.425 | Warning: edge 35 - 119 appears twice, correcting
+   21.425 | Warning: edge 121 - 141 appears twice, correcting
+   21.425 | Warning: edge 1967 - 65 appears twice, correcting
+   21.425 | Warning: edge 67 - 65 appears twice, correcting
+   21.425 | Warning: edge 65 - 1967 appears twice, correcting
+   21.425 | Warning: edge 1962 - 96 appears twice, correcting
+   21.425 | Warning: edge 123 - 140 appears twice, correcting
+   21.425 | Warning: edge 16 - 123 appears twice, correcting
+   21.425 | Warning: edge 72 - 106 appears twice, correcting
+   21.425 | Warning: edge 1968 - 121 appears twice, correcting
+   21.425 | Warning: edge 121 - 120 appears twice, correcting
+   21.425 | Warning: edge 121 - 1968 appears twice, correcting
+   21.425 | Warning: edge 120 - 121 appears twice, correcting
+   21.425 | Warning: edge 125 - 1965 appears twice, correcting
+   21.425 | Warning: edge 1965 - 125 appears twice, correcting
+   21.425 | Warning: edge 125 - 44 appears twice, correcting
+   21.425 | Warning: edge 163 - 162 appears twice, correcting
+   21.425 | Warning: edge 1410 - 38 appears twice, correcting
+   21.425 | Warning: edge 22 - 23 appears twice, correcting
+   21.425 | Warning: edge 98 - 105 appears twice, correcting
+   21.425 | Warning: edge 148 - 16 appears twice, correcting
+   21.425 | Warning: edge 16 - 30 appears twice, correcting
+   21.425 | Warning: edge 1425 - 1424 appears twice, correcting
+   21.425 | Warning: edge 1424 - 127 appears twice, correcting
+   21.425 | Warning: edge 1683 - 133 appears twice, correcting   [repetida 2 vezes seguidas, até 21.425 s]
+   21.425 | Warning: edge 133 - 135 appears twice, correcting
+   21.425 | Warning: edge 135 - 1683 appears twice, correcting
+   21.425 | Warning: edge 1683 - 133 appears twice, correcting
+   21.425 | Warning: edge 133 - 11 appears twice, correcting
+   21.425 | Warning: edge 135 - 1683 appears twice, correcting   [repetida 2 vezes seguidas, até 21.425 s]
+   21.425 | Warning: edge 162 - 161 appears twice, correcting
+   21.425 | Warning: edge 161 - 109 appears twice, correcting
+   21.425 | Warning: edge 66 - 109 appears twice, correcting
+   21.425 | Warning: edge 36 - 35 appears twice, correcting
+   21.425 | Warning: edge 35 - 106 appears twice, correcting
+   21.426 | Warning: edge 76 - 28 appears twice, correcting
+   21.426 | Warning: edge 1339 - 86 appears twice, correcting
+   21.426 | Warning: edge 80 - 79 appears twice, correcting
+   21.426 | Warning: edge 1829 - 111 appears twice, correcting
+   21.426 | Warning: edge 111 - 113 appears twice, correcting
+   21.426 | Warning: edge 113 - 1829 appears twice, correcting
+   21.426 | Warning: edge 1212 - 1829 appears twice, correcting
+   21.426 | Warning: edge 1829 - 111 appears twice, correcting
+   21.426 | Warning: edge 111 - 1212 appears twice, correcting
+   21.426 | Warning: edge 1829 - 111 appears twice, correcting
+   21.426 | Warning: edge 111 - 113 appears twice, correcting
+   21.426 | Warning: edge 113 - 1829 appears twice, correcting
+   21.436 | PTM_STATS Freestyle: View map creation
+   21.553 | PTM_STATS Freestyle: Visibility computations 0%
+   21.557 | PTM_STATS Freestyle: Visibility computations 1%
+   21.560 | PTM_STATS Freestyle: Visibility computations 2%
+   21.562 | PTM_STATS Freestyle: Visibility computations 3%
+   21.563 | PTM_STATS Freestyle: Visibility computations 4%
+   21.564 | PTM_STATS Freestyle: Visibility computations 5%
+   21.566 | PTM_STATS Freestyle: Visibility computations 6%
+   21.567 | PTM_STATS Freestyle: Visibility computations 7%
+   21.568 | PTM_STATS Freestyle: Visibility computations 8%
+   21.569 | PTM_STATS Freestyle: Visibility computations 9%
+   21.570 | PTM_STATS Freestyle: Visibility computations 10%
+   21.571 | PTM_STATS Freestyle: Visibility computations 11%
+   21.572 | PTM_STATS Freestyle: Visibility computations 12%
+   21.573 | PTM_STATS Freestyle: Visibility computations 13%
+   21.574 | PTM_STATS Freestyle: Visibility computations 14%
+   21.575 | PTM_STATS Freestyle: Visibility computations 15%
+   21.576 | PTM_STATS Freestyle: Visibility computations 16%
+   21.577 | PTM_STATS Freestyle: Visibility computations 17%
+   21.578 | PTM_STATS Freestyle: Visibility computations 18%
+   21.578 | PTM_STATS Freestyle: Visibility computations 19%
+   21.579 | PTM_STATS Freestyle: Visibility computations 20%
+   21.580 | PTM_STATS Freestyle: Visibility computations 21%
+   21.581 | PTM_STATS Freestyle: Visibility computations 22%
+   21.581 | PTM_STATS Freestyle: Visibility computations 23%
+   21.582 | PTM_STATS Freestyle: Visibility computations 24%
+   21.582 | PTM_STATS Freestyle: Visibility computations 25%
+   21.583 | PTM_STATS Freestyle: Visibility computations 26%
+   21.583 | PTM_STATS Freestyle: Visibility computations 27%
+   21.584 | PTM_STATS Freestyle: Visibility computations 28%
+   21.584 | PTM_STATS Freestyle: Visibility computations 29%
+   21.584 | PTM_STATS Freestyle: Visibility computations 30%
+   21.585 | PTM_STATS Freestyle: Visibility computations 31%
+   21.585 | PTM_STATS Freestyle: Visibility computations 32%
+   21.586 | PTM_STATS Freestyle: Visibility computations 33%
+   21.586 | PTM_STATS Freestyle: Visibility computations 34%
+   21.587 | PTM_STATS Freestyle: Visibility computations 35%
+   21.587 | PTM_STATS Freestyle: Visibility computations 36%
+   21.588 | PTM_STATS Freestyle: Visibility computations 37%
+   21.588 | PTM_STATS Freestyle: Visibility computations 38%
+   21.589 | PTM_STATS Freestyle: Visibility computations 39%
+   21.590 | PTM_STATS Freestyle: Visibility computations 40%
+   21.591 | PTM_STATS Freestyle: Visibility computations 41%
+   21.591 | PTM_STATS Freestyle: Visibility computations 42%
+   21.591 | PTM_STATS Freestyle: Visibility computations 43%
+   21.592 | PTM_STATS Freestyle: Visibility computations 44%
+   21.592 | PTM_STATS Freestyle: Visibility computations 45%
+   21.593 | PTM_STATS Freestyle: Visibility computations 46%
+   21.593 | PTM_STATS Freestyle: Visibility computations 47%
+   21.593 | PTM_STATS Freestyle: Visibility computations 48%
+   21.594 | PTM_STATS Freestyle: Visibility computations 49%
+   21.594 | PTM_STATS Freestyle: Visibility computations 50%
+   21.595 | PTM_STATS Freestyle: Visibility computations 51%
+   21.595 | PTM_STATS Freestyle: Visibility computations 52%
+   21.596 | PTM_STATS Freestyle: Visibility computations 53%
+   21.596 | PTM_STATS Freestyle: Visibility computations 54%
+   21.596 | PTM_STATS Freestyle: Visibility computations 55%
+   21.597 | PTM_STATS Freestyle: Visibility computations 56%
+   21.598 | PTM_STATS Freestyle: Visibility computations 57%
+   21.598 | PTM_STATS Freestyle: Visibility computations 58%
+   21.599 | PTM_STATS Freestyle: Visibility computations 59%
+   21.600 | PTM_STATS Freestyle: Visibility computations 60%
+   21.601 | PTM_STATS Freestyle: Visibility computations 61%
+   21.601 | PTM_STATS Freestyle: Visibility computations 62%
+   21.602 | PTM_STATS Freestyle: Visibility computations 63%
+   21.603 | PTM_STATS Freestyle: Visibility computations 64%
+   21.604 | PTM_STATS Freestyle: Visibility computations 65%
+   21.604 | PTM_STATS Freestyle: Visibility computations 66%
+   21.605 | PTM_STATS Freestyle: Visibility computations 67%
+   21.606 | PTM_STATS Freestyle: Visibility computations 68%
+   21.607 | PTM_STATS Freestyle: Visibility computations 69%
+   21.609 | PTM_STATS Freestyle: Visibility computations 70%
+   21.610 | PTM_STATS Freestyle: Visibility computations 71%
+   21.610 | PTM_STATS Freestyle: Visibility computations 72%
+   21.611 | PTM_STATS Freestyle: Visibility computations 73%
+   21.612 | PTM_STATS Freestyle: Visibility computations 74%
+   21.612 | PTM_STATS Freestyle: Visibility computations 75%
+   21.613 | PTM_STATS Freestyle: Visibility computations 76%
+   21.614 | PTM_STATS Freestyle: Visibility computations 77%
+   21.614 | PTM_STATS Freestyle: Visibility computations 78%
+   21.614 | PTM_STATS Freestyle: Visibility computations 79%
+   21.615 | PTM_STATS Freestyle: Visibility computations 80%
+   21.616 | PTM_STATS Freestyle: Visibility computations 81%
+   21.616 | PTM_STATS Freestyle: Visibility computations 82%
+   21.617 | PTM_STATS Freestyle: Visibility computations 83%
+   21.617 | PTM_STATS Freestyle: Visibility computations 84%
+   21.618 | PTM_STATS Freestyle: Visibility computations 85%
+   21.619 | PTM_STATS Freestyle: Visibility computations 86%
+   21.619 | PTM_STATS Freestyle: Visibility computations 87%
+   21.620 | PTM_STATS Freestyle: Visibility computations 88%
+   21.621 | PTM_STATS Freestyle: Visibility computations 89%
+   21.621 | PTM_STATS Freestyle: Visibility computations 90%
+   21.622 | PTM_STATS Freestyle: Visibility computations 91%
+   21.623 | PTM_STATS Freestyle: Visibility computations 92%
+   21.624 | PTM_STATS Freestyle: Visibility computations 93%
+   21.625 | PTM_STATS Freestyle: Visibility computations 94%
+   21.626 | PTM_STATS Freestyle: Visibility computations 95%
+   21.626 | PTM_STATS Freestyle: Visibility computations 96%
+   21.627 | PTM_STATS Freestyle: Visibility computations 97%
+   21.627 | PTM_STATS Freestyle: Visibility computations 98%
+   21.628 | PTM_STATS Freestyle: Visibility computations 99%
+   21.628 | PTM_STATS Freestyle: Visibility computations 100%
+   21.641 | PTM_STATS Freestyle: Stroke rendering
+   21.850 | PTM_STATS Mem: 0M | Synchronizing object | 0ffffffffOB
+   21.852 | PTM_STATS Mem: 0M | Initializing
+   21.853 | PTM_STATS Mem: 0M | Waiting for render to start
+   21.853 | PTM_STATS Mem: 0M | Updating Scene
+   21.853 | PTM_STATS Mem: 0M | Updating Shaders
+   21.853 | PTM_STATS Mem: 0M | Loading render kernels (may take a few minutes the first time)
+   21.854 | PTM_STATS Mem: 1M | Updating Procedurals
+   21.854 | PTM_STATS Mem: 1M | Updating Background
+   21.854 | PTM_STATS Mem: 1M | Updating Scene Attribute
+   21.855 | PTM_STATS Mem: 1M | Updating Camera
+   21.855 | PTM_STATS Mem: 1M | Updating Meshes Flags
+   21.855 | PTM_STATS Mem: 1M | Updating Objects
+   21.855 | PTM_STATS Mem: 1M | Updating Objects | Copying Transformations to device
+   21.855 | PTM_STATS Mem: 1M | Updating Particle Systems
+   21.855 | PTM_STATS Mem: 1M | Updating Particle Systems | Copying Particles to device
+   21.855 | PTM_STATS Mem: 1M | Updating Meshes
+   21.855 | PTM_STATS Mem: 1M | Updating Objects | Applying Static Transformations
+   21.855 | PTM_STATS Mem: 1M | Updating Scene BVH | Building
+   21.855 | PTM_STATS Mem: 1M | Updating Scene BVH | Building BVH
+   21.855 | PTM_STATS Mem: 1M | Updating Scene BVH | Building BVH 0%
+   21.859 | PTM_STATS Mem: 2M | Updating Scene BVH | Copying BVH to device
+   21.859 | PTM_STATS Mem: 2M | Updating Mesh | Computing attributes
+   21.859 | PTM_STATS Mem: 2M | Updating Mesh | Copying Attributes to device
+   21.859 | PTM_STATS Mem: 3M | Updating Mesh | Computing normals
+   21.859 | PTM_STATS Mem: 3M | Updating Mesh | Copying Mesh to device
+   21.859 | PTM_STATS Mem: 3M | Updating Objects Flags
+   21.859 | PTM_STATS Mem: 3M | Updating Primitive Offsets
+   21.859 | PTM_STATS Mem: 3M | Updating Images
+   21.859 | PTM_STATS Mem: 3M | Updating Volume
+   21.859 | PTM_STATS Mem: 3M | Updating Camera Volume
+   21.859 | PTM_STATS Mem: 3M | Updating Lookup Tables
+   21.859 | PTM_STATS Mem: 4M | Updating Lights
+   21.859 | PTM_STATS Mem: 4M | Updating Lights | Computing tree
+   21.893 | PTM_STATS Mem: 8M | Updating Integrator
+   21.893 | PTM_STATS Mem: 8M | Updating Film
+   21.893 | PTM_STATS Mem: 7M | Updating Lookup Tables
+   21.893 | PTM_STATS Mem: 8M | Updating Baking
+   21.893 | PTM_STATS Mem: 8M | Updating Device | Writing constant memory
+   21.893 | PTM_STATS Mem: 8M | Loading denoising kernels (may take a few minutes the first time)
+   21.893 | PTM_SAMPLES 0 32 freestyle
+   21.894 | PTM_STATS Mem: 8M | Sample 0/32
+   21.929 | PTM_SAMPLES 1 32 freestyle 1.10
+   21.930 | PTM_STATS Remaining: 00:01.10 | Mem: 85M | Sample 1/32
+   27.364 | PTM_SAMPLES 32 32 freestyle
+   27.365 | PTM_STATS Mem: 85M | Sample 32/32
+   27.365 | PTM_STATS Mem: 85M | Finished
+   27.733 | 00:26.625  render           | Saved: '<CAMINHO>/Camera_Direita.png'
+   27.734 | PTM_STATS Time: 00:24.54 (Saving: 00:00.28)
+   27.734 | PTM_RENDER_POS
+   27.734 | PTM_RENDER_FIM
+   27.735 | PTM_CAMERA_FIM 1/1 Camera_Direita
+   27.735 | Renders salvos em: <CAMINHO>/imagens 3d
+   27.735 | PTM_ETAPA final 7/7 Finalizando
+   27.735 | PTM_FIM
+   28.004 | 
+   28.004 | Blender quit
