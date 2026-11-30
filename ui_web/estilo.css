@@ -26,7 +26,8 @@
   padding: var(--sm) var(--md); border-radius: var(--r); border: 0;
   color: var(--on-surface-variant); text-decoration: none;
   font-family: var(--f-corpo); font-size: 14px; line-height: 21px;
-  transition: background-color var(--t-estado), color var(--t-estado);
+  transition: background-color var(--t-botao) ease-out, color var(--t-botao) ease-out,
+    box-shadow var(--t-botao) ease-out, transform var(--t-botao) ease-out;
 }
 .nav-item:hover { background: var(--surface-container); color: var(--on-surface); }
 .nav-item.ativo {
@@ -45,10 +46,14 @@
 #tela-catalogo { height: 100%; }
 /* transição entre telas (app.js, mostrarTela): a nova entra com fade + deslize de 8 px; com
    movimento reduzido, só o fade. Só opacity/transform: não refaz o layout nem trava a tela. */
-.tela.entrando { animation: tela-entrar 220ms cubic-bezier(0.2, 0, 0, 1) both; }
+.tela.entrando { animation: tela-entrar 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }   /* = --t-dur / --t-curva */
 @keyframes tela-entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes tela-esmaecer { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .tela.entrando { animation-name: tela-esmaecer; animation-duration: 180ms; } }
+@media (prefers-reduced-motion: reduce) { .tela.entrando { animation-name: tela-esmaecer; animation-duration: 120ms; } }
+
+/* painéis, avisos e resultados que aparecem (o atributo hidden sai: display volta e a animação roda) */
+#analise-dados, #analise-erro, #analise-descartadas, #svg-dica, #proc-imagens, #imagem-carregando,
+.faixa-aviso, .fundo-modal > * { animation: var(--anim-entrada); }
 
 /* ---------------------------------------------------------------- etapas 1-2-3 */
 .etapas {
@@ -111,9 +116,13 @@
 .botao-icone {
   display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; cursor: pointer;
   border-radius: var(--r); background: var(--surface-container); color: var(--on-surface-variant);
-  border: 0; transition: background-color var(--t-estado), color var(--t-estado);
+  border: 0; transition: background-color var(--t-botao) ease-out, color var(--t-botao) ease-out,
+    box-shadow var(--t-botao) ease-out, transform var(--t-botao) ease-out, opacity var(--t-botao) ease-out;
 }
 .botao-icone:hover { background: var(--surface-container-high); color: var(--on-surface); }
+.botao-icone:active:not(:disabled) { transform: scale(0.94); }
+.nav-item:active { transform: scale(0.99); }
+@media (prefers-reduced-motion: reduce) { .botao-icone:active:not(:disabled), .nav-item:active { transform: none; } }
 .botao-icone:focus { outline: none; }
 .botao-icone:focus-visible { outline: none; box-shadow: var(--anel-foco); }
 
@@ -155,6 +164,17 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
 .avancado { margin-top: var(--sm); }
 .avancado > summary { cursor: pointer; padding: var(--xs) 0; }
 .avancado[open] > summary { margin-bottom: var(--sm); }
+/* Avançado recolhível com altura animada (Chromium/WebView2 recente: ::details-content); onde não
+   há suporte, abre e fecha direto como antes */
+@supports selector(::details-content) {
+  .avancado::details-content {
+    block-size: 0; overflow: clip; opacity: 0;
+    transition: block-size var(--t-dur) var(--t-curva), opacity var(--t-dur) var(--t-curva),
+      content-visibility var(--t-dur) allow-discrete;
+  }
+  .avancado[open]::details-content { block-size: auto; opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .avancado::details-content { transition: none; } }
+}
 
 /* ---------------------------------------------------------------- análise do SVG */
 .painel {
@@ -358,8 +378,10 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
   display: flex; flex-direction: column; gap: var(--sm); width: 100%; padding: var(--sm); text-align: left;
   background: var(--surface-container-lowest); border: 0; border-radius: var(--r);
   color: var(--on-surface); cursor: pointer; font: inherit;
-  transition: background-color var(--t-estado);
+  transition: background-color var(--t-botao) ease-out, box-shadow var(--t-botao) ease-out, transform var(--t-botao) ease-out;
 }
+.galeria-item:active { transform: scale(0.99); }
+@media (prefers-reduced-motion: reduce) { .galeria-item:active { transform: none; } }
 .galeria-item:hover { background: var(--surface-container-high); }
 .galeria-item:focus { outline: none; }
 .galeria-item:focus-visible { outline: none; box-shadow: var(--anel-foco); }
@@ -389,7 +411,7 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
   position: fixed; left: 50%; bottom: var(--xl); transform: translateX(-50%); z-index: 50; max-width: min(640px, calc(100% - 48px));
   padding: var(--sm) var(--lg); border-radius: var(--r); background: var(--surface-container-highest); color: var(--on-surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .45); font-size: 13px; line-height: 19px; pointer-events: none;
-  animation: entrar 160ms ease-out;
+  animation: var(--anim-entrada);
 }
 .aviso-rapido.tipo-ok { color: var(--on-success-container); background: var(--success-container); }
 .aviso-rapido.tipo-erro { color: var(--on-error-container); background: var(--error-container); }
@@ -425,7 +447,7 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
 .fundo-modal {
   position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .6);
   display: flex; align-items: center; justify-content: center; padding: var(--xl);
-  animation: entrar 200ms cubic-bezier(0.2, 0, 0, 1);
+  animation: entrar var(--t-dur) var(--t-curva);
 }
 .fundo-aviso { z-index: 40; }
 /* desfoque leve do app atrás das janelas (só no WebView2/Chromium que tem backdrop-filter; senão

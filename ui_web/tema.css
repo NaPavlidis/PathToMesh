@@ -81,7 +81,21 @@
   --anel-foco: 0 0 0 2px var(--primary);
 
   --t-estado: 120ms ease-out;
+  /* transições (iguais no PathToMesh e no PathDraw): entrada 200 ms, curva suave, deslize de 8 px;
+     botões 140 ms. Só opacity/translate (não refazem o layout). */
+  --t-dur: 200ms;
+  --t-curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-desloca: 8px;
+  --t-botao: 140ms;
+  --anim-entrada: aparecer var(--t-dur) var(--t-curva) both;
   color-scheme: dark;
+  interpolate-size: allow-keywords;   /* permite animar a altura "auto" (Avançado recolhível) */
+}
+@keyframes aparecer { from { opacity: 0; translate: 0 var(--t-desloca); } to { opacity: 1; translate: 0 0; } }
+@keyframes esmaecer { from { opacity: 0; } to { opacity: 1; } }
+/* movimento reduzido: sem deslize nem altura animada; só um fade curto */
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-desloca: 0px; --anim-entrada: esmaecer 120ms linear both; }
 }
 
 * { box-sizing: border-box; }
@@ -157,9 +171,12 @@ h1, h2, h3, p { margin: 0; }
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sm);
   padding: var(--sm) var(--lg); border-radius: var(--r); border: 0; cursor: pointer;
   font-family: var(--f-corpo); font-size: 14px; line-height: 20px; letter-spacing: 0.1px; font-weight: 600;
-  transition: background-color var(--t-estado), color var(--t-estado);
+  transition: background-color var(--t-botao) ease-out, color var(--t-botao) ease-out,
+    box-shadow var(--t-botao) ease-out, transform var(--t-botao) ease-out, opacity var(--t-botao) ease-out;
   white-space: nowrap;
 }
+.botao:active:not(:disabled) { transform: scale(0.98); filter: brightness(0.94); }
+@media (prefers-reduced-motion: reduce) { .botao:active:not(:disabled) { transform: none; } }
 .botao:focus { outline: none; }
 .botao:focus-visible { outline: none; box-shadow: var(--anel-foco); }
 .botao:disabled { cursor: default; opacity: .6; }

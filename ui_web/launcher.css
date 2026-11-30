@@ -37,9 +37,9 @@
 .detalhes-launcher {
   flex: none; display: flex; flex-direction: column; gap: 6px;
   background: var(--surface-container-lowest); border-radius: var(--r); padding: 8px 12px;
-  animation: entrar 200ms cubic-bezier(0.2, 0, 0, 1);
+  animation: var(--anim-entrada);
 }
-.detalhes-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--md); min-height: 24px; }
+.mensagens-launcher:not([hidden]) { animation: var(--anim-entrada); }.detalhes-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--md); min-height: 24px; }
 #txt-tarefa { overflow-wrap: anywhere; }
 .botao-mini { padding: 2px 10px; font-size: 12px; line-height: 16px; font-weight: 600; }
 .detalhes-launcher.trabalhando .botao-mini { visibility: hidden; }   /* só dá para ocultar depois que termina */
@@ -57,6 +57,5 @@
 /* movimento reduzido (Windows com "Efeitos de animação" desligado): o indicador de trabalho
    continua girando (é o aviso de que o launcher está trabalhando), só mais devagar */
 @media (prefers-reduced-motion: reduce) {
-  .detalhes-launcher { animation: none; }
   .detalhes-launcher.trabalhando .girando { animation-duration: 1.8s; }
 }
