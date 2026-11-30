@@ -13,9 +13,9 @@ Gerado automaticamente (ops/logs-balanco.sh) a partir de logs/erro-*.log e logs/
 | Tipo | Classe | Ocorrências | Arquivos | Último arquivo (geral) |
 |---|---|---|---|---|
 | `N \| ERROR: Python context internal state bug. this should not happen!` | erro | 19981 | 1 | render-20261127-221402.log |
-| ` N \| <CAMINHO>/blender_engine.py:N: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender N` | aviso | 44 | 15 | render-20261127-232609.log |
-| `N \| Warning: edge N - N appears twice, correcting` | aviso | 32 | 4 | render-20261127-232609.log |
-| ` N \| <CAMINHO>/blender_engine.py:N: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender N` | aviso | 15 | 15 | render-20261127-232609.log |
+| ` N \| <CAMINHO>/blender_engine.py:N: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender N` | aviso | 53 | 18 | render-20261127-232609.log |
+| `N \| Warning: edge N - N appears twice, correcting` | aviso | 36 | 6 | render-20261127-232609.log |
+| ` N \| <CAMINHO>/blender_engine.py:N: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender N` | aviso | 18 | 18 | render-20261127-232609.log |
 
 ## 2026-11-26
 
