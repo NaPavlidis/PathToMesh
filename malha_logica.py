@@ -185,7 +185,7 @@ def angulo_minimo_triangulo(p1, p2, p3):
     return min(ang(a, b, c), ang(b, a, c), ang(c, a, b))
 
 
-# --- Adesivo sobre ACRÍLICO: sem escurecimento e sem preto (alpha 0) ---
+# --- Adesivo sobre ACRÍLICO: sem preto (alpha 0); o escurecimento do adesivo continua ---
 # Luminância <= LIMIAR_PRETO_ADESIVO fica transparente; até LIMIAR + SUAVIDADE sobe linear até opaco
 # (borda suave, sem serrilhado). Os mesmos números alimentam o shader (Map Range) no Blender.
 LIMIAR_PRETO_ADESIVO = 0.08
@@ -193,7 +193,7 @@ SUAVIDADE_PRETO_ADESIVO = 0.06
 
 
 def adesivo_sem_preto(tipos_material):
-    """True se há peça de ACRÍLICO no troféu (só então o adesivo perde escurecimento e preto)."""
+    """True se há peça de ACRÍLICO no troféu (só então o adesivo perde o preto)."""
     return 'ACRILICO' in set(tipos_material)
 
 
