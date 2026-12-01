@@ -20,6 +20,7 @@ PADROES = {
     "suavizar": True,          # sombreamento suave só nas partes curvas + Weighted Normal
     "suavizar_graus": 30.0,
     "resolucao_curva": 24,     # resolução (pontos por trecho) das curvas do SVG; nunca abaixo da do importador
+    "abertura_fstop": 2.8,     # câmeras com desfoque de fundo (DOF): abertura f/N (menor = mais desfoque)
 }
 LIMITES = {
     "merge_mm": (0.0, 0.5),
@@ -28,6 +29,7 @@ LIMITES = {
     "bevel_segmentos": (1, 12),
     "suavizar_graus": (5.0, 80.0),
     "resolucao_curva": (4, 64),
+    "abertura_fstop": (0.1, 32.0),
 }
 OPCOES_BORDAS = ("topo", "base", "ambos")
 OPCOES_PECAS = ("base", "todas")

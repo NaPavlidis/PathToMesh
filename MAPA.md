@@ -12,6 +12,8 @@
 
 **Transições da interface web:** tokens em `ui_web/tema.css` (`--t-dur` 280 ms entrada, `--t-sai` 180 ms, `--t-curva` cubic-bezier(.4,0,.2,1), `--t-desloca` 4 px, `--t-botao` 160 ms, `--anim-entrada`; reduced-motion desliga todas as animações e transições). Só opacity/translate: nada anima altura. Telas: `.tela.entrando` (estilo.css, ligado por `mostrarTela`); painéis, avisos e modais animam sozinhos ao sair do `hidden`; o Avançado usa só fade em `::details-content`. Responsivo: bloco no fim do `estilo.css` (≤760 px a lateral vira faixa no topo; ≤500 px de altura cabeçalho menor) e `launcher.css` (≤560 px). Teste: `/root/co/testes/pathtomesh/testar_animacoes_responsivas.py`.
 
+**Desfoque de fundo (DOF):** `configurar_cameras(objetos, cameras, opcoes_malha)` liga `dof.use_dof` em todas as câmeras (Principal, Esquerda, Direita), com `focus_object` = a malha (se só há uma) ou o Empty `Foco_Camera` no centro delas, e `aperture_fstop` = opção `abertura_fstop` (padrão 2,8, limites 0,1–32; campo "Abertura da câmera" no Avançado da Tk e da web). Teste: `testar_desfoque_camera.py` (bpy falso).
+
 `tratar` e `arredondar` (bevel) são independentes e ambos desligados por padrão; só-bevel não faz limpeza/dissolve/normais.
 
 Testes (fora do repo): `python3 -I /root/co/testes/pathtomesh/rodar_todos.py`, `testar_malha.py` e `testar_opcoes_malha.py`. Só no Blender dá para conferir: contagens no log `>>> Malha ...`, bevel nas arestas certas, sombreamento, normais para fora.

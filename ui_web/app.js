@@ -744,6 +744,7 @@
     bevel_bordas: ['cfg-malha-bordas', 'txt'], bevel_pecas: ['cfg-malha-pecas', 'txt'],
     bevel_mm: ['cfg-malha-bevel-mm', 'txt'], merge_mm: ['cfg-malha-merge', 'txt'],
     resolucao_curva: ['cfg-malha-resolucao', 'txt'], dissolve_graus: ['cfg-malha-dissolve-graus', 'txt'],
+    abertura_fstop: ['cfg-malha-fstop', 'txt'],
     bevel_segmentos: ['cfg-malha-segmentos', 'txt'], suavizar_graus: ['cfg-malha-suavizar-graus', 'txt']
   };
 

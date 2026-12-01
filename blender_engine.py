@@ -1114,7 +1114,7 @@ def processar_resina_3d(elementos_mapeados, suporte_dos_objetos, caminho_modelo_
             bpy.data.objects.remove(obj_marcado_svg, do_unlink=True)
     except (ReferenceError, KeyError): pass
 
-def configurar_cameras(objetos_importados, cameras_para_renderizar=None):
+def configurar_cameras(objetos_importados, cameras_para_renderizar=None, opcoes_malha=None):
     objetos_validos_cena = []
     
     # Filtra estritamente apenas as malhas ativas do troféu
@@ -1180,12 +1180,27 @@ def configurar_cameras(objetos_importados, cameras_para_renderizar=None):
     ponto_focal_alvo.z += tamanho_z * 0.00  
     altura_camera = alvo_centro.z + (tamanho_z * 0.15)  
 
+    # Desfoque de fundo (DOF): foco na malha do troféu (se for uma só) ou num Empty no centro delas
+    fstop = malha_logica.normalizar(opcoes_malha)["abertura_fstop"]
+    if len(objetos_validos_cena) == 1:
+        objeto_foco = objetos_validos_cena[0]
+    else:
+        objeto_foco = bpy.data.objects.get("Foco_Camera")
+        if not objeto_foco:
+            objeto_foco = bpy.data.objects.new("Foco_Camera", None)
+            objeto_foco.empty_display_type = 'PLAIN_AXES'
+            bpy.context.scene.collection.objects.link(objeto_foco)
+        objeto_foco.location = alvo_centro
+
     def criar_e_apontar_camera(nome, local_vetor, focal_vetor):
         cam_obj = bpy.data.objects.get(nome)
         if not cam_obj:
             cam_data = bpy.data.cameras.new(name=nome)
             cam_obj = bpy.data.objects.new(nome, cam_data)
             bpy.context.scene.collection.objects.link(cam_obj)
+        cam_obj.data.dof.use_dof = True
+        cam_obj.data.dof.focus_object = objeto_foco
+        cam_obj.data.dof.aperture_fstop = fstop
         cam_obj.data.type = 'PERSP'
         cam_obj.location = local_vetor
         direcao = focal_vetor - cam_obj.location
@@ -1377,7 +1392,7 @@ def processar_svg_no_blender(
     processar_resina_3d(elementos_mapeados, suporte_dos_objetos, caminho_modelo_resina, objetos_importados)
 
     marcar_etapa("cameras", "Posicionando as câmeras")
-    cameras_filtradas = configurar_cameras(objetos_importados, cameras_para_renderizar)
+    cameras_filtradas = configurar_cameras(objetos_importados, cameras_para_renderizar, opcoes_malha)
 
     if renderizar and pasta_saida_renders and cameras_filtradas:
         marcar_etapa("render", "Renderizando as câmeras")

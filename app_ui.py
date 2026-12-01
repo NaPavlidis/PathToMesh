@@ -462,6 +462,7 @@ class SettingsWindow(tk.Toplevel):
                  fg=TEMA['texto_apagado'], bg=sup, font=FONTES['dica'], anchor="w").pack(fill="x", pady=(ESPACO['m'], 0))
         campo_malha("Merge by distance (mm):", "Junta pontos duplicados. Nunca passa de 10% da espessura da peça.", "merge_mm")
         campo_malha("Resolução das curvas:", "Pontos por trecho de curva do SVG (poucos pontos no SVG = curva facetada).", "resolucao_curva")
+        campo_malha("Abertura da câmera (f/):", "Desfoque de fundo nas câmeras, com foco no troféu. Menor = mais desfoque (padrão 2,8).", "abertura_fstop")
         ttk.Checkbutton(corpo_malha, text="Dissolve limitado (menos faces, sem juntar materiais)",
                         variable=mv["dissolve"], style="Cartao.TCheckbutton", cursor="hand2").pack(anchor="w", pady=(ESPACO['m'], 0))
         campo_malha("Ângulo do dissolve (graus):", "Faces quase coplanares abaixo deste ângulo viram uma só.", "dissolve_graus")
