@@ -4,6 +4,7 @@ O blender_engine.py usa estas funções com bmesh; aqui fica o que dá para test
 valores padrão, limites (clamp), texto passado ao Blender, quanto de bevel/merge cada peça aguenta
 e quais arestas recebem bevel.
 """
+import colorsys
 import math
 
 # Valores padrão e limites (mínimo, máximo). Larguras e distâncias em milímetros, ângulos em graus.
@@ -200,6 +201,14 @@ def adesivo_sem_preto(tipos_material):
 def luminancia(r, g, b):
     """Luminância Rec.709 (valores 0-1)."""
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def cor_valor_maximo(r, g, b, a=1.0):
+    """Cor do ACRÍLICO com HSV Value = 1: mantém matiz e saturação e leva o brilho ao máximo.
+    Preto/cinza (saturação 0) vira branco. Retorna (r, g, b, a)."""
+    h, s, _v = colorsys.rgb_to_hsv(max(0.0, min(1.0, r)), max(0.0, min(1.0, g)), max(0.0, min(1.0, b)))
+    r2, g2, b2 = colorsys.hsv_to_rgb(h, s, 1.0)
+    return (r2, g2, b2, a)
 
 
 def alpha_sem_preto(r, g, b, limiar=LIMIAR_PRETO_ADESIVO, suavidade=SUAVIDADE_PRETO_ADESIVO):

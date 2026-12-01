@@ -793,7 +793,11 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_v
                     bsdf.location = (10, 300)
                     node_output = nodes.get("Material Output")
                     links.new(bsdf.outputs['BSDF'], node_output.inputs['Surface'])
-                    pino_cor = 'Color' 
+                    pino_cor = 'Color'
+                    # HSV com Value = 1 (sem escurecimento e sem preto): cor mais viva e reflexo melhor.
+                    # Não dá para fazer com o nó Hue/Saturation/Value (ele multiplica: preto continua preto),
+                    # então o Value 1 é aplicado direto na cor (preto/nenhum -> branco).
+                    bsdf.inputs[pino_cor].default_value = malha_logica.cor_valor_maximo(*cor_svg_rgba)
                 else:
                     bsdf = nodes.get("Principled BSDF")
                     pino_cor = 'Base Color' 
@@ -841,7 +845,7 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_v
                                 bsdf.inputs['Alpha'].default_value = malha_logica.alpha_sem_preto(*cor_svg_rgba[:3])
                                 try: mat.surface_render_method = 'BLENDED'
                                 except Exception: pass
-                        else:
+                        elif tipo_material != 'ACRILICO':  # acrílico: cor já definida acima (Value = 1)
                             bsdf.inputs[pino_cor].default_value = cor_svg_rgba
 
         # --- APLICAÇÃO FORÇADA DE PROPRIEDADES FÍSICAS (ROUGHNESS, TRANSMISSION E IOR) ---
