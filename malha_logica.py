@@ -23,8 +23,11 @@ PADROES = {
     "resolucao_curva": 24,     # resolução (pontos por trecho) das curvas do SVG; nunca abaixo da do importador
     "desfoque": True,          # desfoque de fundo (DOF) nas câmeras: LIGADO por padrão; desligado => dof.use_dof = False
     "abertura_fstop": 2.8,     # câmeras com desfoque de fundo (DOF): abertura f/N (menor = mais desfoque)
+    "escala_referencia": True, # renderiza o troféu normalizado para a altura de referência (só o render; o modelo real não muda)
+    "altura_referencia_cm": 20.0,  # altura de referência (cm) usada quando a escala de referência está ligada
 }
 LIMITES = {
+    "altura_referencia_cm": (5.0, 200.0),
     "merge_mm": (0.0, 0.5),
     "dissolve_graus": (0.0, 20.0),
     "bevel_mm": (0.0, 2.0),
@@ -40,7 +43,7 @@ FRACAO_ESPESSURA_MERGE = 0.1   # o merge nunca passa de 10% da espessura da peç
 FRACAO_ESPESSURA_BEVEL = 0.4   # bevel de um lado: <= 40% da parede (ambos os lados: 2 x 40% < 100%)
 LIMITE_NGON_BEAUTY = 64        # n-gons maiores usam ear clip (beauty é lento)
 
-_BOOLS = ("tratar", "dissolve", "arredondar", "suavizar", "desfoque")
+_BOOLS = ("tratar", "dissolve", "arredondar", "suavizar", "desfoque", "escala_referencia")
 
 
 def _num(valor, padrao, minimo, maximo, tipo=float):
@@ -201,6 +204,21 @@ def adesivo_sem_preto(tipos_material):
 def luminancia(r, g, b):
     """Luminância Rec.709 (valores 0-1)."""
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def fator_escala_referencia(altura_atual_m, opcoes=None):
+    """Fator uniforme para o troféu ficar com a altura de referência no render (1.0 = não escala).
+    Só vale com 'escala_referencia' ligada e altura atual válida (> 0)."""
+    op = normalizar(opcoes)
+    if not op["escala_referencia"]:
+        return 1.0
+    try:
+        h = float(altura_atual_m)
+    except (TypeError, ValueError):
+        return 1.0
+    if not (h > 1e-9) or h == float("inf"):
+        return 1.0
+    return (op["altura_referencia_cm"] / 100.0) / h
 
 
 def cor_valor_maximo(r, g, b, a=1.0):

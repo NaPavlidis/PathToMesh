@@ -1144,6 +1144,47 @@ def processar_resina_3d(elementos_mapeados, suporte_dos_objetos, caminho_modelo_
             bpy.data.objects.remove(obj_marcado_svg, do_unlink=True)
     except (ReferenceError, KeyError): pass
 
+def escalar_para_altura_de_referencia(objetos_importados, opcoes_malha=None):
+    """Escala UNIFORME de todo o conjunto do troféu (malhas, adesivos, resina e o Empty de foco, se existir)
+    para a altura de referência (padrão 20 cm), em torno da origem do mundo. Roda ANTES de câmeras/foco/DOF:
+    câmeras, luzes, HDRI, chão e DOF ficam como no caso de 20 cm. Só o render muda (o SVG/medidas reais não).
+    Retorna o fator aplicado (1.0 = nada feito)."""
+    op = malha_logica.normalizar(opcoes_malha)
+    if not op["escala_referencia"]:
+        return 1.0
+    ignorar = ["estudio", "chao", "ground", "studio", "wall", "fundo", "cenario"]
+    conjunto = []
+    for obj in objetos_importados:
+        try:
+            if obj and obj.name in bpy.data.objects and obj.type in ('MESH', 'CURVE', 'EMPTY') \
+                    and not any(ign in obj.name.lower() for ign in ignorar) and obj not in conjunto:
+                conjunto.append(obj)
+        except (ReferenceError, RuntimeError): continue
+    foco = bpy.data.objects.get("Foco_Camera")
+    if foco and foco not in conjunto: conjunto.append(foco)
+    malhas = [o for o in conjunto if o.type == 'MESH']
+    if not malhas: return 1.0
+
+    bpy.context.view_layer.update()
+    zs = []
+    for obj in malhas:
+        try: zs += [(obj.matrix_world @ mathutils.Vector(v)).z for v in obj.bound_box]
+        except (ReferenceError, RuntimeError): continue
+    if not zs: return 1.0
+    altura = max(zs) - min(zs)
+    fator = malha_logica.fator_escala_referencia(altura, op)
+    if abs(fator - 1.0) < 1e-6:
+        print(f">>> Escala de referência: já está com {altura * 100:.1f} cm", flush=True)
+        return 1.0
+    for obj in conjunto:
+        try:
+            obj.location = obj.location * fator
+            obj.scale = (obj.scale.x * fator, obj.scale.y * fator, obj.scale.z * fator)
+        except (ReferenceError, RuntimeError): continue
+    bpy.context.view_layer.update()
+    print(f">>> Escala de referência: {altura * 100:.1f} cm -> {op['altura_referencia_cm']:g} cm (fator {fator:.4f}, só no render)", flush=True)
+    return fator
+
 def configurar_cameras(objetos_importados, cameras_para_renderizar=None, opcoes_malha=None):
     objetos_validos_cena = []
     
@@ -1425,6 +1466,7 @@ def processar_svg_no_blender(
     processar_resina_3d(elementos_mapeados, suporte_dos_objetos, caminho_modelo_resina, objetos_importados)
 
     marcar_etapa("cameras", "Posicionando as câmeras")
+    escalar_para_altura_de_referencia(objetos_importados, opcoes_malha)
     cameras_filtradas = configurar_cameras(objetos_importados, cameras_para_renderizar, opcoes_malha)
 
     if renderizar and pasta_saida_renders and cameras_filtradas:
