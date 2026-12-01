@@ -93,6 +93,12 @@ As duas opções principais ficam **no cartão "Renderização" de ⚙ Configura
 
 Logo abaixo, no mesmo cartão, fica o **Desfoque de fundo** das câmeras (foco no troféu): liga/desliga (**ligado** por padrão; desligado = `dof.use_dof = False` nas 3 câmeras) e a **Abertura (f/)** (padrão 2,8; de 0,1 a 32; menor = mais desfoque), que só aparece/vale com o desfoque ligado. Fica salvo junto das outras opções de malha (`malha.desfoque` e `malha.abertura_fstop`).
 
+**Escala de referência:** com **Renderizar em escala de referência** (ligado por padrão), todo troféu é renderizado normalizado para a **Altura de referência (cm)** (padrão 20; de 5 a 200). O Blender escala o conjunto (malhas, adesivos, resina e o Empty de foco) para essa altura antes de posicionar as câmeras, então câmeras, luzes, HDRI, chão e desfoque ficam como no caso de 20 cm. Só o render muda; as medidas reais do modelo não. Salvo em `malha.escala_referencia` e `malha.altura_referencia_cm`.
+
+**Acrílico:** a cor do acrílico usa HSV com **Value = 1** (sem preto e sem escurecimento; preto/sem cor vira branco), para refletir melhor. O adesivo continua com o padrão de sempre.
+
+**Configurações em seções:** cada cartão (Programas e pastas, Renderização) é uma seção recolhível, com cabeçalho clicável (▸ recolhido / ▾ aberto). Ao abrir as Configurações só a primeira vem aberta (Tk e web).
+
 **As duas são independentes**: o arredondamento funciona sozinho (sem limpeza, dissolve nem normais) e o tratamento funciona sem o arredondamento. Os ajustes finos (merge, resolução das curvas, dissolve e ângulo, segmentos e peças do bevel, sombreamento suave) ficam em **Avançado**, recolhido por padrão. Tudo é salvo no `config.local.json` (chave `malha`) junto com as demais configurações. Com as duas desligadas, a geração segue o mesmo caminho de antes, sem nenhuma etapa nova. (A chave antiga `bevel` virou `arredondar`; um `bevel: true` salvo antes é ignorado, para não ligar o arredondamento sem o usuário pedir.)
 
 Com o tratamento ligado, depois da conversão do SVG e da extrusão, cada peça passa por ele. Ordem: **limpeza → dissolve limitado → bevel → tampas → normais**.

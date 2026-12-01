@@ -16,6 +16,12 @@
 
 **Adesivo no acrílico:** se o troféu tem peça `ACRILICO` (`malha_logica.adesivo_sem_preto`), em `aplicar_materiais_e_empilhar` o adesivo MANTÉM `FATOR_ESCURECIMENTO_ADESIVO` (0,25, o único fator de escurecimento do código; o acrílico não tem nenhum) e o preto da cor original vira alpha 0 (textura: RGB to BW da textura original → Map Range `LIMIAR_PRETO_ADESIVO` 0,08 + `SUAVIDADE_PRETO_ADESIVO` 0,06 → `Alpha` do Principled; cor sólida: `alpha_sem_preto`). Sem acrílico, nada muda. Teste: `testar_adesivo_acrilico.py` (lógica pura; o shader só se confere no Blender).
 
+**Acrílico HSV Value = 1:** no ramo `ACRILICO` de `aplicar_materiais_e_empilhar` a cor do Glossy é `malha_logica.cor_valor_maximo(*cor)` (matiz/saturação mantidos, Value 1; preto/nenhum -> branco). O nó Hue/Saturation/Value não serve (multiplica: preto continua preto). Adesivo não muda.
+
+**Escala de referência (só render):** `escalar_para_altura_de_referencia(objetos_importados, opcoes_malha)` (blender_engine), chamada em `processar_svg_no_blender` logo ANTES de `configurar_cameras`: escala uniforme (location e scale, em torno da origem, sem aplicar) de malhas/adesivos/resina e do Empty `Foco_Camera` se existir, para `altura_referencia_cm` (fator = `malha_logica.fator_escala_referencia`). Opções `escala_referencia` (bool, padrão ligado) e `altura_referencia_cm` (padrão 20, 5–200) em `malha_logica.PADROES/LIMITES`; câmeras/luzes/HDRI/chão/DOF não são tocados (as câmeras derivam do bbox, que já está em 20 cm).
+
+**Configurações recolhíveis:** Tk `criar_cartao_recolhivel` (app_ui.py; cabeçalho ▸/▾, `aberta=` define o estado inicial); web `<details class="cartao secao-config">` (`.secao-config` em estilo.css; `abrirConfiguracoes` abre só a 1ª). Teste: `testar_acrilico_escala_secoes.py`.
+
 `tratar` e `arredondar` (bevel) são independentes e ambos desligados por padrão; só-bevel não faz limpeza/dissolve/normais.
 
 Testes (fora do repo): `python3 -I /root/co/testes/pathtomesh/rodar_todos.py`, `testar_malha.py` e `testar_opcoes_malha.py`. Só no Blender dá para conferir: contagens no log `>>> Malha ...`, bevel nas arestas certas, sombreamento, normais para fora.
