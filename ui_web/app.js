@@ -732,6 +732,8 @@
       preencherMalha(c.malha || {});
       configBlendAtual = c.blends.selecionado;
       preencherSelect($('cfg-blend'), c.blends.opcoes, c.blends.selecionado);
+      // seções recolhíveis: só a primeira começa aberta
+      document.querySelectorAll('#janela-config .secao-config').forEach(function (s, i) { s.open = (i === 0); });
       $('janela-config').hidden = false;
       $('cfg-blender').focus();
     });
@@ -745,6 +747,7 @@
     bevel_mm: ['cfg-malha-bevel-mm', 'txt'], merge_mm: ['cfg-malha-merge', 'txt'],
     resolucao_curva: ['cfg-malha-resolucao', 'txt'], dissolve_graus: ['cfg-malha-dissolve-graus', 'txt'],
     desfoque: ['cfg-malha-desfoque', 'bool'], abertura_fstop: ['cfg-malha-fstop', 'txt'],
+    escala_referencia: ['cfg-malha-escala', 'bool'], altura_referencia_cm: ['cfg-malha-altura', 'txt'],
     bevel_segmentos: ['cfg-malha-segmentos', 'txt'], suavizar_graus: ['cfg-malha-suavizar-graus', 'txt']
   };
 
@@ -754,6 +757,14 @@
       if (CAMPOS_MALHA[k][1] === 'bool') el.checked = !!m[k]; else el.value = m[k] === undefined ? '' : m[k];
     });
     atualizarFstop();
+    atualizarAltura();
+  }
+
+  // A altura de referência só aparece/vale com "Renderizar em escala de referência" ligado
+  function atualizarAltura() {
+    var ligado = $('cfg-malha-escala').checked;
+    $('cfg-malha-altura-bloco').hidden = !ligado;
+    $('cfg-malha-altura').disabled = !ligado;
   }
 
   // A abertura só aparece/vale com "Desfoque de fundo" ligado
@@ -846,6 +857,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     montarEtapas();
     $('cfg-malha-desfoque').addEventListener('change', atualizarFstop);
+    $('cfg-malha-escala').addEventListener('change', atualizarAltura);
     document.querySelectorAll('.tela').forEach(function (tela) {
       tela.addEventListener('animationend', function (ev) {
         // só a animação da própria tela (as da barra e do logo também disparam animationend aqui)

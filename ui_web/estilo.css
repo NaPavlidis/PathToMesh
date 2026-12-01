@@ -157,17 +157,25 @@
 select.campo { cursor: pointer; }
 select.campo option { background: var(--surface-container); color: var(--on-surface); }
 .campo-curto { width: 140px; }
+/* Seções recolhíveis das Configurações (cada cartão): cabeçalho clicável com seta ▸/▾ */
+.secao-config { display: block; }
+.secao-config > summary { cursor: pointer; list-style: none; display: flex; flex-direction: row; align-items: center; gap: var(--sm); }
+.secao-config > summary::-webkit-details-marker { display: none; }
+.secao-config > summary::before { content: "▸"; color: var(--on-surface-variant, currentColor); flex: none; }
+.secao-config[open] > summary::before { content: "▾"; }
+.secao-config[open] > summary { margin-bottom: var(--sm); }
+.secao-config > summary:focus-visible { outline: none; box-shadow: var(--anel-foco); border-radius: var(--r); }
 .avancado { margin-top: var(--sm); }
 .avancado > summary { cursor: pointer; padding: var(--xs) 0; }
 .avancado[open] > summary { margin-bottom: var(--sm); }
 /* Avançado: só fade (sem animar altura: não há salto em nenhum tamanho de janela). Chromium/WebView2
    recente (::details-content); onde não há suporte, abre e fecha direto. Saída 180 ms. */
 @supports selector(::details-content) {
-  .avancado::details-content {
+  .avancado::details-content, .secao-config::details-content {
     opacity: 0;
     transition: opacity var(--t-sai) var(--t-curva), content-visibility var(--t-sai) allow-discrete;
   }
-  .avancado[open]::details-content { opacity: 1; transition-duration: var(--t-dur); }
+  .avancado[open]::details-content, .secao-config[open]::details-content { opacity: 1; transition-duration: var(--t-dur); }
 }
 
 /* ---------------------------------------------------------------- análise do SVG */

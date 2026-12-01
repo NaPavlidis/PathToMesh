@@ -150,6 +150,32 @@ def criar_cartao(pai, titulo=None, subtitulo=None, cor_titulo='texto'):
     return cartao, corpo
 
 
+def criar_cartao_recolhivel(pai, titulo, aberta=False, ao_alternar=None):
+    """Cartão com cabeçalho clicável (▸ recolhido / ▾ aberto) que mostra/esconde o corpo.
+    Devolve (cartão, corpo, alternar); alternar(aberto=None) inverte ou define o estado e devolve o novo."""
+    cartao, corpo = criar_cartao(pai)
+    opcoes_corpo = dict(fill="both", expand=True, padx=ESPACO['g'], pady=(ESPACO['m'], ESPACO['m'] + ESPACO['xs']))
+    estado = {"aberto": False}
+    cab = tk.Label(cartao, text="", fg=TEMA['texto'], bg=TEMA['superficie_opaca'], font=FONTES['secao'],
+                   anchor="w", cursor="hand2")
+    cab.pack(fill="x", padx=ESPACO['g'], pady=(ESPACO['m'] + ESPACO['xs'], ESPACO['xs']), before=corpo)
+
+    def alternar(aberto=None):
+        novo = (not estado["aberto"]) if aberto is None else bool(aberto)
+        estado["aberto"] = novo
+        cab.configure(text=("▾ " if novo else "▸ ") + titulo)
+        if novo:
+            corpo.pack(**opcoes_corpo)
+        else:
+            corpo.pack_forget()
+        if ao_alternar:
+            ao_alternar()
+        return novo
+    cab.bind("<Button-1>", lambda _e: alternar())
+    alternar(aberta)
+    return cartao, corpo, alternar
+
+
 def criar_divisor(pai, cor='divisor'):
     return tk.Frame(pai, bg=TEMA[cor], height=1)
 
@@ -354,7 +380,9 @@ class SettingsWindow(tk.Toplevel):
             criar_botao(linha, "Buscar...", comando, "secundario", font=FONTES['corpo'], pady=ESPACO['xs']).pack(side="right")
 
         # Cartão: programas e pastas
-        cartao_pastas, corpo_pastas = criar_cartao(conteudo, "Programas e pastas")
+        # (cada cartão é uma seção recolhível; só a primeira abre aberta)
+        cartao_pastas, corpo_pastas, self._alternar_pastas = criar_cartao_recolhivel(
+            conteudo, "Programas e pastas", aberta=True, ao_alternar=self._ajustar_tamanho_se_pronto)
         cartao_pastas.pack(fill="x", padx=ESPACO['g'], pady=(0, ESPACO['m']))
 
         # Executável do Blender
@@ -378,7 +406,8 @@ class SettingsWindow(tk.Toplevel):
                         self.blend_dir_var, self._select_blend_dir)
 
         # Cartão: renderização
-        cartao_render, corpo_render = criar_cartao(conteudo, "Renderização")
+        cartao_render, corpo_render, self._alternar_render = criar_cartao_recolhivel(
+            conteudo, "Renderização", aberta=False, ao_alternar=self._ajustar_tamanho_se_pronto)
         cartao_render.pack(fill="x", padx=ESPACO['g'], pady=(0, ESPACO['m']))
 
         # Dropdown Blend
@@ -439,6 +468,22 @@ class SettingsWindow(tk.Toplevel):
         mv["desfoque"].trace_add("write", atualizar_fstop)
         atualizar_fstop()
 
+        # Escala de referência: o troféu é renderizado normalizado para esta altura (só o render; não muda o modelo)
+        ttk.Checkbutton(corpo_render, text="Renderizar em escala de referência",
+                        variable=mv["escala_referencia"], style="Cartao.TCheckbutton", cursor="hand2").pack(anchor="w", pady=(ESPACO['m'], 0))
+        linha_alt = tk.Frame(corpo_render, bg=sup)
+        linha_alt.pack(fill="x", pady=(ESPACO['xs'], 0))
+        tk.Label(linha_alt, text="Altura de referência (cm):", fg=TEMA['texto'], bg=sup, font=FONTES['rotulo'], anchor="w").pack(side="left", padx=(0, ESPACO['m']))
+        entrada_alt = criar_entrada(linha_alt, mv["altura_referencia_cm"], width=10)
+        entrada_alt.pack(side="left", ipady=ESPACO['xs'] + 2)
+        tk.Label(linha_alt, text="Padrão 20; de 5 a 200. Não muda as medidas reais.", fg=TEMA['texto_apagado'], bg=sup,
+                 font=FONTES['dica'], anchor="w").pack(side="left", padx=(ESPACO['m'], 0))
+
+        def atualizar_altura(*_):
+            entrada_alt.configure(state="normal" if mv["escala_referencia"].get() else "disabled")
+        mv["escala_referencia"].trace_add("write", atualizar_altura)
+        atualizar_altura()
+
         # Avançado (recolhível)
         corpo_malha = tk.Frame(corpo_render, bg=sup)
         aberto = tk.BooleanVar(value=False)
@@ -487,7 +532,13 @@ class SettingsWindow(tk.Toplevel):
                         variable=mv["suavizar"], style="Cartao.TCheckbutton", cursor="hand2").pack(anchor="w", pady=(ESPACO['m'], 0))
         campo_malha("Ângulo do sombreamento suave (graus):", "Arestas acima deste ângulo continuam vivas.", "suavizar_graus")
 
+        self._janela_pronta = True
         self._ajustar_tamanho()
+
+    def _ajustar_tamanho_se_pronto(self):
+        # os cartões chamam isto ao montar (antes de a janela estar completa): só ajusta depois de pronta
+        if getattr(self, "_area_conteudo", None) is not None and getattr(self, "_janela_pronta", False):
+            self._ajustar_tamanho()
 
     def _ajustar_tamanho(self):
         """Altura da janela = altura do conteúdo + rodapé, sem passar da tela (aí entra a rolagem)."""

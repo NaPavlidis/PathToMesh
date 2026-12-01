@@ -316,8 +316,8 @@
           <button id="btn-config-fechar" type="button" class="botao-icone" aria-label="Fechar"><svg class="ic"><use href="#i-fechar"/></svg></button>
         </header>
 
-        <article class="cartao">
-          <header class="cartao-cab"><h2 class="headline-md">Programas e pastas</h2></header>
+        <details class="cartao secao-config" open>
+          <summary class="cartao-cab"><h2 class="headline-md">Programas e pastas</h2></summary>
           <div class="pilha-lg">
             <div class="campo-busca">
               <label for="cfg-blender" class="label-md">Executável do Blender (blender.exe):</label>
@@ -340,10 +340,10 @@
               <div class="linha-campo"><input id="cfg-blend-dir" class="campo" type="text" spellcheck="false"><button id="btn-buscar-blend-dir" type="button" class="botao botao-secundario">Buscar...</button></div>
             </div>
           </div>
-        </article>
+        </details>
 
-        <article class="cartao">
-          <header class="cartao-cab"><h2 class="headline-md">Renderização</h2></header>
+        <details class="cartao secao-config">
+          <summary class="cartao-cab"><h2 class="headline-md">Renderização</h2></summary>
           <div class="pilha-lg">
             <div class="campo-busca">
               <label for="cfg-blend" class="label-md destaque">Estúdio Base (.blend) Ativo:</label>
@@ -375,6 +375,12 @@
                 <span class="body-sm apagado">Menor = mais desfoque (padrão 2,8; de 0,1 a 32).</span>
                 <input id="cfg-malha-fstop" class="campo campo-curto" type="text" inputmode="decimal">
               </div>
+              <label class="marcador"><input id="cfg-malha-escala" type="checkbox"><span class="body-md">Renderizar em escala de referência</span></label>
+              <div class="campo-busca" id="cfg-malha-altura-bloco">
+                <label for="cfg-malha-altura" class="label-md">Altura de referência (cm):</label>
+                <span class="body-sm apagado">Todo troféu é renderizado nesta altura, com as mesmas câmeras, luzes e desfoque (padrão 20; de 5 a 200). Não muda as medidas reais do modelo.</span>
+                <input id="cfg-malha-altura" class="campo campo-curto" type="text" inputmode="decimal">
+              </div>
               <details class="avancado">
                 <summary class="label-md">Avançado (merge, dissolve, bevel, normais)</summary>
                 <div class="pilha-lg">
@@ -400,7 +406,7 @@
               </details>
             </div>
           </div>
-        </article>
+        </details>
       </div>
       <footer class="modal-rodape">
         <button id="btn-config-salvar" type="button" class="botao botao-principal">Salvar Configurações</button>
