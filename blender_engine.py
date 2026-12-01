@@ -678,6 +678,10 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_v
     print(f">>> Aplicando materiais, texturas e extrusões...", flush=True)
     idx_imagem_global = 0
     suporte_dos_objetos = {}
+    # Troféu com ACRÍLICO: o adesivo não escurece e perde o preto (alpha 0) p/ o acrílico refletir melhor.
+    adesivo_sem_preto = malha_logica.adesivo_sem_preto(i['tipo_material'] for i in elementos_mapeados)
+    if adesivo_sem_preto:
+        print(">>> Acrílico presente: adesivo sem escurecimento e sem preto.", flush=True)
 
     for item in elementos_mapeados:
         obj = item['obj']
@@ -804,15 +808,38 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_v
                     if img_blender: tex_node.image = img_blender
                     tex_node.location = (-600, 300)
 
-                    hsv_node = nodes.new(type="ShaderNodeHueSaturation")
-                    hsv_node.location = (-300, 300)
-                    hsv_node.inputs['Value'].default_value = FATOR_ESCURECIMENTO_ADESIVO
-                    
-                    links.new(tex_node.outputs['Color'], hsv_node.inputs['Color'])
-                    links.new(hsv_node.outputs['Color'], bsdf.inputs[pino_cor])
+                    if adesivo_sem_preto:
+                        # Cor original (sem fator) e preto -> alpha 0, com rampa suave (Map Range).
+                        bw_node = nodes.new('ShaderNodeRGBToBW')
+                        bw_node.location = (-400, 0)
+                        rampa = nodes.new('ShaderNodeMapRange')
+                        rampa.location = (-200, 0)
+                        rampa.clamp = True
+                        rampa.inputs['From Min'].default_value = malha_logica.LIMIAR_PRETO_ADESIVO
+                        rampa.inputs['From Max'].default_value = malha_logica.LIMIAR_PRETO_ADESIVO + malha_logica.SUAVIDADE_PRETO_ADESIVO
+                        rampa.inputs['To Min'].default_value = 0.0
+                        rampa.inputs['To Max'].default_value = 1.0
+                        links.new(tex_node.outputs['Color'], bsdf.inputs[pino_cor])
+                        links.new(tex_node.outputs['Color'], bw_node.inputs['Color'])
+                        links.new(bw_node.outputs['Val'], rampa.inputs['Value'])
+                        links.new(rampa.outputs['Result'], bsdf.inputs['Alpha'])
+                        try: mat.surface_render_method = 'BLENDED'
+                        except Exception: pass
+                    else:
+                        hsv_node = nodes.new(type="ShaderNodeHueSaturation")
+                        hsv_node.location = (-300, 300)
+                        hsv_node.inputs['Value'].default_value = FATOR_ESCURECIMENTO_ADESIVO
+
+                        links.new(tex_node.outputs['Color'], hsv_node.inputs['Color'])
+                        links.new(hsv_node.outputs['Color'], bsdf.inputs[pino_cor])
                 else:
                     if preenchimento_val != 'Nenhum':
-                        if tipo_material == 'ADESIVO':
+                        if tipo_material == 'ADESIVO' and adesivo_sem_preto:
+                            bsdf.inputs[pino_cor].default_value = cor_svg_rgba
+                            bsdf.inputs['Alpha'].default_value = malha_logica.alpha_sem_preto(*cor_svg_rgba[:3])
+                            try: mat.surface_render_method = 'BLENDED'
+                            except Exception: pass
+                        elif tipo_material == 'ADESIVO':
                             cor_escurecida = (cor_svg_rgba[0]*FATOR_ESCURECIMENTO_ADESIVO, cor_svg_rgba[1]*FATOR_ESCURECIMENTO_ADESIVO, cor_svg_rgba[2]*FATOR_ESCURECIMENTO_ADESIVO, cor_svg_rgba[3])
                             bsdf.inputs[pino_cor].default_value = cor_escurecida
                         else:
