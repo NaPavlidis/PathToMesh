@@ -369,6 +369,12 @@
                   <input id="cfg-malha-bevel-mm" class="campo campo-curto" type="text" inputmode="decimal">
                 </div>
               </div>
+              <label class="marcador"><input id="cfg-malha-desfoque" type="checkbox"><span class="body-md">Desfoque de fundo (foco no troféu)</span></label>
+              <div class="campo-busca" id="cfg-malha-fstop-bloco">
+                <label for="cfg-malha-fstop" class="label-md">Abertura (f/):</label>
+                <span class="body-sm apagado">Menor = mais desfoque (padrão 2,8; de 0,1 a 32).</span>
+                <input id="cfg-malha-fstop" class="campo campo-curto" type="text" inputmode="decimal">
+              </div>
               <details class="avancado">
                 <summary class="label-md">Avançado (merge, dissolve, bevel, normais)</summary>
                 <div class="pilha-lg">
@@ -379,9 +385,6 @@
                   <div class="campo-busca"><label for="cfg-malha-resolucao" class="label-md">Resolução das curvas:</label>
                     <span class="body-sm apagado">Pontos por trecho de curva do SVG (poucos pontos no SVG = curva facetada).</span>
                     <input id="cfg-malha-resolucao" class="campo campo-curto" type="text" inputmode="numeric"></div>
-                  <div class="campo-busca"><label for="cfg-malha-fstop" class="label-md">Abertura da câmera (f/):</label>
-                    <span class="body-sm apagado">Desfoque de fundo nas câmeras, com foco no troféu. Menor = mais desfoque (padrão 2,8).</span>
-                    <input id="cfg-malha-fstop" class="campo campo-curto" type="text" inputmode="decimal"></div>
                   <label class="marcador"><input id="cfg-malha-dissolve" type="checkbox"><span class="body-md">Dissolve limitado (menos faces, sem juntar materiais)</span></label>
                   <div class="campo-busca"><label for="cfg-malha-dissolve-graus" class="label-md">Ângulo do dissolve (graus):</label>
                     <input id="cfg-malha-dissolve-graus" class="campo campo-curto" type="text" inputmode="decimal"></div>

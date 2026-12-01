@@ -423,6 +423,22 @@ class SettingsWindow(tk.Toplevel):
         tk.Label(col_larg, text="Largura (mm):", fg=TEMA['texto'], bg=sup, font=FONTES['rotulo'], anchor="w").pack(fill="x")
         criar_entrada(col_larg, mv["bevel_mm"], width=10).pack(anchor="w", ipady=ESPACO['xs'] + 2)
 
+        # Desfoque de fundo (DOF) das câmeras: liga/desliga + abertura (a abertura só vale com o desfoque ligado)
+        ttk.Checkbutton(corpo_render, text="Desfoque de fundo (foco no troféu)",
+                        variable=mv["desfoque"], style="Cartao.TCheckbutton", cursor="hand2").pack(anchor="w", pady=(ESPACO['m'], 0))
+        linha_dof = tk.Frame(corpo_render, bg=sup)
+        linha_dof.pack(fill="x", pady=(ESPACO['xs'], 0))
+        tk.Label(linha_dof, text="Abertura (f/):", fg=TEMA['texto'], bg=sup, font=FONTES['rotulo'], anchor="w").pack(side="left", padx=(0, ESPACO['m']))
+        entrada_fstop = criar_entrada(linha_dof, mv["abertura_fstop"], width=10)
+        entrada_fstop.pack(side="left", ipady=ESPACO['xs'] + 2)
+        tk.Label(linha_dof, text="Menor = mais desfoque (padrão 2,8; de 0,1 a 32).", fg=TEMA['texto_apagado'], bg=sup,
+                 font=FONTES['dica'], anchor="w").pack(side="left", padx=(ESPACO['m'], 0))
+
+        def atualizar_fstop(*_):
+            entrada_fstop.configure(state="normal" if mv["desfoque"].get() else "disabled")
+        mv["desfoque"].trace_add("write", atualizar_fstop)
+        atualizar_fstop()
+
         # Avançado (recolhível)
         corpo_malha = tk.Frame(corpo_render, bg=sup)
         aberto = tk.BooleanVar(value=False)
@@ -462,7 +478,6 @@ class SettingsWindow(tk.Toplevel):
                  fg=TEMA['texto_apagado'], bg=sup, font=FONTES['dica'], anchor="w").pack(fill="x", pady=(ESPACO['m'], 0))
         campo_malha("Merge by distance (mm):", "Junta pontos duplicados. Nunca passa de 10% da espessura da peça.", "merge_mm")
         campo_malha("Resolução das curvas:", "Pontos por trecho de curva do SVG (poucos pontos no SVG = curva facetada).", "resolucao_curva")
-        campo_malha("Abertura da câmera (f/):", "Desfoque de fundo nas câmeras, com foco no troféu. Menor = mais desfoque (padrão 2,8).", "abertura_fstop")
         ttk.Checkbutton(corpo_malha, text="Dissolve limitado (menos faces, sem juntar materiais)",
                         variable=mv["dissolve"], style="Cartao.TCheckbutton", cursor="hand2").pack(anchor="w", pady=(ESPACO['m'], 0))
         campo_malha("Ângulo do dissolve (graus):", "Faces quase coplanares abaixo deste ângulo viram uma só.", "dissolve_graus")

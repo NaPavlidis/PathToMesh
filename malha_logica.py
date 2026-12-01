@@ -20,6 +20,7 @@ PADROES = {
     "suavizar": True,          # sombreamento suave só nas partes curvas + Weighted Normal
     "suavizar_graus": 30.0,
     "resolucao_curva": 24,     # resolução (pontos por trecho) das curvas do SVG; nunca abaixo da do importador
+    "desfoque": True,          # desfoque de fundo (DOF) nas câmeras: LIGADO por padrão; desligado => dof.use_dof = False
     "abertura_fstop": 2.8,     # câmeras com desfoque de fundo (DOF): abertura f/N (menor = mais desfoque)
 }
 LIMITES = {
@@ -38,7 +39,7 @@ FRACAO_ESPESSURA_MERGE = 0.1   # o merge nunca passa de 10% da espessura da peç
 FRACAO_ESPESSURA_BEVEL = 0.4   # bevel de um lado: <= 40% da parede (ambos os lados: 2 x 40% < 100%)
 LIMITE_NGON_BEAUTY = 64        # n-gons maiores usam ear clip (beauty é lento)
 
-_BOOLS = ("tratar", "dissolve", "arredondar", "suavizar")
+_BOOLS = ("tratar", "dissolve", "arredondar", "suavizar", "desfoque")
 
 
 def _num(valor, padrao, minimo, maximo, tipo=float):

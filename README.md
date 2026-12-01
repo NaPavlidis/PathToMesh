@@ -91,6 +91,8 @@ As duas opções principais ficam **no cartão "Renderização" de ⚙ Configura
 1. **Tratar a malha** (limpeza, dissolve limitado e normais por ângulo);
 2. **Arredondar bordas da base** (bevel leve), com escolha das bordas (topo / base / ambos) e a largura em mm.
 
+Logo abaixo, no mesmo cartão, fica o **Desfoque de fundo** das câmeras (foco no troféu): liga/desliga (**ligado** por padrão; desligado = `dof.use_dof = False` nas 3 câmeras) e a **Abertura (f/)** (padrão 2,8; de 0,1 a 32; menor = mais desfoque), que só aparece/vale com o desfoque ligado. Fica salvo junto das outras opções de malha (`malha.desfoque` e `malha.abertura_fstop`).
+
 **As duas são independentes**: o arredondamento funciona sozinho (sem limpeza, dissolve nem normais) e o tratamento funciona sem o arredondamento. Os ajustes finos (merge, resolução das curvas, dissolve e ângulo, segmentos e peças do bevel, sombreamento suave) ficam em **Avançado**, recolhido por padrão. Tudo é salvo no `config.local.json` (chave `malha`) junto com as demais configurações. Com as duas desligadas, a geração segue o mesmo caminho de antes, sem nenhuma etapa nova. (A chave antiga `bevel` virou `arredondar`; um `bevel: true` salvo antes é ignorado, para não ligar o arredondamento sem o usuário pedir.)
 
 Com o tratamento ligado, depois da conversão do SVG e da extrusão, cada peça passa por ele. Ordem: **limpeza → dissolve limitado → bevel → tampas → normais**.

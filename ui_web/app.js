@@ -744,7 +744,7 @@
     bevel_bordas: ['cfg-malha-bordas', 'txt'], bevel_pecas: ['cfg-malha-pecas', 'txt'],
     bevel_mm: ['cfg-malha-bevel-mm', 'txt'], merge_mm: ['cfg-malha-merge', 'txt'],
     resolucao_curva: ['cfg-malha-resolucao', 'txt'], dissolve_graus: ['cfg-malha-dissolve-graus', 'txt'],
-    abertura_fstop: ['cfg-malha-fstop', 'txt'],
+    desfoque: ['cfg-malha-desfoque', 'bool'], abertura_fstop: ['cfg-malha-fstop', 'txt'],
     bevel_segmentos: ['cfg-malha-segmentos', 'txt'], suavizar_graus: ['cfg-malha-suavizar-graus', 'txt']
   };
 
@@ -753,6 +753,14 @@
       var el = $(CAMPOS_MALHA[k][0]);
       if (CAMPOS_MALHA[k][1] === 'bool') el.checked = !!m[k]; else el.value = m[k] === undefined ? '' : m[k];
     });
+    atualizarFstop();
+  }
+
+  // A abertura só aparece/vale com "Desfoque de fundo" ligado
+  function atualizarFstop() {
+    var ligado = $('cfg-malha-desfoque').checked;
+    $('cfg-malha-fstop-bloco').hidden = !ligado;
+    $('cfg-malha-fstop').disabled = !ligado;
   }
 
   function lerMalha() {
@@ -837,6 +845,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     montarEtapas();
+    $('cfg-malha-desfoque').addEventListener('change', atualizarFstop);
     document.querySelectorAll('.tela').forEach(function (tela) {
       tela.addEventListener('animationend', function (ev) {
         // só a animação da própria tela (as da barra e do logo também disparam animationend aqui)

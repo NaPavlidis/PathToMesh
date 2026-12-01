@@ -1181,7 +1181,9 @@ def configurar_cameras(objetos_importados, cameras_para_renderizar=None, opcoes_
     altura_camera = alvo_centro.z + (tamanho_z * 0.15)  
 
     # Desfoque de fundo (DOF): foco na malha do troféu (se for uma só) ou num Empty no centro delas
-    fstop = malha_logica.normalizar(opcoes_malha)["abertura_fstop"]
+    op_desfoque = malha_logica.normalizar(opcoes_malha)
+    fstop = op_desfoque["abertura_fstop"]
+    usar_dof = op_desfoque["desfoque"]
     if len(objetos_validos_cena) == 1:
         objeto_foco = objetos_validos_cena[0]
     else:
@@ -1198,9 +1200,10 @@ def configurar_cameras(objetos_importados, cameras_para_renderizar=None, opcoes_
             cam_data = bpy.data.cameras.new(name=nome)
             cam_obj = bpy.data.objects.new(nome, cam_data)
             bpy.context.scene.collection.objects.link(cam_obj)
-        cam_obj.data.dof.use_dof = True
-        cam_obj.data.dof.focus_object = objeto_foco
-        cam_obj.data.dof.aperture_fstop = fstop
+        cam_obj.data.dof.use_dof = usar_dof
+        if usar_dof:
+            cam_obj.data.dof.focus_object = objeto_foco
+            cam_obj.data.dof.aperture_fstop = fstop
         cam_obj.data.type = 'PERSP'
         cam_obj.location = local_vetor
         direcao = focal_vetor - cam_obj.location
