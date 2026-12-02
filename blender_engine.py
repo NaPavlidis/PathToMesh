@@ -35,9 +35,9 @@ REGRAS_MATERIAIS = {
 
     # BASES
     "#f58634": { 'tipo': 'BASE', 'nome_material': 'Base_3MM', 'extrusao': 0.003, 'roughness': 0.55, 'transmission': 0.02, 'ior': 1.2},
-    "#3e4095": { 'tipo': 'BASE', 'nome_material': 'Base_6MM', 'extrusao': 0.009, 'roughness': 0.55, 'transmission': 0.02, 'ior': 1.2},
-    "#f7adaf": { 'tipo': 'BASE', 'nome_material': 'Base_9MM', 'extrusao': 0.015, 'roughness': 0.55, 'transmission': 0.02, 'ior': 1.2},
-    "#84716b": { 'tipo': 'BASE', 'nome_material': 'Base_12MM', 'extrusao': 0.025, 'roughness': 0.55, 'transmission': 0.02, 'ior': 1.2},    
+    "#3e4095": { 'tipo': 'BASE', 'nome_material': 'Base_6MM', 'extrusao': 0.012, 'roughness': 0.55, 'transmission': 0.02, 'ior': 1.2},
+    "#f7adaf": { 'tipo': 'BASE', 'nome_material': 'Base_9MM', 'extrusao': 0.020, 'roughness': 0.55, 'transmission': 0.02, 'ior': 1.2},
+    "#84716b": { 'tipo': 'BASE', 'nome_material': 'Base_12MM', 'extrusao': 0.030, 'roughness': 0.55, 'transmission': 0.02, 'ior': 1.2},    
 
     # ... outros materiais ...
     '#9d98ca': { 'tipo': 'ACRILICO_GRAVADO', 'nome_material': 'Acrilico_Gravado', 'extrusao': 0.0001, 'roughness': 0.65, 'transmission': 0.15,'ior': 1.49 },
