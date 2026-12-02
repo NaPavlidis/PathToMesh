@@ -750,14 +750,15 @@
     escala_referencia: ['cfg-malha-escala', 'bool'], altura_referencia_cm: ['cfg-malha-altura', 'txt'],
     bevel_segmentos: ['cfg-malha-segmentos', 'txt'], suavizar_graus: ['cfg-malha-suavizar-graus', 'txt'],
     animacao: ['cfg-malha-animacao', 'bool'], animacao_duracao_s: ['cfg-malha-anim-duracao', 'txt'],
-    animacao_fps: ['cfg-malha-anim-fps', 'txt']
+    animacao_fps: ['cfg-malha-anim-fps', 'txt'], animacao_previa: ['cfg-malha-anim-previa', 'bool']
   };
 
-  // Duração e FPS só valem com a animação de câmera ligada
+  // Duração, FPS e prévia só valem com a animação de câmera ligada
   function atualizarAnimacao() {
     var ligado = $('cfg-malha-animacao').checked;
     $('cfg-malha-anim-duracao').disabled = !ligado;
     $('cfg-malha-anim-fps').disabled = !ligado;
+    $('cfg-malha-anim-previa').disabled = !ligado;
   }
 
   function preencherMalha(m) {

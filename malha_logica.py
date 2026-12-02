@@ -28,7 +28,11 @@ PADROES = {
     "animacao": False,         # vídeo MP4 com a câmera em arco (direita -> esquerda), depois das imagens
     "animacao_duracao_s": 4.0,
     "animacao_fps": 30,
+    "animacao_previa": True,   # vídeo em prévia rápida (EEVEE, baixa resolução); só vale com "animacao" ligada
 }
+# Prévia rápida: 4:5 como as imagens e com lados pares (o H.264 não aceita 540x675)
+PREVIA_RESOLUCAO = (544, 680)
+PREVIA_SAMPLES = 16
 LIMITES = {
     "altura_referencia_cm": (5.0, 200.0),
     "merge_mm": (0.0, 0.5),
@@ -48,7 +52,7 @@ FRACAO_ESPESSURA_MERGE = 0.1   # o merge nunca passa de 10% da espessura da peç
 FRACAO_ESPESSURA_BEVEL = 0.4   # bevel de um lado: <= 40% da parede (ambos os lados: 2 x 40% < 100%)
 LIMITE_NGON_BEAUTY = 64        # n-gons maiores usam ear clip (beauty é lento)
 
-_BOOLS = ("tratar", "dissolve", "arredondar", "suavizar", "desfoque", "escala_referencia", "animacao")
+_BOOLS = ("tratar", "dissolve", "arredondar", "suavizar", "desfoque", "escala_referencia", "animacao", "animacao_previa")
 
 
 def quadros_animacao(opcoes=None):

@@ -97,6 +97,8 @@ Logo abaixo, no mesmo cartão, fica o **Desfoque de fundo** das câmeras (foco n
 
 **Animação de câmera:** com **Animação de câmera (direita → esquerda)** (desligada por padrão), depois das imagens o Blender gera `Animacao_Camera.mp4` (H.264, 1080×1350) na mesma pasta dos renders. A câmera `Camera_Animacao` vai da posição da Direita à da Esquerda em arco pela frente, sempre olhando para o troféu, com aceleração e desaceleração suaves, o mesmo desfoque e a escala de referência. **Duração (s)** (padrão 4; de 1 a 30) e **FPS** (padrão 30; de 12 a 60) só valem com a opção ligada. Cada quadro é um render completo (4 s a 30 fps = 120), então demora muito mais que as imagens. O vídeo não aparece na galeria do app. Salvo em `malha.animacao`, `malha.animacao_duracao_s` e `malha.animacao_fps`.
 
+**Prévia rápida da animação** (ligada por padrão; só vale com a animação ligada; `malha.animacao_previa`): em vez do vídeo final, grava `Animacao_Camera_previa.mp4` em 544×680, com EEVEE (16 samples), sem Freestyle (sem os contornos) e sem motion blur; o desfoque de fundo continua. Se o EEVEE não existir, usa Cycles com 16 samples e sem denoise. As imagens estáticas não mudam. Para o vídeo na qualidade final, desmarque a opção. O tempo por quadro aparece no log do render (`>>> Vídeo: ... s por quadro`).
+
 **Acrílico:** a cor do acrílico usa HSV com **Value = 1** (sem preto e sem escurecimento; preto/sem cor vira branco), para refletir melhor. O adesivo continua com o padrão de sempre.
 
 **Configurações em seções:** cada cartão (Programas e pastas, Renderização) é uma seção recolhível, com cabeçalho clicável (▸ recolhido / ▾ aberto). Ao abrir as Configurações só a primeira vem aberta (Tk e web).

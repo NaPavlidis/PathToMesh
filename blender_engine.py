@@ -6,6 +6,7 @@ import mathutils  # type: ignore[reportMissingImports]
 import math 
 import sys
 import shutil
+import time
 
 # O Blender roda este arquivo com --python: a pasta do projeto não entra sozinha no sys.path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1375,9 +1376,30 @@ def renderizar_cena(cameras_nomes, pasta_saida_renders, cycles_samples):
     print(f"Renders salvos em: {pasta_dest}", flush=True)
 
 
+def configurar_previa_rapida(scene):
+    """Deixa a cena barata para o vídeo de prévia: EEVEE, baixa resolução, poucas samples, sem
+    Freestyle nem motion blur. Sem EEVEE, fica no Cycles com as mesmas poucas samples."""
+    render = scene.render
+    render.resolution_x, render.resolution_y = malha_logica.PREVIA_RESOLUCAO
+    render.resolution_percentage = 100
+    render.use_motion_blur = False
+    render.use_freestyle = False      # nas imagens é a parte mais demorada de cada render
+    for motor in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):   # o nome muda conforme a versão do Blender
+        try:
+            render.engine = motor
+        except TypeError:
+            continue
+        scene.eevee.taa_render_samples = malha_logica.PREVIA_SAMPLES
+        return motor
+    scene.cycles.samples = malha_logica.PREVIA_SAMPLES
+    scene.cycles.use_denoising = False
+    return render.engine
+
+
 def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
     """Vídeo MP4 (H.264) da Camera_Animacao. Roda DEPOIS das imagens (muda o formato de saída da cena),
-    com as mesmas samples e o mesmo dispositivo que renderizar_cena configurou."""
+    com as mesmas samples e o mesmo dispositivo que renderizar_cena configurou; com a prévia rápida
+    ligada, usa configurar_previa_rapida e grava Animacao_Camera_previa.mp4."""
     op = malha_logica.normalizar(opcoes_malha)
     quadros = malha_logica.quadros_animacao(op)
     cam = bpy.data.objects.get(NOME_CAMERA_ANIMACAO)
@@ -1399,11 +1421,16 @@ def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
     scene.render.ffmpeg.codec = 'H264'
     scene.render.ffmpeg.constant_rate_factor = 'HIGH'
     scene.render.ffmpeg.audio_codec = 'NONE'
-    caminho = os.path.join(pasta_saida_renders, "Animacao_Camera.mp4")
+    previa = op["animacao_previa"]
+    if previa:
+        motor = configurar_previa_rapida(scene)
+        print(f">>> Prévia rápida: {motor}, {scene.render.resolution_x}x{scene.render.resolution_y}, "
+              f"{malha_logica.PREVIA_SAMPLES} samples", flush=True)
+    caminho = os.path.join(pasta_saida_renders, "Animacao_Camera_previa.mp4" if previa else "Animacao_Camera.mp4")
     scene.render.use_file_extension = True
     scene.render.filepath = caminho
 
-    feitos = [0]
+    feitos, inicio = [0], time.monotonic()
     def quadro_gravado(*args):
         feitos[0] += 1
         print(f"PTM_QUADRO {feitos[0]} {quadros}", flush=True)
@@ -1418,6 +1445,8 @@ def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
     finally:
         if lista is not None and quadro_gravado in lista:
             lista.remove(quadro_gravado)
+    total = time.monotonic() - inicio
+    print(f">>> Vídeo: {total:.1f} s no total, {total / quadros:.2f} s por quadro", flush=True)
     print(f"Vídeo salvo em: {caminho}", flush=True)
     return caminho
 

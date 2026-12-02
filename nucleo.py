@@ -588,6 +588,7 @@ def interpretar_linha_blender(linha_limpa):
 #
 # Tempos de referência (segundos), dos mesmos logs. Os pesos da barra saem deles (proporcionais ao
 # tempo de cada parte), conforme o número de câmeras, as samples e o Freestyle:
+PESO_QUADRO_PREVIA = 0.02       # quadro da prévia (EEVEE) perto de uma imagem do Cycles (estimativa)
 SEG_PREPARACAO = 2.0            # abrir o Blender até a 1ª câmera: 1,6-2,1 s (5,5-5,8 s na 1ª vez)
 SEG_FINAL = 0.25                # PTM_FIM até o Blender fechar: 0,14-0,30 s
 SEG_CAMERA_PREPARO = 0.9        # PTM_CAMERA até a sample 1 (sincronizar, kernels, BVH, imagens): 0,8-1,0 s
@@ -659,6 +660,16 @@ def quadros_do_comando(comando):
     return malha_logica.quadros_animacao(malha_logica.de_texto(args[9])) if len(args) > 9 else 0
 
 
+def peso_quadro_do_comando(comando):
+    """Quanto um quadro do vídeo pesa na barra, em relação a uma imagem (a prévia é muito mais barata)."""
+    try:
+        args = list(comando[list(comando).index("--") + 1:])
+    except ValueError:
+        return 1.0
+    op = malha_logica.de_texto(args[9] if len(args) > 9 else "")
+    return PESO_QUADRO_PREVIA if op["animacao_previa"] else 1.0
+
+
 def formatar_duracao(segundos):
     """'45 s', '3 min 05 s', '1 h 02 min'."""
     s = int(round(max(0, segundos)))
@@ -699,7 +710,7 @@ class ProgressoRender:
     informação nova do Blender, 'trabalhando' fica True e a barra não anda.
     """
 
-    def __init__(self, render_auto=True, samples=128, cameras=None, relogio=None, quadros=0):
+    def __init__(self, render_auto=True, samples=128, cameras=None, relogio=None, quadros=0, peso_quadro=1.0):
         import time
         self._relogio = relogio or time.monotonic
         self.inicio = self._relogio()
@@ -716,8 +727,10 @@ class ProgressoRender:
         self.etapas.append(self._nova_etapa("final", titulo_final, "final"))
         # vídeo da animação de câmera: etapa própria, depois das imagens, medida em quadros
         self.quadros = int(quadros or 0) if render_auto else 0
+        self.peso_quadro = peso_quadro
         if self.quadros:
-            self.etapas.insert(-1, self._nova_etapa("animacao", f"Renderizar animação ({self.quadros} quadros)", "animacao"))
+            nome = "animação" if peso_quadro >= 1.0 else "prévia da animação"
+            self.etapas.insert(-1, self._nova_etapa("animacao", f"Renderizar {nome} ({self.quadros} quadros)", "animacao"))
         self._pct = 0.0
         self.concluido = False
         self.sucesso = None
@@ -772,7 +785,7 @@ class ProgressoRender:
 
     def pesos_globais(self):
         """(preparação, render das câmeras, finalização), somando 1, proporcionais aos tempos."""
-        n = len(self._cameras()) + self.quadros     # cada quadro do vídeo pesa como uma imagem
+        n = len(self._cameras()) + self.quadros * self.peso_quadro   # quadro normal pesa como uma imagem
         t_cams = n * sum(self._segundos_partes_camera().values())
         total = SEG_PREPARACAO + t_cams + SEG_FINAL
         return SEG_PREPARACAO / total, t_cams / total, SEG_FINAL / total
@@ -784,13 +797,13 @@ class ProgressoRender:
         pesos = {}
         for e in prep:
             pesos[id(e)] = p_prep / len(prep)
-        unidades = len(cams) + self.quadros
+        unidades = len(cams) + self.quadros * self.peso_quadro
         for e in cams:
             # todas as câmeras usam as mesmas samples: peso proporcional a câmeras × samples
             pesos[id(e)] = p_render / unidades
         for e in self.etapas:
             if e["grupo"] == "animacao":
-                pesos[id(e)] = p_render * self.quadros / unidades
+                pesos[id(e)] = p_render * self.quadros * self.peso_quadro / unidades
             if e["grupo"] == "final":
                 pesos[id(e)] = p_final
         return pesos
@@ -1332,7 +1345,8 @@ def executar_blender(comando, ao_evento, origem="app_ui (Blender)", popen=None, 
     popen = popen or subprocess.Popen
     relogio = relogio or time.monotonic
     render_auto, samples, cams = plano_do_comando(comando)
-    progresso = ProgressoRender(render_auto, samples, cams, relogio=relogio, quadros=quadros_do_comando(comando))
+    progresso = ProgressoRender(render_auto, samples, cams, relogio=relogio, quadros=quadros_do_comando(comando),
+                               peso_quadro=peso_quadro_do_comando(comando))
     linhas_log = collections.deque(maxlen=LIMITE_LINHAS_LOG_RENDER)
     total_linhas = 0
     inicio_data = datetime.datetime.now()
