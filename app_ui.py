@@ -484,6 +484,26 @@ class SettingsWindow(tk.Toplevel):
         mv["escala_referencia"].trace_add("write", atualizar_altura)
         atualizar_altura()
 
+        # Animação de câmera: vídeo MP4 em arco, renderizado depois das imagens
+        ttk.Checkbutton(corpo_render, text="Animação de câmera (direita → esquerda)",
+                        variable=mv["animacao"], style="Cartao.TCheckbutton", cursor="hand2").pack(anchor="w", pady=(ESPACO['m'], 0))
+        linha_anim = tk.Frame(corpo_render, bg=sup)
+        linha_anim.pack(fill="x", pady=(ESPACO['xs'], 0))
+        entradas_anim = []
+        for rotulo, chave in (("Duração (s):", "animacao_duracao_s"), ("FPS:", "animacao_fps")):
+            tk.Label(linha_anim, text=rotulo, fg=TEMA['texto'], bg=sup, font=FONTES['rotulo'], anchor="w").pack(side="left", padx=(0, ESPACO['xs']))
+            entrada = criar_entrada(linha_anim, mv[chave], width=8)
+            entrada.pack(side="left", ipady=ESPACO['xs'] + 2, padx=(0, ESPACO['m']))
+            entradas_anim.append(entrada)
+        tk.Label(corpo_render, text="Gera um vídeo MP4 depois das imagens. Demora muito: cada quadro é um render (4 s a 30 fps = 120).",
+                 fg=TEMA['texto_apagado'], bg=sup, font=FONTES['dica'], anchor="w", justify="left", wraplength=560).pack(fill="x")
+
+        def atualizar_animacao(*_):
+            for entrada in entradas_anim:
+                entrada.configure(state="normal" if mv["animacao"].get() else "disabled")
+        mv["animacao"].trace_add("write", atualizar_animacao)
+        atualizar_animacao()
+
         # Avançado (recolhível)
         corpo_malha = tk.Frame(corpo_render, bg=sup)
         aberto = tk.BooleanVar(value=False)

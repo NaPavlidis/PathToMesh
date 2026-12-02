@@ -48,6 +48,7 @@ REGRAS_MATERIAIS = {
     
 }
 
+NOME_CAMERA_ANIMACAO = "Camera_Animacao"
 FATOR_ESCURECIMENTO_ADESIVO = 0.25
 
 # Cor padrão para MDF quando não houver preenchimento especificado no SVG (MDF Cru / Madeira)
@@ -1299,6 +1300,17 @@ def configurar_cameras(objetos_importados, cameras_para_renderizar=None, opcoes_
         ponto_focal_alvo
     )
 
+    # Animação (opcional): câmera própria que vai da posição da Direita à da Esquerda, em arco pela frente
+    quadros = malha_logica.quadros_animacao(opcoes_malha)
+    if quadros:
+        angulos = malha_logica.angulos_arco(quadros, angulo_diag, -angulo_diag)
+        for quadro, angulo in enumerate(angulos, start=1):
+            posicao = mathutils.Vector((alvo_centro.x + (dist_lateral * math.sin(angulo)), alvo_centro.y - (dist_lateral * math.cos(angulo)), altura_camera))
+            # a mesma função das câmeras fixas: mesmo DOF e sempre apontada para o troféu
+            cam_anim = criar_e_apontar_camera(NOME_CAMERA_ANIMACAO, posicao, ponto_focal_alvo)
+            cam_anim.keyframe_insert(data_path="location", frame=quadro)
+            cam_anim.keyframe_insert(data_path="rotation_euler", frame=quadro)
+
     bpy.context.scene.camera = cam_principal
     todas_cameras_criadas = ["Camera_Principal", "Camera_Esquerda", "Camera_Direita"]
 
@@ -1361,6 +1373,53 @@ def renderizar_cena(cameras_nomes, pasta_saida_renders, cycles_samples):
                 lista.remove(funcao)
 
     print(f"Renders salvos em: {pasta_dest}", flush=True)
+
+
+def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
+    """Vídeo MP4 (H.264) da Camera_Animacao. Roda DEPOIS das imagens (muda o formato de saída da cena),
+    com as mesmas samples e o mesmo dispositivo que renderizar_cena configurou."""
+    op = malha_logica.normalizar(opcoes_malha)
+    quadros = malha_logica.quadros_animacao(op)
+    cam = bpy.data.objects.get(NOME_CAMERA_ANIMACAO)
+    if not quadros or not cam:
+        return None
+    scene = bpy.context.scene
+    scene.camera = cam
+    scene.frame_start, scene.frame_end = 1, quadros
+    scene.render.fps = op["animacao_fps"]
+    scene.render.fps_base = 1.0
+    scene.render.use_persistent_data = True   # não remonta a cena a cada quadro
+
+    imagem = scene.render.image_settings
+    if hasattr(imagem, "media_type"):          # Blender 5: o formato de vídeo só existe com media_type VIDEO
+        imagem.media_type = 'VIDEO'
+    imagem.file_format = 'FFMPEG'
+    imagem.color_mode = 'RGB'
+    scene.render.ffmpeg.format = 'MPEG4'
+    scene.render.ffmpeg.codec = 'H264'
+    scene.render.ffmpeg.constant_rate_factor = 'HIGH'
+    scene.render.ffmpeg.audio_codec = 'NONE'
+    caminho = os.path.join(pasta_saida_renders, "Animacao_Camera.mp4")
+    scene.render.use_file_extension = True
+    scene.render.filepath = caminho
+
+    feitos = [0]
+    def quadro_gravado(*args):
+        feitos[0] += 1
+        print(f"PTM_QUADRO {feitos[0]} {quadros}", flush=True)
+
+    lista = getattr(bpy.app.handlers, "render_write", None)
+    if lista is not None:
+        lista.append(quadro_gravado)
+    print("PTM_ETAPA animacao", flush=True)
+    print(f">>> Animação de câmera: {quadros} quadros a {op['animacao_fps']} fps", flush=True)
+    try:
+        bpy.ops.render.render(animation=True)
+    finally:
+        if lista is not None and quadro_gravado in lista:
+            lista.remove(quadro_gravado)
+    print(f"Vídeo salvo em: {caminho}", flush=True)
+    return caminho
 
 
 def _freestyle_ligado(scene):
@@ -1472,6 +1531,7 @@ def processar_svg_no_blender(
     if renderizar and pasta_saida_renders and cameras_filtradas:
         marcar_etapa("render", "Renderizando as câmeras")
         renderizar_cena(cameras_filtradas, pasta_saida_renders, cycles_samples)
+        renderizar_animacao(pasta_saida_renders, opcoes_malha)   # não faz nada com a opção desligada
     else:
         print(">>> Modo interativo ativo ou nenhuma câmera válida foi selecionada.", flush=True)
     marcar_etapa("final", "Finalizando")

@@ -748,8 +748,17 @@
     resolucao_curva: ['cfg-malha-resolucao', 'txt'], dissolve_graus: ['cfg-malha-dissolve-graus', 'txt'],
     desfoque: ['cfg-malha-desfoque', 'bool'], abertura_fstop: ['cfg-malha-fstop', 'txt'],
     escala_referencia: ['cfg-malha-escala', 'bool'], altura_referencia_cm: ['cfg-malha-altura', 'txt'],
-    bevel_segmentos: ['cfg-malha-segmentos', 'txt'], suavizar_graus: ['cfg-malha-suavizar-graus', 'txt']
+    bevel_segmentos: ['cfg-malha-segmentos', 'txt'], suavizar_graus: ['cfg-malha-suavizar-graus', 'txt'],
+    animacao: ['cfg-malha-animacao', 'bool'], animacao_duracao_s: ['cfg-malha-anim-duracao', 'txt'],
+    animacao_fps: ['cfg-malha-anim-fps', 'txt']
   };
+
+  // Duração e FPS só valem com a animação de câmera ligada
+  function atualizarAnimacao() {
+    var ligado = $('cfg-malha-animacao').checked;
+    $('cfg-malha-anim-duracao').disabled = !ligado;
+    $('cfg-malha-anim-fps').disabled = !ligado;
+  }
 
   function preencherMalha(m) {
     Object.keys(CAMPOS_MALHA).forEach(function (k) {
@@ -758,6 +767,7 @@
     });
     atualizarFstop();
     atualizarAltura();
+    atualizarAnimacao();
   }
 
   // A altura de referência só aparece/vale com "Renderizar em escala de referência" ligado
@@ -858,6 +868,7 @@
     montarEtapas();
     $('cfg-malha-desfoque').addEventListener('change', atualizarFstop);
     $('cfg-malha-escala').addEventListener('change', atualizarAltura);
+    $('cfg-malha-animacao').addEventListener('change', atualizarAnimacao);
     document.querySelectorAll('.tela').forEach(function (tela) {
       tela.addEventListener('animationend', function (ev) {
         // só a animação da própria tela (as da barra e do logo também disparam animationend aqui)

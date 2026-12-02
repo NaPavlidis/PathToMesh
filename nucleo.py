@@ -623,7 +623,7 @@ TEXTOS_ETAPA_ATUAL = {
     "cameras": "Posicionando as câmeras...",
 }
 
-_RE_PTM = re.compile(r"^PTM_(ETAPA|PLANO|CAMERA_FIM|CAMERA|FIM|SAMPLES|PASSADAS|PASSADA|RENDER_INICIO|RENDER_POS|RENDER_FIM)\b\s*(.*)$")
+_RE_PTM = re.compile(r"^PTM_(ETAPA|QUADRO|PLANO|CAMERA_FIM|CAMERA|FIM|SAMPLES|PASSADAS|PASSADA|RENDER_INICIO|RENDER_POS|RENDER_FIM)\b\s*(.*)$")
 _RE_SAMPLE = re.compile(r"\bSample (\d+)\s*/\s*(\d+)")
 _RE_RESTANTE = re.compile(r"Remaining:\s*(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)")
 _RE_FREESTYLE = re.compile(r"\bFreestyle\b")
@@ -648,6 +648,15 @@ def plano_do_comando(comando):
     if render_auto and not cams:
         cams = ["Camera_Principal", "Camera_Esquerda", "Camera_Direita"]
     return render_auto, samples, (cams if render_auto else [])
+
+
+def quadros_do_comando(comando):
+    """Quadros da animação de câmera pedida no comando (0 sem animação)."""
+    try:
+        args = list(comando[list(comando).index("--") + 1:])
+    except ValueError:
+        return 0
+    return malha_logica.quadros_animacao(malha_logica.de_texto(args[9])) if len(args) > 9 else 0
 
 
 def formatar_duracao(segundos):
@@ -690,7 +699,7 @@ class ProgressoRender:
     informação nova do Blender, 'trabalhando' fica True e a barra não anda.
     """
 
-    def __init__(self, render_auto=True, samples=128, cameras=None, relogio=None):
+    def __init__(self, render_auto=True, samples=128, cameras=None, relogio=None, quadros=0):
         import time
         self._relogio = relogio or time.monotonic
         self.inicio = self._relogio()
@@ -705,6 +714,10 @@ class ProgressoRender:
         self._definir_cameras(list(cameras or []))
         titulo_final = "Gravar as imagens e fechar o Blender" if render_auto else "Abrir o Blender (modo interativo)"
         self.etapas.append(self._nova_etapa("final", titulo_final, "final"))
+        # vídeo da animação de câmera: etapa própria, depois das imagens, medida em quadros
+        self.quadros = int(quadros or 0) if render_auto else 0
+        if self.quadros:
+            self.etapas.insert(-1, self._nova_etapa("animacao", f"Renderizar animação ({self.quadros} quadros)", "animacao"))
         self._pct = 0.0
         self.concluido = False
         self.sucesso = None
@@ -735,7 +748,7 @@ class ProgressoRender:
             novas.append(e)
         resto = [e for e in self.etapas if e["grupo"] != "camera"]
         prep = [e for e in resto if e["grupo"] == "preparacao"]
-        final = [e for e in resto if e["grupo"] == "final"]
+        final = [e for e in resto if e["grupo"] in ("animacao", "final")]
         self.etapas = prep + novas + final
         n = len(novas)
         for i, e in enumerate(novas, start=1):
@@ -759,7 +772,7 @@ class ProgressoRender:
 
     def pesos_globais(self):
         """(preparação, render das câmeras, finalização), somando 1, proporcionais aos tempos."""
-        n = len(self._cameras())
+        n = len(self._cameras()) + self.quadros     # cada quadro do vídeo pesa como uma imagem
         t_cams = n * sum(self._segundos_partes_camera().values())
         total = SEG_PREPARACAO + t_cams + SEG_FINAL
         return SEG_PREPARACAO / total, t_cams / total, SEG_FINAL / total
@@ -771,10 +784,13 @@ class ProgressoRender:
         pesos = {}
         for e in prep:
             pesos[id(e)] = p_prep / len(prep)
+        unidades = len(cams) + self.quadros
         for e in cams:
             # todas as câmeras usam as mesmas samples: peso proporcional a câmeras × samples
-            pesos[id(e)] = p_render / len(cams)
+            pesos[id(e)] = p_render / unidades
         for e in self.etapas:
+            if e["grupo"] == "animacao":
+                pesos[id(e)] = p_render * self.quadros / unidades
             if e["grupo"] == "final":
                 pesos[id(e)] = p_final
         return pesos
@@ -794,7 +810,7 @@ class ProgressoRender:
             if e["estado"] == "andamento":
                 self._fechar(e, agora)
             elif e["estado"] == "pendente":
-                e["estado"] = "pulada" if e["grupo"] == "camera" else "concluida"
+                e["estado"] = "pulada" if e["grupo"] in ("camera", "animacao") else "concluida"
         if alvo["estado"] == "pendente":
             alvo["estado"] = "andamento"
             alvo["t_ini"] = agora
@@ -819,6 +835,15 @@ class ProgressoRender:
         return self._linha_cycles(atual, texto)
 
     def _marcador(self, tipo, resto):
+        if tipo == "QUADRO":
+            # "PTM_QUADRO <feitos> <total>": quadro do vídeo gravado
+            atual = self._atual()
+            m = re.match(r"^(\d+)\s+(\d+)$", resto)
+            if not m or not atual or atual["grupo"] != "animacao" or int(m.group(2)) <= 0:
+                return False
+            atual["s"], atual["m"] = int(m.group(1)), int(m.group(2))
+            atual["frac"] = min(1.0, atual["s"] / atual["m"])
+            return True
         if tipo == "ETAPA":
             partes = resto.split(None, 1)
             id_e = partes[0] if partes else ""
@@ -1045,7 +1070,7 @@ class ProgressoRender:
                 if e["estado"] == "andamento":
                     self._fechar(e, agora)
                 elif e["estado"] == "pendente":
-                    e["estado"] = "pulada" if e["grupo"] == "camera" else "concluida"
+                    e["estado"] = "pulada" if e["grupo"] in ("camera", "animacao") else "concluida"
             self._pct = 100.0
         else:
             atual = self._atual()
@@ -1066,6 +1091,8 @@ class ProgressoRender:
                 total += pesos[id(e)]
             elif e["estado"] == "andamento" and e["grupo"] == "camera":
                 total += pesos[id(e)] * self._frac_camera(e, agora)
+            elif e["grupo"] == "animacao" and e["estado"] in ("andamento", "erro"):
+                total += pesos[id(e)] * e["frac"]
             elif e["estado"] == "erro" and e["grupo"] == "camera":
                 # com erro, a barra para no que foi confirmado (sem a parte estimada)
                 w = self.sub_pesos()
@@ -1081,6 +1108,8 @@ class ProgressoRender:
         if self.concluido:
             return False
         atual = self._atual()
+        if atual and atual["grupo"] == "animacao":
+            return not atual["s"]
         return not (atual and atual["grupo"] == "camera" and atual["fase"] in ("samples", "freestyle"))
 
     def _samples_mostradas(self, e):
@@ -1104,6 +1133,8 @@ class ProgressoRender:
             if not self.render_auto:
                 return "Blender aberto no modo interativo (feche-o para concluir)."
             return "Gravando as imagens e fechando o Blender..."
+        if atual["grupo"] == "animacao":
+            return f"Renderizando a animação — {atual['s']}/{self.quadros} quadros"
         cams = self._cameras()
         i, n = cams.index(atual) + 1, len(cams)
         base = f"Renderizando câmera {i} de {n} ({atual['camera']})"
@@ -1131,8 +1162,14 @@ class ProgressoRender:
             return None
         cams = self._cameras()
         atual = self._atual()
+        if atual is not None and atual["grupo"] == "animacao":
+            if not atual["s"]:
+                return None
+            return (self._relogio() - atual["t_ini"]) / atual["s"] * max(0, atual["m"] - atual["s"])
         if not cams or atual is None or atual["grupo"] != "camera":
             return None
+        if self.quadros:
+            return None     # antes do 1º quadro não há base para estimar o vídeo
         agora = self._relogio()
         feitas = [e for e in cams if e["estado"] == "concluida" and e["t_ini"] is not None and e["t_fim"] is not None]
         # duração da última câmera feita (a 1ª costuma ser mais lenta: carrega os kernels do Cycles)
@@ -1295,7 +1332,7 @@ def executar_blender(comando, ao_evento, origem="app_ui (Blender)", popen=None, 
     popen = popen or subprocess.Popen
     relogio = relogio or time.monotonic
     render_auto, samples, cams = plano_do_comando(comando)
-    progresso = ProgressoRender(render_auto, samples, cams, relogio=relogio)
+    progresso = ProgressoRender(render_auto, samples, cams, relogio=relogio, quadros=quadros_do_comando(comando))
     linhas_log = collections.deque(maxlen=LIMITE_LINHAS_LOG_RENDER)
     total_linhas = 0
     inicio_data = datetime.datetime.now()

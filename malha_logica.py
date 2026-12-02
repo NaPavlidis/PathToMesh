@@ -25,6 +25,9 @@ PADROES = {
     "abertura_fstop": 2.8,     # câmeras com desfoque de fundo (DOF): abertura f/N (menor = mais desfoque)
     "escala_referencia": True, # renderiza o troféu normalizado para a altura de referência (só o render; o modelo real não muda)
     "altura_referencia_cm": 20.0,  # altura de referência (cm) usada quando a escala de referência está ligada
+    "animacao": False,         # vídeo MP4 com a câmera em arco (direita -> esquerda), depois das imagens
+    "animacao_duracao_s": 4.0,
+    "animacao_fps": 30,
 }
 LIMITES = {
     "altura_referencia_cm": (5.0, 200.0),
@@ -35,6 +38,8 @@ LIMITES = {
     "suavizar_graus": (5.0, 80.0),
     "resolucao_curva": (4, 64),
     "abertura_fstop": (0.1, 32.0),
+    "animacao_duracao_s": (1.0, 30.0),
+    "animacao_fps": (12, 60),
 }
 OPCOES_BORDAS = ("topo", "base", "ambos")
 OPCOES_PECAS = ("base", "todas")
@@ -43,7 +48,27 @@ FRACAO_ESPESSURA_MERGE = 0.1   # o merge nunca passa de 10% da espessura da peç
 FRACAO_ESPESSURA_BEVEL = 0.4   # bevel de um lado: <= 40% da parede (ambos os lados: 2 x 40% < 100%)
 LIMITE_NGON_BEAUTY = 64        # n-gons maiores usam ear clip (beauty é lento)
 
-_BOOLS = ("tratar", "dissolve", "arredondar", "suavizar", "desfoque", "escala_referencia")
+_BOOLS = ("tratar", "dissolve", "arredondar", "suavizar", "desfoque", "escala_referencia", "animacao")
+
+
+def quadros_animacao(opcoes=None):
+    """Quantidade de quadros do vídeo (duração x FPS); 0 com a animação desligada."""
+    op = normalizar(opcoes)
+    if not op["animacao"]:
+        return 0
+    return max(2, int(round(op["animacao_duracao_s"] * op["animacao_fps"])))
+
+
+def angulos_arco(quadros, inicio, fim):
+    """Ângulo de cada quadro, de 'inicio' a 'fim', com ease in/out (smoothstep).
+    O primeiro e o último são exatamente 'inicio' e 'fim'."""
+    n = max(2, int(quadros))
+    angulos = []
+    for i in range(n):
+        t = i / (n - 1)
+        angulos.append(inicio + (fim - inicio) * (t * t * (3.0 - 2.0 * t)))
+    angulos[-1] = fim
+    return angulos
 
 
 def _num(valor, padrao, minimo, maximo, tipo=float):

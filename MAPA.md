@@ -20,6 +20,8 @@
 
 **Escala de referência (só render):** `escalar_para_altura_de_referencia(objetos_importados, opcoes_malha)` (blender_engine), chamada em `processar_svg_no_blender` logo ANTES de `configurar_cameras`: escala uniforme (location e scale, em torno da origem, sem aplicar) de malhas/adesivos/resina e do Empty `Foco_Camera` se existir, para `altura_referencia_cm` (fator = `malha_logica.fator_escala_referencia`). Opções `escala_referencia` (bool, padrão ligado) e `altura_referencia_cm` (padrão 20, 5–200) em `malha_logica.PADROES/LIMITES`; câmeras/luzes/HDRI/chão/DOF não são tocados (as câmeras derivam do bbox, que já está em 20 cm).
 
+**Animação de câmera:** opções `animacao` (padrão desligada), `animacao_duracao_s`, `animacao_fps` em `malha_logica` (`quadros_animacao`, `angulos_arco`). `configurar_cameras` cria `Camera_Animacao` com um keyframe por quadro (Direita → Esquerda); `renderizar_animacao` roda depois de `renderizar_cena` e grava `Animacao_Camera.mp4`, emitindo `PTM_ETAPA animacao` e `PTM_QUADRO i n`, lidos por `ProgressoRender` (etapa de grupo `animacao`; `nucleo.quadros_do_comando`). Teste: `testar_animacao_camera.py`.
+
 **Configurações recolhíveis:** Tk `criar_cartao_recolhivel` (app_ui.py; cabeçalho ▸/▾, `aberta=` define o estado inicial); web `<details class="cartao secao-config">` (`.secao-config` em estilo.css; `abrirConfiguracoes` abre só a 1ª). Teste: `testar_acrilico_escala_secoes.py`.
 
 `tratar` e `arredondar` (bevel) são independentes e ambos desligados por padrão; só-bevel não faz limpeza/dissolve/normais.

@@ -381,6 +381,18 @@
                 <span class="body-sm apagado">Todo troféu é renderizado nesta altura, com as mesmas câmeras, luzes e desfoque (padrão 20; de 5 a 200). Não muda as medidas reais do modelo.</span>
                 <input id="cfg-malha-altura" class="campo campo-curto" type="text" inputmode="decimal">
               </div>
+              <label class="marcador"><input id="cfg-malha-animacao" type="checkbox"><span class="body-md">Animação de câmera (direita → esquerda)</span></label>
+              <span class="body-sm apagado">Gera um vídeo MP4 depois das imagens. Demora muito: cada quadro é um render (4 s a 30 fps = 120).</span>
+              <div class="linha-campo">
+                <div class="campo-busca">
+                  <label for="cfg-malha-anim-duracao" class="label-md">Duração (s):</label>
+                  <input id="cfg-malha-anim-duracao" class="campo campo-curto" type="text" inputmode="decimal">
+                </div>
+                <div class="campo-busca">
+                  <label for="cfg-malha-anim-fps" class="label-md">FPS:</label>
+                  <input id="cfg-malha-anim-fps" class="campo campo-curto" type="text" inputmode="numeric">
+                </div>
+              </div>
               <details class="avancado">
                 <summary class="label-md">Avançado (merge, dissolve, bevel, normais)</summary>
                 <div class="pilha-lg">
