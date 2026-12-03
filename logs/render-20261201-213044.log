@@ -1,0 +1,76 @@
+PathToMesh - registro de renderização
+Data: 2026-12-01 21:30:44
+Versão: 44b9c03 (2026-12-01)
+Sistema: Windows 11 (10.0.26200), Python 3.14.7
+
+Início: 2026-12-01 21:30:44
+Duração total: 530.1 s
+Código de saída do Blender: 0
+Resultado: sucesso
+Render automático: False  ·  Samples: 12  ·  Câmeras: -
+Pesos: preparação 0.889, render 0.000, final 0.111  ·  câmera: preparo 0.142, principal 0.811, freestyle 0.000, gravar 0.047  ·  Freestyle: None
+Comando: "<CAMINHO>/blender.exe" "--python" "<CAMINHO>/blender_engine.py" "--" "<CAMINHO>/KAR25001.svg" "<CAMINHO>/imagens 3d" "<CAMINHO>/<CONFIG>" "False" "True" "12" "False" "" "Camera_Principal,Camera_Esquerda,Camera_Direita" "tratar=1;merge_mm=0.01;dissolve=1;dissolve_graus=5.0;arredondar=1;bevel_mm=1.0;bevel_segmentos=5;bevel_bordas=ambos;bevel_pecas=base;suavizar=1;suavizar_graus=60.0;resolucao_curva=24;desfoque=0;abertura_fstop=3.0;escala_referencia=1;altura_referencia_cm=30.0"
+
+Tempo de cada etapa:
+  Abrir o estúdio base: concluida, 0.0 s
+  Ler e importar o SVG: concluida, 0.1 s
+  Aplicar materiais e extrusões: concluida, 0.5 s
+  Montar o troféu: concluida, 0.0 s
+  Posicionar as câmeras: concluida, 0.0 s
+  Abrir o Blender (modo interativo): concluida, 526.9 s
+
+Saída do Blender (segundos desde o início | linha):
+    2.518 | ℹ️  blendkit: Verbose is enabled [21:30:47.398, addon_updater.py:158]
+    2.518 | ℹ️  blendkit: Read in JSON settings from file [21:30:47.399, addon_updater.py:158]
+    2.520 | ℹ️  blendkit: Ports reordered so first port is now 62485 (previous index was 0) [21:30:47.401, client_lib.py:163]
+    2.527 | Created history step 47c5724b-b509-46f3-ae3e-3ea988285ef0
+    2.527 | ℹ️  blendkit: Created new search history step [21:30:47.407, search.py:2799]
+    2.527 | ℹ️  blendkit: No temporarily enabled addons to clean up [21:30:47.408, download.py:465]
+    2.570 | PTM_ETAPA estudio 1/7 Abrindo o estúdio base
+    2.570 | >>> Carregando estúdio base: <CAMINHO>/<CONFIG>
+    2.571 | 00:02.500  blend            | Read blend: "<CAMINHO>/<CONFIG>"
+    2.589 | ℹ️  blendkit: No temporarily enabled addons to clean up [21:30:47.469, download.py:465]
+    2.604 | PTM_ETAPA svg 2/7 Lendo e importando o SVG
+    2.604 | >>> Analisando e importando o arquivo SVG...
+    2.672 | PTM_ETAPA materiais 3/7 Aplicando materiais, texturas e extrusões
+    2.673 | >>> Aplicando materiais, texturas e extrusões...
+    2.673 | >>> Acrílico presente: adesivo sem preto (alpha 0).
+    2.689 | >>> Bevel trofeu_shape_1.001: arredondar=ligado | tipo BASE (peça recebe: True) | bordas ambos | largura pedida 1.0 mm | espessura nominal 3.0000 mm, real 3.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 8 | vértices antes 8
+    2.697 | >>> Bevel trofeu_shape_1.001: vértices depois 48 (antes 8) | faces 46 (antes 6) | aplicado: sim
+    2.706 | >>> Malha trofeu_shape_1.001: vértices/faces antes 8/8 | limpeza 8/8 | dissolve 8/6 | bevel 48/46 (8 arestas, 1.00 mm) | final 48/46
+    2.724 | >>> Bevel trofeu_shape_2.001: arredondar=ligado | tipo BASE (peça recebe: True) | bordas ambos | largura pedida 1.0 mm | espessura nominal 12.0000 mm, real 12.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0010000 (unid. Blender) = 1.0000 mm | arestas selecionadas 8 | vértices antes 8
+    2.731 | >>> Bevel trofeu_shape_2.001: vértices depois 48 (antes 8) | faces 46 (antes 6) | aplicado: sim
+    2.738 | >>> Malha trofeu_shape_2.001: vértices/faces antes 8/8 | limpeza 8/8 | dissolve 8/6 | bevel 48/46 (8 arestas, 1.00 mm) | final 48/46
+    2.874 | >>> Bevel trofeu_shape_3.001: arredondar=ligado | tipo MDF (peça recebe: False) | bordas ambos | largura pedida 1.0 mm | espessura nominal 6.0000 mm, real 6.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0000000 (unid. Blender) = 0.0000 mm | arestas selecionadas 0 | vértices antes 2958
+    2.889 | >>> Malha trofeu_shape_3.001: vértices/faces antes 2976/4472 | limpeza 2958/4415 | dissolve 1176/323 | bevel 1176/323 (0 arestas, 0.00 mm) | final 1176/2115
+    3.009 | >>> Bevel trofeu_shape_4.001: arredondar=ligado | tipo MDF (peça recebe: False) | bordas ambos | largura pedida 1.0 mm | espessura nominal 3.0000 mm, real 3.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0000000 (unid. Blender) = 0.0000 mm | arestas selecionadas 0 | vértices antes 2720
+    3.025 | >>> Malha trofeu_shape_4.001: vértices/faces antes 2736/4112 | limpeza 2720/4068 | dissolve 1075/316 | bevel 1075/316 (0 arestas, 0.00 mm) | final 1075/1901
+    3.048 | >>> Bevel trofeu_shape_5.001: arredondar=ligado | tipo MDF (peça recebe: False) | bordas ambos | largura pedida 1.0 mm | espessura nominal 3.0000 mm, real 3.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0000000 (unid. Blender) = 0.0000 mm | arestas selecionadas 0 | vértices antes 192
+    3.055 | >>> Malha trofeu_shape_5.001: vértices/faces antes 192/284 | limpeza 192/284 | dissolve 96/50 | bevel 96/50 (0 arestas, 0.00 mm) | final 96/140
+    3.082 | >>> Bevel trofeu_shape_6.001: arredondar=ligado | tipo ADESIVO (peça recebe: False) | bordas ambos | largura pedida 1.0 mm | espessura nominal 0.5000 mm, real 0.5100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0000000 (unid. Blender) = 0.0000 mm | arestas selecionadas 0 | vértices antes 192
+    3.089 | >>> Malha trofeu_shape_6.001: vértices/faces antes 192/284 | limpeza 192/284 | dissolve 96/50 | bevel 96/50 (0 arestas, 0.00 mm) | final 96/140
+    3.123 | >>> Bevel trofeu_shape_7.001: arredondar=ligado | tipo ACRILICO (peça recebe: False) | bordas ambos | largura pedida 1.0 mm | espessura nominal 1.0000 mm, real 1.0100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0000000 (unid. Blender) = 0.0000 mm | arestas selecionadas 0 | vértices antes 576
+    3.133 | >>> Malha trofeu_shape_7.001: vértices/faces antes 576/860 | limpeza 576/850 | dissolve 280/80 | bevel 280/80 (0 arestas, 0.00 mm) | final 280/500
+    3.150 | >>> Bevel trofeu_shape_8.001: arredondar=ligado | tipo ADESIVO (peça recebe: False) | bordas ambos | largura pedida 1.0 mm | espessura nominal 0.5000 mm, real 0.5100 mm, escala do objeto (1.0, 1.0, 1.0) | largura efetiva 0.0000000 (unid. Blender) = 0.0000 mm | arestas selecionadas 0 | vértices antes 8
+    3.157 | >>> Malha trofeu_shape_8.001: vértices/faces antes 8/8 | limpeza 8/8 | dissolve 8/6 | bevel 8/6 (0 arestas, 0.00 mm) | final 8/6
+    3.160 | PTM_ETAPA montagem 4/7 Montando o troféu (corpo, costas e resina)
+    3.161 | Troféu base montado e alinhado com sucesso!
+    3.161 | PTM_ETAPA cameras 5/7 Posicionando as câmeras
+    3.161 | >>> Escala de referência: 31.5 cm -> 30 cm (fator 0.9526, só no render)
+    3.162 | >>> Modo interativo ativo ou nenhuma câmera válida foi selecionada.
+    3.162 | PTM_ETAPA final 7/7 Finalizando
+    3.163 | PTM_FIM
+    9.816 | ℹ️  blendkit: Expectedly, first request for BKClient reports failed: HTTPConnectionPool(host='127.0.0.1', port=62485): Max retries exceeded with url: /v1.13/report (Caused by ConnectTimeoutError(<urllib3.connection.HTTPConnection object at 0x00000182779AB230>, 'Connection to 127.0.0.1 timed out. (connect timeout=0.05)')) <class 'requests.exceptions.ConnectTimeout'> [21:30:54.696, timer.py:130]
+    9.844 | ℹ️  blendkit: Blendkit-Client v1.13.13 starting on http://127.0.0.1:62485 [21:30:54.724, client_lib.py:939]
+   10.245 | ℹ️  blendkit: Blendkit-Client is running on port 62485! [21:30:55.125, timer.py:285]
+   10.729 | ℹ️  blendkit: Bookmarks loaded [21:30:55.609, ratings_utils.py:95]
+   10.856 | ℹ️  blendkit: Last chance—33% off! [21:30:55.737, disclaimer_op.py:103]
+   10.857 | ℹ️  blendkit: Last chance—33% off! [21:30:55.738, disclaimer_op.py:103]
+  528.508 | 08:48.421  blend            | Saved session recovery to "<CAMINHO>/quit.blend"
+  528.521 | 08:48.453  blend            | Writing user preferences: "<CAMINHO>/userpref.blend" 
+  528.525 | 08:48.453  reports          | Preferences saved
+  528.566 | ℹ️  blendkit: Unregistering Blendkit add-on [21:39:33.444, __init__.py:3089]
+  528.568 | ℹ️  blendkit: No temporarily enabled addons to clean up [21:39:33.449, download.py:465]
+  528.591 | ℹ️  blendkit: Reported Blender quit to Client. [21:39:33.471, __init__.py:3118]
+  530.018 | 
+  530.018 | Blender quit
