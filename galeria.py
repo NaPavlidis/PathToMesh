@@ -31,6 +31,9 @@ ORDEM_CAMERAS = ("Camera_Principal", "Camera_Esquerda", "Camera_Direita")
 VIDEOS = ("Animacao_Camera.mp4", "Animacao_Camera_previa.mp4")
 TIPOS_MIME[".mp4"] = "video/mp4"
 LIMITE_VIDEO = 150 * 1024 * 1024          # o vídeo vai à tela como data URI até este tamanho
+# Capa do vídeo, gravada ao lado dele pelo blender_engine (<vídeo>_capa.jpg); não é item da galeria
+SUFIXO_CAPA = "_capa"
+CAPAS = tuple(os.path.splitext(v)[0] + SUFIXO_CAPA + ext for v in VIDEOS for ext in (".jpg", ".png"))
 LADO_MINIATURA = 320                     # px do lado maior da miniatura
 LIMITE_ORIGINAL = 40 * 1024 * 1024        # sem o Pillow, a original só vai à tela até este tamanho
 ARQUIVO_ULTIMO = ".ultimo_render.json"
@@ -168,6 +171,36 @@ def eh_video(caminho):
     return os.path.basename(caminho) in VIDEOS
 
 
+def capa_do_video(caminho_video):
+    """A capa gravada ao lado do vídeo, ou '' se não houver (capa mais velha que o vídeo é de um
+    render anterior e não vale)."""
+    base = os.path.splitext(caminho_video)[0] + SUFIXO_CAPA
+    for ext in (".jpg", ".png"):
+        try:
+            st = os.stat(base + ext)
+            if st.st_size and st.st_mtime >= os.path.getmtime(caminho_video) - FOLGA_HORARIO:
+                return base + ext
+        except OSError:
+            continue
+    return ""
+
+
+def _definir_capas(itens):
+    """'capa' de cada vídeo: a gravada ao lado dele; sem ela, a primeira imagem da lista (a câmera
+    principal vem primeiro); sem imagem, ''. A chave do vídeo muda junto com a capa."""
+    primeira = next((i["caminho"] for i in itens if not i.get("video")), "")
+    for item in itens:
+        if not item.get("video"):
+            continue
+        item["capa"] = capa_do_video(item["caminho"]) or primeira
+        try:
+            versao = os.stat(item["capa"]).st_mtime_ns if item["capa"] else 0
+        except OSError:
+            versao = 0
+        item["chave"] = f"{item['arquivo']}|{int(item['mtime'] * 1000)}|{item['bytes']}|{versao}"
+    return itens
+
+
 def listar_imagens(pasta, videos=False):
     """Com videos=True, os vídeos da animação vêm depois das imagens (com 'video': True).
 Imagens da pasta (câmeras na ordem do Blender, depois as outras por nome). Cada uma:
@@ -182,7 +215,7 @@ Imagens da pasta (câmeras na ordem do Blender, depois as outras por nome). Cada
     itens = []
     for nome in sorted(nomes, key=lambda n: (n in VIDEOS,) + _ordem(n)):
         video = videos and nome in VIDEOS
-        if not (video or nome.lower().endswith(EXTENSOES)) or nome.startswith("."):
+        if not (video or nome.lower().endswith(EXTENSOES)) or nome.startswith(".") or nome in CAPAS:
             continue
         caminho = os.path.join(pasta, nome)
         try:
@@ -207,7 +240,7 @@ Imagens da pasta (câmeras na ordem do Blender, depois as outras por nome). Cada
         })
         if video:
             itens[-1]["video"] = True
-    return itens
+    return _definir_capas(itens)
 
 
 def _fotografar(pasta):
@@ -218,7 +251,7 @@ def _fotografar(pasta):
         return {}
     fotos = {}
     for nome in nomes:
-        if (nome in VIDEOS or nome.lower().endswith(EXTENSOES)) and not nome.startswith("."):
+        if (nome in VIDEOS or nome.lower().endswith(EXTENSOES)) and not nome.startswith(".") and nome not in CAPAS:
             try:
                 st = os.stat(os.path.join(pasta, nome))
             except OSError:
@@ -271,7 +304,8 @@ def filtrar_imagens(pasta, nomes, videos=False):
     if not nomes:
         return []
     quais = set(nomes)
-    return [i for i in listar_imagens(pasta, videos) if i["arquivo"] in quais]
+    # a capa reserva é refeita depois do filtro: só imagem deste render
+    return _definir_capas([i for i in listar_imagens(pasta, videos) if i["arquivo"] in quais])
 
 
 def imagens_da_galeria(render=None, pasta_projeto=None, videos=False):

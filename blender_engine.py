@@ -1448,7 +1448,31 @@ def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
     total = time.monotonic() - inicio
     print(f">>> Vídeo: {total:.1f} s no total, {total / quadros:.2f} s por quadro", flush=True)
     print(f"Vídeo salvo em: {caminho}", flush=True)
+    salvar_capa_video(scene, caminho, quadros)
     return caminho
+
+
+def salvar_capa_video(scene, caminho_video, quadros):
+    """Capa do vídeo para a galeria: o quadro do meio, renderizado com as mesmas configurações e
+    gravado ao lado (<vídeo>_capa.jpg). Se falhar, o vídeo continua valendo (a galeria usa a
+    primeira imagem do render)."""
+    capa = os.path.splitext(caminho_video)[0] + "_capa.jpg"
+    try:
+        if os.path.exists(capa):
+            os.remove(capa)
+        imagem = scene.render.image_settings
+        if hasattr(imagem, "media_type"):
+            imagem.media_type = 'IMAGE'
+        imagem.file_format = 'JPEG'
+        imagem.color_mode = 'RGB'
+        imagem.quality = 90
+        scene.frame_set((quadros + 1) // 2)
+        scene.render.filepath = capa
+        bpy.ops.render.render(write_still=True)
+    except Exception as e:
+        print(f"Aviso: não deu para gravar a capa do vídeo: {e}", flush=True)
+        return None
+    return capa
 
 
 def _freestyle_ligado(scene):

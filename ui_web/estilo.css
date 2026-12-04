@@ -211,8 +211,11 @@ select.campo { max-width: 100%; text-overflow: ellipsis; white-space: nowrap; ov
 .medidas { grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr)); }
 .material { flex-wrap: wrap; }
 
-/* vídeo na galeria: miniatura com o ícone de play */
-.galeria-miniatura.de-video .ic { width: 48px; height: 48px; color: var(--primary); }
+/* vídeo na galeria: capa (ou vídeo em loop) com o ícone de play por cima */
+.galeria-miniatura.de-video { position: relative; }
+.galeria-miniatura.de-video video { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.galeria-miniatura.de-video .ic { position: absolute; top: calc(50% - 24px); left: calc(50% - 24px); width: 48px; height: 48px;
+  padding: 10px; border-radius: 9999px; background: rgba(0, 0, 0, 0.55); color: var(--primary); pointer-events: none; }
 video.imagem-grande { min-width: 0; max-height: 100%; }
 
 /* ---------------------------------------------------------------- análise do SVG */

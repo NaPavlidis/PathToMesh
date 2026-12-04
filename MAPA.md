@@ -28,7 +28,7 @@
 
 **Configurações web:** `index.html` `#janela-config` (4 `details.secao-config`, `.secao-resumo` = `atualizarResumos`), dependentes por `dependente(idBloco, ligado)` (o `.motivo` é filho direto do bloco), faixa `#faixa-blender` (`Api.verificar_blender`). A caixa `cfg-malha-anim-previa` fica na tela Upload (`#bloco-previa`; `Api.definir_previa_animacao` salva na hora). Teste: `testar_config_pagina.py`.
 
-**Vídeo na galeria:** `galeria.VIDEOS`; só entra com `videos=True` (web; o Tk não). `Api.imagem` devolve data URI `video/mp4` (`LIMITE_VIDEO`), tocado em `#video-grande`. Teste: `testar_video_galeria.py`.
+**Vídeo na galeria:** `galeria.VIDEOS`; só entra com `videos=True` (web; o Tk não). `Api.imagem` devolve data URI `video/mp4` (`LIMITE_VIDEO`), tocado em `#video-grande`. Teste: `testar_video_galeria.py`. **Capa:** `blender_engine.salvar_capa_video` renderiza o quadro do meio em `<vídeo>_capa.jpg`; `galeria.capa_do_video`/`_definir_capas` (reserva: 1ª imagem do render; as capas não são itens); `Api.miniatura` do vídeo devolve a capa. Opção `videos_em_movimento` (config.local.json) → `app.js` `montarVideoMiniatura` + IntersectionObserver. Teste: `testar_video_miniatura.py`.
 
 `tratar` e `arredondar` (bevel) são independentes e ambos desligados por padrão; só-bevel não faz limpeza/dissolve/normais.
 

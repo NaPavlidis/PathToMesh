@@ -391,6 +391,7 @@ class EstadoApp:
         self.svg_selecionado = ""
         self.cycles_samples = 128
         self.opcoes_malha = malha_logica.normalizar()
+        self.videos_em_movimento = True    # galeria web: miniatura do vídeo toca em loop, sem som
 
         self.carregar_configuracoes_disco()
 
@@ -413,6 +414,7 @@ class EstadoApp:
                     self.selected_blend = dados.get("selected_blend", self.selected_blend)
                     self.cycles_samples = int(dados.get("cycles_samples", self.cycles_samples))
                     self.opcoes_malha = malha_logica.normalizar(dados.get("malha", self.opcoes_malha))
+                    self.videos_em_movimento = bool(dados.get("videos_em_movimento", self.videos_em_movimento))
             except Exception as e:
                 print(f"Erro ao carregar configurações: {e}")
 
@@ -424,7 +426,8 @@ class EstadoApp:
             "catalogo_dir": self.catalogo_dir,
             "selected_blend": self.selected_blend,
             "cycles_samples": self.cycles_samples,
-            "malha": malha_logica.normalizar(getattr(self, "opcoes_malha", None))
+            "malha": malha_logica.normalizar(getattr(self, "opcoes_malha", None)),
+            "videos_em_movimento": bool(getattr(self, "videos_em_movimento", True))
         }
         try:
             with open(CONFIG_FILE, "w", encoding="utf-8") as f:

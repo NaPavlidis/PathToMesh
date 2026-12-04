@@ -488,7 +488,8 @@
   // mostra apenas a contagem de imagens prontas. A imagem ampliada abre num modal (anterior/próxima).
   // pedindo/listando: hora do pedido em andamento (0 = nenhum; depois de 30 s, libera de novo)
   var gal = { itens: [], assinatura: null, mini: {}, falhou: {}, pedindo: 0, imgs: {},
-              camsProntas: 0, lista: [], atual: -1, pedidoGrande: 0, listando: 0, denovo: false };
+              camsProntas: 0, lista: [], atual: -1, pedidoGrande: 0, listando: 0, denovo: false,
+              movimento: true, videos: {}, observador: null };
 
   function galeriaVisivel() {
     return !$('tela-download').hidden;
@@ -511,6 +512,10 @@
     if (assinatura === gal.assinatura) return;      // nada mudou: o DOM fica como está
     gal.assinatura = assinatura;
     gal.imgs = {};
+    if (gal.observador) { gal.observador.disconnect(); gal.observador = null; }
+    Object.keys(gal.videos).forEach(function (chave) {      // solta os vídeos que saíram da lista
+      if (!gal.itens.some(function (i) { return i.chave === chave; })) delete gal.videos[chave];
+    });
     document.querySelectorAll('[data-galeria]').forEach(function (cartao) {
       var itens = gal.itens;
       var grade = cartao.querySelector('.galeria-grade');
@@ -536,9 +541,14 @@
     var img = document.createElement('img');
     img.alt = item.camera;
     img.decoding = 'async';
-    if (item.video) {                              // vídeo: só o ícone de play (sem ler o arquivo)
+    if (item.video) {                              // vídeo: a capa (ou o vídeo em loop) com o play por cima
       quadro.className += ' de-video';
       quadro.innerHTML = '<svg class="ic"><use href="#i-play"/></svg>';
+      var midia = gal.movimento ? montarVideoMiniatura(item) : img;
+      if (gal.mini[item.chave]) mostrarNaMidia(midia, gal.mini[item.chave]);
+      else if (!gal.movimento) img.hidden = true;
+      quadro.insertBefore(midia, quadro.firstChild);
+      (gal.imgs[item.chave] = gal.imgs[item.chave] || []).push(midia);
     } else {
       if (gal.mini[item.chave]) {
         img.src = gal.mini[item.chave];
@@ -607,18 +617,63 @@
     avisoRapidoRelogio = setTimeout(function () { el.hidden = true; avisoRapidoRelogio = null; }, 3500);
   }
 
+  function mostrarNaMidia(midia, src) {
+    if (midia.tagName === 'VIDEO') { midia.setAttribute('poster', src); return; }
+    midia.src = src;
+    midia.hidden = false;
+  }
+
   function mostrarMiniatura(chave, src) {
-    (gal.imgs[chave] || []).forEach(function (img) {
-      img.src = src;
-      img.hidden = false;
-      var icone = img.parentNode && img.parentNode.querySelector('.ic');
-      if (icone) icone.parentNode.removeChild(icone);
+    (gal.imgs[chave] || []).forEach(function (midia) {
+      mostrarNaMidia(midia, src);
+      var quadro = midia.parentNode;
+      var icone = quadro && !/de-video/.test(quadro.className) && quadro.querySelector('.ic');
+      if (icone) icone.parentNode.removeChild(icone);        // no vídeo o play fica por cima
     });
+  }
+
+  // ---- miniatura do vídeo em movimento: sem som, em loop; só carrega e toca com ela na tela
+  function montarVideoMiniatura(item) {
+    var video = document.createElement('video');
+    video.muted = true;
+    ['muted', 'autoplay', 'loop', 'playsinline'].forEach(function (a) { video.setAttribute(a, ''); });
+    video.setAttribute('preload', 'metadata');
+    video.setAttribute('aria-label', item.camera);
+    if (window.IntersectionObserver) {             // sem ele, fica só a capa
+      if (!gal.observador) gal.observador = new IntersectionObserver(aoVerVideos, { threshold: 0.1 });
+      video.ptmChave = item.chave;
+      gal.observador.observe(video);
+    }
+    return video;
+  }
+
+  function aoVerVideos(entradas) {
+    entradas.forEach(function (e) {
+      var video = e.target;
+      video.ptmNaTela = e.isIntersecting;
+      if (!e.isIntersecting) { video.pause(); return; }
+      if (video.getAttribute('src')) { tocarMiniatura(video); return; }
+      var chave = video.ptmChave;
+      if (gal.videos[chave]) { video.src = gal.videos[chave]; tocarMiniatura(video); return; }
+      if (video.ptmPedindo) return;
+      video.ptmPedindo = true;
+      chamar('imagem', chave).then(function (r) {
+        video.ptmPedindo = false;
+        if (!r || !r.ok) return;                   // grande demais ou ilegível: fica a capa
+        gal.videos[chave] = r.src;
+        if (video.ptmNaTela) { video.src = r.src; tocarMiniatura(video); }
+      });
+    });
+  }
+
+  function tocarMiniatura(video) {
+    var promessa = video.play();
+    if (promessa) promessa.catch(function () {});  // o navegador recusou: fica a capa
   }
 
   function pedirMiniaturas() {
     if ((gal.pedindo && Date.now() - gal.pedindo < 30000) || !galeriaVisivel()) return;
-    var falta = gal.itens.filter(function (i) { return !i.video && !gal.mini[i.chave] && !gal.falhou[i.chave]; })[0];
+    var falta = gal.itens.filter(function (i) { return !gal.mini[i.chave] && !gal.falhou[i.chave]; })[0];
     if (!falta) return;
     gal.pedindo = Date.now();
     chamar('miniatura', falta.chave).then(function (r) {
@@ -748,6 +803,7 @@
       $('cfg-blend-dir').value = c.blend_dir;
       $('cfg-samples').value = c.cycles_samples;
       preencherMalha(c.malha || {});
+      $('cfg-video-movimento').checked = !!c.videos_em_movimento;
       configBlendAtual = c.blends.selecionado;
       preencherSelect($('cfg-blend'), c.blends.opcoes, c.blends.selecionado);
       // seções recolhíveis: só a primeira começa aberta
@@ -896,13 +952,22 @@
       blend_dir: $('cfg-blend-dir').value,
       selected_blend: $('cfg-blend').value,
       cycles_samples: $('cfg-samples').value,
-      malha: lerMalha()
+      malha: lerMalha(),
+      videos_em_movimento: $('cfg-video-movimento').checked
     }).then(function (r) {
+      definirMovimento(r.videos_em_movimento);
       mostrarResinas(r.resina);
       mostrarPrevia(r.malha);
       fecharConfiguracoes();
       mostrarAviso(r.titulo, r.mensagem, 'info');
     });
+  }
+
+  function definirMovimento(ligado) {             // redesenha a galeria só se a opção mudou
+    if (gal.movimento === !!ligado) return;
+    gal.movimento = !!ligado;
+    gal.assinatura = null;
+    desenharGalerias();
   }
 
   // ------------------------------------------------------------------ começo
@@ -934,6 +999,7 @@
       $('proc-samples').textContent = e.samples_inicial;
       mostrarResinas(e.resina);
       mostrarPrevia(e.malha);
+      gal.movimento = !!e.videos_em_movimento;
       ajustarLogo();
       // galeria do último render: só a lista (rápida), depois que a tela já apareceu
       setTimeout(atualizarGaleria, 400);

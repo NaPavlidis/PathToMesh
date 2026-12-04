@@ -112,6 +112,7 @@ class Api:
         self._threads = []
         # Galeria: a tela só pede imagens pela chave de uma imagem listada (nunca um caminho)
         self._galeria = {}                 # chave -> caminho
+        self._capas = {}                   # chave do vídeo -> imagem de capa
         self._render = None                # galeria.RenderAtual do render desta sessão
         self._chaves_galeria = []          # as chaves da última lista mandada à tela (Copiar todas)
         self._area = None                  # testes: área de transferência falsa (area_transferencia.AreaWindows)
@@ -198,6 +199,7 @@ class Api:
             "samples_inicial": nucleo.SAMPLES_INICIAL,
             "resina": self.listar_resinas(),
             "malha": dict(self._estado.opcoes_malha),     # a tela Upload mostra a prévia da animação
+            "videos_em_movimento": self._estado.videos_em_movimento,   # miniaturas de vídeo na galeria
             # arrastar a imagem para fora (WinForms do pywebview); sem isso, a tela orienta a usar Copiar
             "arrastar": area_transferencia.arrastar_disponivel(self._janela, self._dotnet),
         }
@@ -269,7 +271,9 @@ class Api:
         pasta, itens = galeria.imagens_da_galeria(self._render, videos=True)
         if len(self._galeria) > 500:
             self._galeria.clear()
+            self._capas.clear()
         self._galeria.update({i["chave"]: i["caminho"] for i in itens})
+        self._capas.update({i["chave"]: i["capa"] for i in itens if i.get("capa")})
         self._chaves_galeria = [i["chave"] for i in itens]
         lista = []
         for i in itens:
@@ -280,8 +284,12 @@ class Api:
 
     def miniatura(self, chave):
         """Miniatura (data URI) de uma imagem da galeria: reduzida no Python com o Pillow, se houver;
-        senão a original (a tela limita o tamanho)."""
+        senão a original (a tela limita o tamanho). De um vídeo, é a miniatura da capa."""
         caminho = self._galeria.get(chave)
+        if caminho and galeria.eh_video(caminho):
+            caminho = self._capas.get(chave)
+            if not caminho:
+                return {"ok": False, "erro": "vídeo sem capa"}
         if not caminho:
             return {"ok": False, "erro": "imagem desconhecida"}
         guardada = self._cache_miniaturas.pegar(chave)
@@ -351,6 +359,7 @@ class Api:
         return {"blender_path": e.blender_path, "catalogo_dir": e.catalogo_dir, "resina_dir": e.resina_dir,
                 "blend_dir": e.blend_dir, "cycles_samples": str(e.cycles_samples),
                 "malha": dict(e.opcoes_malha),
+                "videos_em_movimento": e.videos_em_movimento,
                 "blender_ok": self.verificar_blender(e.blender_path)["ok"],
                 "blends": self.listar_blends(e.blend_dir, e.selected_blend)}
 
@@ -385,9 +394,12 @@ class Api:
         e.cycles_samples = nucleo.ler_samples(str(dados.get("cycles_samples", "")))
         if "malha" in dados:
             e.opcoes_malha = nucleo.malha_logica.normalizar(dados.get("malha"))
+        if "videos_em_movimento" in dados:
+            e.videos_em_movimento = bool(dados["videos_em_movimento"])
         e.salvar_configuracoes_disco()
         return {"ok": True, "titulo": "Sucesso", "mensagem": "Configurações salvas permanentemente!",
-                "resina": self.listar_resinas(), "malha": dict(e.opcoes_malha)}
+                "resina": self.listar_resinas(), "malha": dict(e.opcoes_malha),
+                "videos_em_movimento": e.videos_em_movimento}
 
     # ------------------------------------------------------------ fundo translúcido (Windows 11)
     def ativar_fundo_translucido(self):
