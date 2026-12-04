@@ -103,6 +103,10 @@ Logo abaixo, no mesmo cartão, fica o **Desfoque de fundo** das câmeras (foco n
 
 **Configurações em seções:** cada cartão (Programas e pastas, Renderização) é uma seção recolhível, com cabeçalho clicável (▸ recolhido / ▾ aberto). Ao abrir as Configurações só a primeira vem aberta (Tk e web).
 
+**Configurações na interface web:** quatro seções (Programas e pastas, Renderização, Malha 3D, Animação de câmera), com um resumo ao lado do título quando fechadas; escala de referência e ajustes finos da malha em **Avançado**; dica e unidade nos campos; opção que depende de outra fica cinza, com o motivo; no fim, uma linha diz se o Blender foi encontrado. A **Prévia rápida da animação** fica na tela Upload, logo abaixo das câmeras (vale e é salva na hora; só habilita com a animação de câmera ligada e salva). Na reserva em Tkinter ela continua nas Configurações.
+
+**Vídeo na galeria (web):** `Animacao_Camera.mp4` e `Animacao_Camera_previa.mp4` gerados no render aparecem depois das imagens, com ícone de play, e tocam no visualizador. "Copiar todas" continua copiando só as imagens; vídeos acima de 150 MB não tocam na tela (use Abrir pasta).
+
 **As duas são independentes**: o arredondamento funciona sozinho (sem limpeza, dissolve nem normais) e o tratamento funciona sem o arredondamento. Os ajustes finos (merge, resolução das curvas, dissolve e ângulo, segmentos e peças do bevel, sombreamento suave) ficam em **Avançado**, recolhido por padrão. Tudo é salvo no `config.local.json` (chave `malha`) junto com as demais configurações. Com as duas desligadas, a geração segue o mesmo caminho de antes, sem nenhuma etapa nova. (A chave antiga `bevel` virou `arredondar`; um `bevel: true` salvo antes é ignorado, para não ligar o arredondamento sem o usuário pedir.)
 
 Com o tratamento ligado, depois da conversão do SVG e da extrusão, cada peça passa por ele. Ordem: **limpeza → dissolve limitado → bevel → tampas → normais**.

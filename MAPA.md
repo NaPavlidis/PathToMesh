@@ -26,6 +26,10 @@
 
 **Configurações recolhíveis:** Tk `criar_cartao_recolhivel` (app_ui.py; cabeçalho ▸/▾, `aberta=` define o estado inicial); web `<details class="cartao secao-config">` (`.secao-config` em estilo.css; `abrirConfiguracoes` abre só a 1ª). Teste: `testar_acrilico_escala_secoes.py`.
 
+**Configurações web:** `index.html` `#janela-config` (4 `details.secao-config`, `.secao-resumo` = `atualizarResumos`), dependentes por `dependente(idBloco, ligado)` (o `.motivo` é filho direto do bloco), faixa `#faixa-blender` (`Api.verificar_blender`). A caixa `cfg-malha-anim-previa` fica na tela Upload (`#bloco-previa`; `Api.definir_previa_animacao` salva na hora). Teste: `testar_config_pagina.py`.
+
+**Vídeo na galeria:** `galeria.VIDEOS`; só entra com `videos=True` (web; o Tk não). `Api.imagem` devolve data URI `video/mp4` (`LIMITE_VIDEO`), tocado em `#video-grande`. Teste: `testar_video_galeria.py`.
+
 `tratar` e `arredondar` (bevel) são independentes e ambos desligados por padrão; só-bevel não faz limpeza/dissolve/normais.
 
 Testes (fora do repo): `python3 -I /root/co/testes/pathtomesh/rodar_todos.py`, `testar_malha.py` e `testar_opcoes_malha.py`. Só no Blender dá para conferir: contagens no log `>>> Malha ...`, bevel nas arestas certas, sombreamento, normais para fora.
