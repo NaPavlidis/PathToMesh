@@ -21,6 +21,8 @@
       <symbol id="i-videocam" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></symbol>
       <symbol id="i-cubo" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></symbol>
       <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+      <symbol id="i-abrir" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-barra" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
       <symbol id="i-analytics" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-4M12 17V8M16 17v-6"/></symbol>
       <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H7.5a2 2 0 0 0-1.9 1.4L3 19z"/><path d="M3 19 5.6 11.4A2 2 0 0 1 7.5 10H22l-2.7 7.6a2 2 0 0 1-1.9 1.4z"/></symbol>
       <symbol id="i-camadas" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></symbol>
@@ -41,169 +43,276 @@
 
   <div class="app">
 
-    <!-- Barra superior (56 px) -->
+    <!-- Barra superior: recolher a barra lateral, marca -->
     <header class="barra-topo">
       <div class="marca">
+        <button id="btn-barra" type="button" class="botao-icone" aria-controls="barra-lateral" aria-expanded="true" title="Recolher ou mostrar a barra de opções"><svg class="ic"><use href="#i-barra"/></svg></button>
         <img id="logo-cabecalho" class="logo" alt="PathToMesh" hidden>
         <span id="nome-app" class="nome-app" hidden>PathToMesh</span>
         <span class="selo">SVG → 3D</span>
       </div>
-      <div class="acoes-topo">
-        <button id="btn-configuracoes" type="button" class="botao-icone" aria-label="Configurações" title="Configurações">
-          <svg class="ic"><use href="#i-settings"/></svg>
-        </button>
-      </div>
     </header>
 
-    <div class="corpo">
+    <!-- Barra lateral (opções em passos recolhíveis, na ordem de uso) + área do resultado. Em
+         janela estreita (< 700 px) a barra vira um painel que abre por cima. -->
+    <div id="corpo-app" class="corpo-app">
+      <aside id="barra-lateral" class="barra-lateral" aria-label="Opções do troféu">
+        <div class="barra-rolagem">
 
-      <!-- Menu lateral (240 px) -->
-      <aside class="lateral">
-        <div class="lateral-topo">
-          <div class="lateral-titulo">
-            <p class="title-md">SVG Converter</p>
-            <p class="label-md maiusc apagado">HIGH PRECISION TOOL</p>
+          <!-- Passo 1: arquivo -->
+          <section class="cartao secao" id="secao-arquivo" data-secao="arquivo">
+            <div class="cartao-cab secao-cab">
+              <h2 class="secao-titulo"><button type="button" class="secao-alternar label-lg destaque com-icone" aria-expanded="true" aria-controls="corpo-arquivo" title="Abrir ou fechar este passo"><svg class="ic seta"><use href="#i-abrir"/></svg><span class="passo" aria-hidden="true">1</span><span class="secao-nome">Arquivo SVG</span></button></h2>
+              <span id="txt-resumo-arquivo" class="mono-sm suave secao-resumo"></span>
+            </div>
+            <div class="secao-corpo" id="corpo-arquivo">
+              <div class="zona-arquivo">
+                <div class="zona-arquivo-info">
+                  <div class="icone-arquivo"><svg class="ic"><use href="#i-polyline"/></svg></div>
+                  <div class="coluna">
+                    <span id="svg-nome" class="mono-md suave">Nenhum arquivo selecionado</span>
+                    <span id="svg-dica" class="body-sm suave" hidden>Vetor pronto para conversão</span>
+                  </div>
+                </div>
+                <button id="btn-selecionar-svg" type="button" class="botao botao-secundario botao-largo" title="Escolhe o SVG do troféu (do catálogo). As peças são reconhecidas pela cor e o resumo aparece ao lado">Selecionar Arquivo SVG</button>
+              </div>
+              <p class="body-sm apagado dica">As peças são lidas pela cor. Materiais, quantidades e medidas aparecem em “Análise Estrutural do SVG”, ao lado.</p>
+            </div>
+          </section>
+
+          <!-- Passo 2: materiais e malha (o raro em Avançado) -->
+          <section class="cartao secao" id="secao-materiais" data-secao="materiais">
+            <div class="cartao-cab secao-cab">
+              <h2 class="secao-titulo"><button type="button" class="secao-alternar label-lg destaque com-icone" aria-expanded="true" aria-controls="corpo-materiais" title="Abrir ou fechar este passo"><svg class="ic seta"><use href="#i-abrir"/></svg><span class="passo" aria-hidden="true">2</span><span class="secao-nome">Materiais e malha</span></button></h2>
+              <span id="txt-resumo-materiais" class="mono-sm suave secao-resumo"></span>
+            </div>
+            <div class="secao-corpo" id="corpo-materiais">
+              <label class="marcador" title="Usa a textura de madeira nas peças de MDF (desligado: cor lisa)"><input id="chk-textura" type="checkbox" checked><span class="body-md">Aplicar texturas (madeira no MDF)</span></label>
+              <label class="marcador" title="Madeira com brilho de verniz (menos aspereza) no MDF e na base"><input id="chk-verniz" type="checkbox"><span class="body-md">Aplicar Verniz na madeira</span></label>
+
+              <div class="grupo-opcao" id="cfg-malha">
+                <span class="label-md suave subtitulo">Malha 3D (depois da conversão do SVG)</span>
+                <label class="marcador" title="Limpeza, dissolve limitado e normais por ângulo (desligado por padrão)"><input id="cfg-malha-tratar" type="checkbox"><span class="body-md">Tratar a malha (limpeza, dissolve limitado e normais por ângulo)</span></label>
+                <label class="marcador" title="Bevel leve nas bordas da peça de base (desligado por padrão)"><input id="cfg-malha-arredondar" type="checkbox"><span class="body-md">Arredondar bordas da base (bevel leve)</span></label>
+                <p class="body-sm apagado dica">Cada opção funciona sozinha: o arredondamento não depende do tratamento.</p>
+                <div id="bloco-bevel" class="linha-medidas bloco-dependente">
+                  <label class="campo-rotulado"><span class="label-md suave">Bordas arredondadas</span>
+                    <select id="cfg-malha-bordas" class="campo" title="Quais bordas recebem o arredondamento"><option value="topo">topo</option><option value="base">base</option><option value="ambos">ambos</option></select></label>
+                  <label class="campo-rotulado"><span class="label-md suave">Largura</span>
+                    <span class="com-unidade"><input id="cfg-malha-bevel-mm" class="campo campo-num" type="text" inputmode="decimal" autocomplete="off" title="Largura do arredondamento das bordas (padrão 0,5; de 0 a 2)"><span class="unidade suave">mm</span></span></label>
+                </div>
+                <p id="st-motivo-bevel" class="body-sm motivo" hidden>Bordas e largura só valem com “Arredondar bordas da base” ligado.</p>
+              </div>
+
+              <details id="av-malha" class="avancado">
+                <summary class="label-md" title="Merge, resolução, dissolve, bevel e sombreamento (os padrões servem na maioria dos casos)"><svg class="ic seta"><use href="#i-abrir"/></svg><span>Avançado (merge, dissolve, bevel, normais)</span></summary>
+                <div class="avancado-corpo">
+                  <p class="body-sm apagado dica">Merge, resolução, dissolve e normais só agem com “Tratar a malha” ligado; o bevel age sozinho.</p>
+                  <div id="bloco-tratar" class="pilha-sm bloco-dependente">
+                    <div class="linha-medidas">
+                      <label class="campo-rotulado"><span class="label-md suave">Merge by distance</span>
+                        <span class="com-unidade"><input id="cfg-malha-merge" class="campo campo-num" type="text" inputmode="decimal" autocomplete="off" title="Junta pontos duplicados mais perto que isto. Nunca passa de 10% da espessura da peça (padrão 0,01; de 0 a 0,5)"><span class="unidade suave">mm</span></span></label>
+                      <label class="campo-rotulado"><span class="label-md suave">Resolução das curvas</span>
+                        <span class="com-unidade"><input id="cfg-malha-resolucao" class="campo campo-num" type="text" inputmode="numeric" autocomplete="off" title="Pontos por trecho de curva do SVG; poucos pontos = curva facetada (padrão 24; de 4 a 64)"><span class="unidade suave">pontos</span></span></label>
+                    </div>
+                    <label class="marcador" title="Junta faces quase planas (menos faces), sem juntar materiais diferentes"><input id="cfg-malha-dissolve" type="checkbox"><span class="body-md">Dissolve limitado (menos faces, sem juntar materiais)</span></label>
+                    <div class="linha-medidas">
+                      <label class="campo-rotulado"><span class="label-md suave">Ângulo do dissolve</span>
+                        <span class="com-unidade"><input id="cfg-malha-dissolve-graus" class="campo campo-num" type="text" inputmode="decimal" autocomplete="off" title="Faces com diferença de ângulo menor que isto viram uma só (padrão 5; de 0 a 20)"><span class="unidade suave">graus</span></span></label>
+                    </div>
+                    <label class="marcador" title="Sombreamento suave só nas partes curvas; as faces planas ficam retas"><input id="cfg-malha-suavizar" type="checkbox"><span class="body-md">Sombreamento suave só nas curvas (faces planas ficam retas)</span></label>
+                    <div class="linha-medidas">
+                      <label class="campo-rotulado"><span class="label-md suave">Ângulo do sombreamento suave</span>
+                        <span class="com-unidade"><input id="cfg-malha-suavizar-graus" class="campo campo-num" type="text" inputmode="decimal" autocomplete="off" title="Arestas mais fechadas que isto ficam vivas (padrão 30; de 5 a 80)"><span class="unidade suave">graus</span></span></label>
+                    </div>
+                  </div>
+                  <p id="st-motivo-tratar" class="body-sm motivo" hidden>Ligue “Tratar a malha” (acima) para usar merge, resolução, dissolve e sombreamento.</p>
+                  <div id="bloco-bevel-av" class="linha-medidas bloco-dependente">
+                    <label class="campo-rotulado"><span class="label-md suave">Segmentos do bevel</span>
+                      <span class="com-unidade"><input id="cfg-malha-segmentos" class="campo campo-num" type="text" inputmode="numeric" autocomplete="off" title="Quantos degraus formam o arredondamento (padrão 5; de 1 a 12)"><span class="unidade suave">segm.</span></span></label>
+                    <label class="campo-rotulado"><span class="label-md suave">Peças com bevel</span>
+                      <select id="cfg-malha-pecas" class="campo" title="base = só a peça de base; todas = todas as peças com espessura"><option value="base">base</option><option value="todas">todas</option></select></label>
+                  </div>
+                  <p id="st-motivo-bevel-av" class="body-sm motivo" hidden>Segmentos e peças só valem com “Arredondar bordas da base” ligado.</p>
+                </div>
+              </details>
+            </div>
+          </section>
+
+          <!-- Passo 3: resina e escala -->
+          <section class="cartao secao" id="secao-resina" data-secao="resina">
+            <div class="cartao-cab secao-cab">
+              <h2 class="secao-titulo"><button type="button" class="secao-alternar label-lg destaque com-icone" aria-expanded="true" aria-controls="corpo-resina" title="Abrir ou fechar este passo"><svg class="ic seta"><use href="#i-abrir"/></svg><span class="passo" aria-hidden="true">3</span><span class="secao-nome">Resina e escala</span></button></h2>
+              <span id="txt-resumo-resina" class="mono-sm suave secao-resumo"></span>
+            </div>
+            <div class="secao-corpo" id="corpo-resina">
+              <label class="campo-rotulado"><span class="label-md suave com-icone"><svg class="ic ic-peq"><use href="#i-cubo"/></svg><span>Modelo 3D de Resina para Encaixe:</span></span>
+                <select id="sel-resina" class="campo" title="Peça de resina encaixada no troféu (da pasta dos modelos 3D, nas Configurações)"></select></label>
+              <label class="marcador" title="Renderiza todo troféu na mesma altura, com as mesmas câmeras, luzes e desfoque"><input id="cfg-malha-escala" type="checkbox"><span class="body-md">Renderizar em escala de referência</span></label>
+              <div class="linha-medidas bloco-dependente" id="cfg-malha-altura-bloco">
+                <label class="campo-rotulado"><span class="label-md suave">Altura de referência</span>
+                  <span class="com-unidade"><input id="cfg-malha-altura" class="campo campo-num" type="text" inputmode="decimal" autocomplete="off" title="Altura em que todo troféu é renderizado (padrão 20; de 5 a 200). Não muda as medidas reais do modelo"><span class="unidade suave">cm</span></span></label>
+              </div>
+              <p id="st-motivo-altura" class="body-sm motivo" hidden>A altura só vale com “Renderizar em escala de referência” ligado.</p>
+            </div>
+          </section>
+
+          <!-- Passo 4: estúdio, câmeras e desfoque -->
+          <section class="cartao secao" id="secao-cameras" data-secao="cameras">
+            <div class="cartao-cab secao-cab">
+              <h2 class="secao-titulo"><button type="button" class="secao-alternar label-lg destaque com-icone" aria-expanded="true" aria-controls="corpo-cameras" title="Abrir ou fechar este passo"><svg class="ic seta"><use href="#i-abrir"/></svg><span class="passo" aria-hidden="true">4</span><span class="secao-nome">Estúdio, câmeras e desfoque</span></button></h2>
+              <span id="txt-resumo-cameras" class="mono-sm suave secao-resumo"></span>
+            </div>
+            <div class="secao-corpo" id="corpo-cameras">
+              <label class="campo-rotulado"><span class="label-md suave">Estúdio Base (.blend) Ativo:</span>
+                <select id="cfg-blend" class="campo" title="Cena de estúdio (luzes, HDRI e chão) onde o troféu é montado; vem da pasta dos estúdios, nas Configurações"></select></label>
+              <fieldset id="grupo-cameras" class="grupo-cameras bloco-dependente">
+                <legend class="label-md destaque"><svg class="ic ic-peq"><use href="#i-videocam"/></svg><span>Câmeras a Renderizar:</span></legend>
+                <div class="linha-cameras">
+                  <label class="marcador" title="Câmera de frente"><input id="chk-cam-principal" type="checkbox" checked><span class="body-md">Principal</span></label>
+                  <label class="marcador" title="Câmera do lado esquerdo"><input id="chk-cam-esquerda" type="checkbox" checked><span class="body-md">Esquerda</span></label>
+                  <label class="marcador" title="Câmera do lado direito"><input id="chk-cam-direita" type="checkbox" checked><span class="body-md">Direita</span></label>
+                </div>
+              </fieldset>
+              <p id="st-motivo-cameras" class="body-sm motivo" hidden>As câmeras só são renderizadas com “Renderizar automaticamente no Blender” ligado (passo 5).</p>
+              <label class="marcador" title="Fundo desfocado e foco no troféu, nas três câmeras"><input id="cfg-malha-desfoque" type="checkbox"><span class="body-md">Desfoque de fundo (foco no troféu)</span></label>
+              <div class="linha-medidas bloco-dependente" id="cfg-malha-fstop-bloco">
+                <label class="campo-rotulado"><span class="label-md suave">Abertura</span>
+                  <span class="com-unidade"><span class="unidade unidade-antes suave">f/</span><input id="cfg-malha-fstop" class="campo campo-num" type="text" inputmode="decimal" autocomplete="off" title="Menor = mais desfoque (padrão 2,8; de 0,1 a 32)"></span></label>
+              </div>
+              <p id="st-motivo-fstop" class="body-sm motivo" hidden>A abertura só vale com “Desfoque de fundo” ligado.</p>
+            </div>
+          </section>
+
+          <!-- Passo 5: renderização e vídeo -->
+          <section class="cartao secao" id="secao-render" data-secao="render">
+            <div class="cartao-cab secao-cab">
+              <h2 class="secao-titulo"><button type="button" class="secao-alternar label-lg destaque com-icone" aria-expanded="true" aria-controls="corpo-render" title="Abrir ou fechar este passo"><svg class="ic seta"><use href="#i-abrir"/></svg><span class="passo" aria-hidden="true">5</span><span class="secao-nome">Renderização e vídeo</span></button></h2>
+              <span id="txt-resumo-render" class="mono-sm suave secao-resumo"></span>
+            </div>
+            <div class="secao-corpo" id="corpo-render">
+              <label class="marcador" title="Ligado: o Blender monta, renderiza e fecha sozinho. Desligado: o Blender abre com o troféu montado para você mexer"><input id="chk-render-auto" type="checkbox" checked><span class="body-md">Renderizar automaticamente no Blender</span></label>
+              <div id="bloco-render" class="pilha-sm bloco-dependente">
+                <div class="linha-medidas">
+                  <label class="campo-rotulado"><span class="label-md suave">Qtd de Samples do Cycles</span>
+                    <span class="com-unidade"><input id="cfg-samples" class="campo campo-num" type="text" inputmode="numeric" autocomplete="off" title="Mais samples deixam a imagem mais limpa, mas o render demora mais (número inteiro; vazio ou inválido = 128)"><span class="unidade suave">samples</span></span></label>
+                </div>
+                <label class="marcador" title="Grava um vídeo MP4 com a câmera indo da direita para a esquerda, depois das imagens"><input id="cfg-malha-animacao" type="checkbox"><span class="body-md">Animação de câmera (direita → esquerda)</span></label>
+                <div id="bloco-animacao" class="pilha-sm bloco-dependente">
+                  <label class="marcador" title="EEVEE em 544×680, sem contornos (Animacao_Camera_previa.mp4). Desligada: qualidade das imagens, demora muito"><input id="cfg-malha-anim-previa" type="checkbox"><span class="body-md">Prévia rápida da animação (baixa qualidade)</span></label>
+                  <div class="linha-medidas">
+                    <label class="campo-rotulado"><span class="label-md suave">Duração</span>
+                      <span class="com-unidade"><input id="cfg-malha-anim-duracao" class="campo campo-num" type="text" inputmode="decimal" autocomplete="off" title="Duração do vídeo (de 1 a 30 segundos)"><span class="unidade suave">s</span></span></label>
+                    <label class="campo-rotulado"><span class="label-md suave">Quadros por segundo</span>
+                      <span class="com-unidade"><input id="cfg-malha-anim-fps" class="campo campo-num" type="text" inputmode="numeric" autocomplete="off" title="Quadros por segundo do vídeo (de 12 a 60); mais quadros = vídeo mais liso e render mais longo"><span class="unidade suave">fps</span></span></label>
+                  </div>
+                  <p class="body-sm apagado dica">Gera um vídeo MP4 depois das imagens. Com a prévia: EEVEE em 544×680, sem contornos (Animacao_Camera_previa.mp4). Sem ela: qualidade das imagens, demora muito.</p>
+                </div>
+                <p id="st-motivo-anim" class="body-sm motivo" hidden>Prévia, duração e quadros só valem com “Animação de câmera” ligada.</p>
+              </div>
+              <p id="st-motivo-render" class="body-sm motivo" hidden>Sem a renderização automática o Blender só abre com o troféu montado: samples e vídeo não se aplicam.</p>
+            </div>
+          </section>
+
+          <!-- Status: uma linha, no pé da barra, depois de todos os passos -->
+          <div id="faixa-status" class="faixa-status" role="status" aria-live="polite">
+            <span id="luz-blender" class="luz procurando" aria-hidden="true"></span>
+            <span id="st-blender" class="body-sm suave st-blender">Conferindo o Blender…</span>
+            <button id="btn-configuracoes" type="button" class="botao-icone botao-mini-icone" aria-label="Configurações" title="Configurações e Diretórios: Blender, catálogo, modelos de resina e estúdios">
+              <svg class="ic"><use href="#i-settings"/></svg>
+            </button>
           </div>
-          <nav class="navegacao" aria-label="Navegação principal">
-            <p class="label-md maiusc apagado nav-legenda">NAVEGAÇÃO</p>
-            <a href="#" class="nav-item" data-tela="upload"><svg class="ic"><use href="#i-upload"/></svg><span>Upload</span></a>
-            <a href="#" class="nav-item" data-tela="processing"><svg class="ic"><use href="#i-memory"/></svg><span>Processing</span></a>
-            <a href="#" class="nav-item" data-tela="download"><svg class="ic"><use href="#i-download"/></svg><span>Download</span></a>
-            <a href="#" class="nav-item" data-tela="catalogo"><svg class="ic"><use href="#i-inventory"/></svg><span>Catálogo</span></a>
-          </nav>
         </div>
-        <footer class="lateral-rodape">
-          <p id="rodape-texto" class="body-sm apagado">© 2026 PathToMesh. All rights reserved.</p>
-        </footer>
       </aside>
+      <div id="fundo-barra" class="fundo-barra" hidden></div>
 
       <main class="area">
+        <!-- Abas do resultado -->
+        <nav class="abas" aria-label="Navegação principal">
+          <a href="#" class="nav-item" data-tela="upload" title="Análise do SVG e botão para gerar o troféu"><svg class="ic"><use href="#i-upload"/></svg><span>Arquivo</span></a>
+          <a href="#" class="nav-item" data-tela="processing" title="Andamento do Blender"><svg class="ic"><use href="#i-memory"/></svg><span>Processamento</span></a>
+          <a href="#" class="nav-item" data-tela="download" title="Imagens geradas e pasta do resultado"><svg class="ic"><use href="#i-download"/></svg><span>Imagens</span></a>
+          <a href="#" class="nav-item" data-tela="catalogo" title="Modalidades e modelos do catálogo que já têm SVG"><svg class="ic"><use href="#i-inventory"/></svg><span>Catálogo</span></a>
+        </nav>
 
         <!-- ============================================================ UPLOAD -->
         <section id="tela-upload" class="tela" data-etapa="1">
           <nav class="etapas" aria-label="Etapas de conversão"></nav>
-          <div class="cabecalho-tela">
-            <h1 class="headline-lg">Novo troféu</h1>
-            <p class="body-md suave">Escolha o arquivo SVG, ajuste as opções e avance para o Blender.</p>
+          <div class="cabecalho-tela cab-com-acao">
+            <div class="pilha-xs">
+              <h1 class="headline-lg">Novo troféu</h1>
+              <p class="body-md suave">Escolha o arquivo SVG, ajuste as opções na barra ao lado e gere o troféu no Blender.</p>
+            </div>
+            <button id="btn-avancar" type="button" class="botao botao-principal botao-grande" title="Salva as opções e manda o troféu para o Blender">
+              <span>Gerar no Blender</span>
+              <svg class="ic"><use href="#i-seta"/></svg>
+            </button>
           </div>
 
-          <div class="grade">
-            <!-- Coluna esquerda: arquivo e parâmetros -->
-            <article class="cartao cartao-acao">
-              <div class="pilha-lg">
-                <header class="cartao-cab">
-                  <h2 class="headline-md">Upload e Parâmetros do SVG</h2>
-                  <p class="body-sm suave">Selecione o vetor base e configure renderização e acabamento.</p>
-                </header>
+          <!-- primeiro uso: o passo a passo (some quando o SVG é escolhido) -->
+          <ol id="guia" class="guia cartao" aria-label="Como usar">
+            <li><span class="passo">1</span><span>Na barra ao lado, clique em <b>Selecionar Arquivo SVG</b> e escolha o SVG do troféu.</span></li>
+            <li><span class="passo">2</span><span>Confira materiais, resina, câmeras e render nos passos 2 a 5 (os padrões já servem). Passo fechado mostra o resumo ao lado do título.</span></li>
+            <li><span class="passo">3</span><span>Clique em <b>Gerar no Blender</b>: o Blender monta e renderiza o troféu (acompanhe em Processamento).</span></li>
+            <li><span class="passo">4</span><span>As imagens aparecem em <b>Imagens</b>; de lá você copia, arrasta ou abre a pasta.</span></li>
+            <li><span class="passo">5</span><span>Blender ou pastas não encontrados? Use a engrenagem no pé da barra (Configurações).</span></li>
+          </ol>
 
-                <section class="secao">
-                  <span class="label-md maiusc suave">ARQUIVO</span>
-                  <div class="zona-arquivo">
-                    <div class="zona-arquivo-info">
-                      <div class="icone-arquivo"><svg class="ic"><use href="#i-polyline"/></svg></div>
-                      <div class="coluna">
-                        <span id="svg-nome" class="mono-md suave">Nenhum arquivo selecionado</span>
-                        <span id="svg-dica" class="body-sm suave" hidden>Vetor pronto para conversão</span>
-                      </div>
-                    </div>
-                    <button id="btn-selecionar-svg" type="button" class="botao botao-secundario">Selecionar Arquivo SVG</button>
-                  </div>
-                </section>
-
-                <section class="secao secao-linha">
-                  <span class="label-md maiusc suave">RENDERIZAÇÃO</span>
-                  <label class="marcador">
-                    <input id="chk-render-auto" type="checkbox" checked>
-                    <span class="body-md">Renderizar automaticamente no Blender</span>
-                  </label>
-                  <fieldset class="grupo-cameras">
-                    <legend class="label-md destaque"><svg class="ic ic-peq"><use href="#i-videocam"/></svg><span>Câmeras a Renderizar:</span></legend>
-                    <div class="linha-cameras">
-                      <label class="marcador"><input id="chk-cam-principal" type="checkbox" checked><span class="body-md">Principal</span></label>
-                      <label class="marcador"><input id="chk-cam-esquerda" type="checkbox" checked><span class="body-md">Esquerda</span></label>
-                      <label class="marcador"><input id="chk-cam-direita" type="checkbox" checked><span class="body-md">Direita</span></label>
-                    </div>
-                  </fieldset>
-                </section>
-
-                <section class="secao secao-linha">
-                  <span class="label-md maiusc suave">ACABAMENTO</span>
-                  <div class="pilha-sm">
-                    <label class="marcador"><input id="chk-textura" type="checkbox" checked><span class="body-md">Aplicar texturas (madeira no MDF)</span></label>
-                    <label class="marcador"><input id="chk-verniz" type="checkbox"><span class="body-md">Aplicar Verniz na madeira</span></label>
-                  </div>
-                </section>
-
-                <label class="secao secao-linha">
-                  <span class="label-md destaque com-icone"><svg class="ic ic-peq"><use href="#i-cubo"/></svg><span>Modelo 3D de Resina para Encaixe:</span></span>
-                  <select id="sel-resina" class="campo"></select>
-                </label>
+          <!-- Análise do SVG -->
+          <article class="cartao">
+            <header class="cartao-cab">
+              <div class="com-icone">
+                <svg class="ic ic-titulo destaque"><use href="#i-analytics"/></svg>
+                <h2 class="headline-md destaque">Análise Estrutural do SVG</h2>
               </div>
+              <p class="body-sm suave">Materiais, quantidades e medidas lidas do arquivo.</p>
+            </header>
 
-              <footer class="cartao-rodape">
-                <button id="btn-avancar" type="button" class="botao botao-principal botao-grande">
-                  <span>Avançar para Processing</span>
-                  <svg class="ic"><use href="#i-seta"/></svg>
-                </button>
-              </footer>
-            </article>
-
-            <!-- Coluna direita: análise do SVG -->
-            <article class="cartao">
-              <header class="cartao-cab">
-                <div class="com-icone">
-                  <svg class="ic ic-titulo destaque"><use href="#i-analytics"/></svg>
-                  <h2 class="headline-md destaque">Análise Estrutural do SVG</h2>
-                </div>
-                <p class="body-sm suave">Materiais, quantidades e medidas lidas do arquivo.</p>
-              </header>
-
-              <div id="painel-analise" class="painel">
-                <p id="analise-vazia" class="mono-md suave">Aguardando seleção de arquivo SVG...</p>
-                <p id="analise-erro" class="mono-md erro" hidden></p>
-                <div id="analise-dados" class="painel-dados" hidden>
-                  <div class="pilha-lg">
-                    <div class="resumo-arquivo">
-                      <div class="com-icone">
-                        <svg class="ic ic-peq sucesso"><use href="#i-pasta"/></svg>
-                        <span class="mono-sm suave">ARQUIVO:</span>
-                        <span id="analise-arquivo" class="mono-md sucesso"></span>
-                      </div>
-                      <span class="pilula">Lido</span>
-                    </div>
-
-                    <div class="pilha-sm">
-                      <div class="com-icone">
-                        <svg class="ic ic-peq sucesso"><use href="#i-camadas"/></svg>
-                        <h3 class="mono-sm sucesso maiusc">MATERIAIS &amp; QUANTIDADES</h3>
-                      </div>
-                      <ul id="analise-materiais" class="lista-materiais"></ul>
-                    </div>
-
-                    <div class="pilha-sm secao-linha-forte">
-                      <div class="com-icone">
-                        <svg class="ic ic-peq sucesso"><use href="#i-regua"/></svg>
-                        <h3 class="mono-sm sucesso maiusc">DIMENSÃO DO TROFÉU</h3>
-                      </div>
-                      <div class="medidas">
-                        <div class="medida"><span class="label-md suave">Fundo</span><span id="medida-fundo" class="mono-md"></span></div>
-                        <div class="medida"><span class="label-md suave">Largura</span><span id="medida-largura" class="mono-md sucesso"></span><span id="medida-largura-cm" class="mono-sm suave"></span></div>
-                        <div class="medida"><span class="label-md suave">Altura</span><span id="medida-altura" class="mono-md sucesso"></span><span id="medida-altura-cm" class="mono-sm suave"></span></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div id="analise-descartadas" class="faixa-aviso" role="status" hidden>
+            <div id="painel-analise" class="painel">
+              <p id="analise-vazia" class="mono-md suave">Aguardando seleção de arquivo SVG...</p>
+              <p id="analise-erro" class="mono-md erro" hidden></p>
+              <div id="analise-dados" class="painel-dados" hidden>
+                <div class="pilha-lg">
+                  <div class="resumo-arquivo">
                     <div class="com-icone">
-                      <svg class="ic aviso"><use href="#i-aviso"/></svg>
-                      <span class="mono-sm maiusc sobre-aviso">PEÇAS QUE NÃO SERÃO CONVERTIDAS</span>
+                      <svg class="ic ic-peq sucesso"><use href="#i-pasta"/></svg>
+                      <span class="mono-sm suave">ARQUIVO:</span>
+                      <span id="analise-arquivo" class="mono-md sucesso"></span>
                     </div>
-                    <span id="analise-descartadas-qtd" class="mono-md aviso"></span>
+                    <span class="pilula">Lido</span>
+                  </div>
+
+                  <div class="pilha-sm">
+                    <div class="com-icone">
+                      <svg class="ic ic-peq sucesso"><use href="#i-camadas"/></svg>
+                      <h3 class="mono-sm sucesso maiusc">MATERIAIS &amp; QUANTIDADES</h3>
+                    </div>
+                    <ul id="analise-materiais" class="lista-materiais"></ul>
+                  </div>
+
+                  <div class="pilha-sm secao-linha-forte">
+                    <div class="com-icone">
+                      <svg class="ic ic-peq sucesso"><use href="#i-regua"/></svg>
+                      <h3 class="mono-sm sucesso maiusc">DIMENSÃO DO TROFÉU</h3>
+                    </div>
+                    <div class="medidas">
+                      <div class="medida"><span class="label-md suave">Fundo</span><span id="medida-fundo" class="mono-md"></span></div>
+                      <div class="medida"><span class="label-md suave">Largura</span><span id="medida-largura" class="mono-md sucesso"></span><span id="medida-largura-cm" class="mono-sm suave"></span></div>
+                      <div class="medida"><span class="label-md suave">Altura</span><span id="medida-altura" class="mono-md sucesso"></span><span id="medida-altura-cm" class="mono-sm suave"></span></div>
+                    </div>
                   </div>
                 </div>
+
+                <div id="analise-descartadas" class="faixa-aviso" role="status" hidden>
+                  <div class="com-icone">
+                    <svg class="ic aviso"><use href="#i-aviso"/></svg>
+                    <span class="mono-sm maiusc sobre-aviso">PEÇAS QUE NÃO SERÃO CONVERTIDAS</span>
+                  </div>
+                  <span id="analise-descartadas-qtd" class="mono-md aviso"></span>
+                </div>
               </div>
-            </article>
-          </div>
+            </div>
+          </article>
         </section>
 
         <!-- ============================================================ PROCESSING -->
@@ -252,7 +361,7 @@
               <div class="circulo-ok"><svg class="ic"><use href="#i-check"/></svg></div>
               <h1 class="headline-lg sucesso">Processamento Concluído!</h1>
               <p class="body-md suave">Abra a pasta para ver as imagens e os arquivos gerados.</p>
-              <button id="btn-abrir-pasta" type="button" class="botao botao-sucesso botao-grande">
+              <button id="btn-abrir-pasta" type="button" class="botao botao-sucesso botao-grande" title="Abre no Explorer a pasta “imagens 3d”, ao lado do SVG">
                 <svg class="ic"><use href="#i-pasta-aberta"/></svg>
                 <span>Abrir Pasta de Imagens / Arquivos</span>
               </button>
@@ -272,7 +381,7 @@
                 <button id="btn-galeria-copiar-todas" type="button" class="botao botao-secundario" title="Copia todas as imagens deste render como arquivos (cole com Ctrl+V)">
                   <svg class="ic"><use href="#i-copiar"/></svg><span>Copiar todas</span>
                 </button>
-                <button id="btn-galeria-pasta" type="button" class="botao botao-secundario">
+                <button id="btn-galeria-pasta" type="button" class="botao botao-secundario" title="Abre no Explorer a pasta destas imagens">
                   <svg class="ic"><use href="#i-pasta"/></svg><span>Abrir pasta</span>
                 </button>
               </div>
@@ -293,27 +402,31 @@
                 </div>
                 <p class="body-sm suave">Modalidades e modelos do catálogo que já têm SVG pronto.</p>
               </div>
-              <button id="btn-atualizar-catalogo" type="button" class="botao botao-secundario">
+              <button id="btn-atualizar-catalogo" type="button" class="botao botao-secundario" title="Lê de novo a pasta do catálogo">
                 <svg class="ic"><use href="#i-atualizar"/></svg><span>Atualizar Catálogo</span>
               </button>
             </header>
             <pre id="catalogo-texto" class="relatorio mono-md"></pre>
           </article>
         </section>
+
+        <footer class="rodape-app">
+          <p id="rodape-texto" class="body-sm apagado">© 2026 PathToMesh. All rights reserved.</p>
+        </footer>
       </main>
     </div>
   </div>
 
-  <!-- ============================================================ CONFIGURAÇÕES -->
+  <!-- ============================================================ CONFIGURAÇÕES (programas e pastas) -->
   <div id="janela-config" class="fundo-modal" hidden>
     <div class="modal modal-config" role="dialog" aria-modal="true" aria-labelledby="config-titulo">
       <div class="modal-rolagem">
         <header class="config-cab">
           <div class="pilha-xs">
             <h1 id="config-titulo" class="headline-lg com-icone"><svg class="ic ic-titulo"><use href="#i-settings"/></svg><span>Configurações e Diretórios</span></h1>
-            <p class="body-md suave">Caminhos e opções usados pelo app. Ficam salvos para as próximas vezes.</p>
+            <p class="body-md suave">Onde estão o Blender e as pastas. Ficam salvos para as próximas vezes. As opções do troféu ficam na barra ao lado e são salvas sozinhas.</p>
           </div>
-          <button id="btn-config-fechar" type="button" class="botao-icone" aria-label="Fechar"><svg class="ic"><use href="#i-fechar"/></svg></button>
+          <button id="btn-config-fechar" type="button" class="botao-icone" aria-label="Fechar" title="Fechar sem salvar (Esc)"><svg class="ic"><use href="#i-fechar"/></svg></button>
         </header>
 
         <details class="cartao secao-config" open>
@@ -322,107 +435,28 @@
             <div class="campo-busca">
               <label for="cfg-blender" class="label-md">Executável do Blender (blender.exe):</label>
               <span class="body-sm apagado">O programa que monta e renderiza o troféu em 3D.</span>
-              <div class="linha-campo"><input id="cfg-blender" class="campo" type="text" spellcheck="false"><button id="btn-buscar-blender" type="button" class="botao botao-secundario">Buscar...</button></div>
+              <div class="linha-campo"><input id="cfg-blender" class="campo" type="text" spellcheck="false" title="Caminho completo do blender.exe"><button id="btn-buscar-blender" type="button" class="botao botao-secundario" title="Procura o blender.exe no computador">Buscar...</button></div>
             </div>
             <div class="campo-busca">
               <label for="cfg-catalogo" class="label-md">Pasta Raiz do Catálogo:</label>
               <span class="body-sm apagado">Pasta com as modalidades: &lt;MODALIDADE&gt;\&lt;MODELO&gt;\SVG.</span>
-              <div class="linha-campo"><input id="cfg-catalogo" class="campo" type="text" spellcheck="false"><button id="btn-buscar-catalogo" type="button" class="botao botao-secundario">Buscar...</button></div>
+              <div class="linha-campo"><input id="cfg-catalogo" class="campo" type="text" spellcheck="false" title="Pasta raiz do catálogo de troféus"><button id="btn-buscar-catalogo" type="button" class="botao botao-secundario" title="Escolhe a pasta do catálogo">Buscar...</button></div>
             </div>
             <div class="campo-busca">
               <label for="cfg-resina" class="label-md">Pasta dos Modelos 3D (Resina):</label>
               <span class="body-sm apagado">Arquivos .obj, .fbx, .stl ou .blend para o encaixe de resina.</span>
-              <div class="linha-campo"><input id="cfg-resina" class="campo" type="text" spellcheck="false"><button id="btn-buscar-resina" type="button" class="botao botao-secundario">Buscar...</button></div>
+              <div class="linha-campo"><input id="cfg-resina" class="campo" type="text" spellcheck="false" title="Pasta com os modelos de resina (aparecem no passo 3)"><button id="btn-buscar-resina" type="button" class="botao botao-secundario" title="Escolhe a pasta dos modelos de resina">Buscar...</button></div>
             </div>
             <div class="campo-busca">
               <label for="cfg-blend-dir" class="label-md">Pasta dos Estúdios Base (.blend):</label>
-              <span class="body-sm apagado">Pasta onde ficam as cenas de estúdio (.blend).</span>
-              <div class="linha-campo"><input id="cfg-blend-dir" class="campo" type="text" spellcheck="false"><button id="btn-buscar-blend-dir" type="button" class="botao botao-secundario">Buscar...</button></div>
-            </div>
-          </div>
-        </details>
-
-        <details class="cartao secao-config">
-          <summary class="cartao-cab"><h2 class="headline-md">Renderização</h2></summary>
-          <div class="pilha-lg">
-            <div class="campo-busca">
-              <label for="cfg-blend" class="label-md destaque">Estúdio Base (.blend) Ativo:</label>
-              <select id="cfg-blend" class="campo"></select>
-            </div>
-            <div class="campo-busca">
-              <label for="cfg-samples" class="label-md">Qtd de Samples do Cycles:</label>
-              <span class="body-sm apagado">Mais samples deixam a imagem mais limpa, mas o render demora mais.</span>
-              <input id="cfg-samples" class="campo campo-curto" type="text" inputmode="numeric">
-            </div>
-            <div class="campo-busca" id="cfg-malha">
-              <span class="label-md">Malha 3D (depois da conversão do SVG):</span>
-              <label class="marcador"><input id="cfg-malha-tratar" type="checkbox"><span class="body-md">Tratar a malha (limpeza, dissolve limitado e normais por ângulo)</span></label>
-              <label class="marcador"><input id="cfg-malha-arredondar" type="checkbox"><span class="body-md">Arredondar bordas da base (bevel leve)</span></label>
-              <span class="body-sm apagado">Cada opção funciona sozinha: o arredondamento não depende do tratamento.</span>
-              <div class="linha-campo">
-                <div class="campo-busca">
-                  <label for="cfg-malha-bordas" class="label-md">Bordas arredondadas:</label>
-                  <select id="cfg-malha-bordas" class="campo"><option value="topo">topo</option><option value="base">base</option><option value="ambos">ambos</option></select>
-                </div>
-                <div class="campo-busca">
-                  <label for="cfg-malha-bevel-mm" class="label-md">Largura (mm):</label>
-                  <input id="cfg-malha-bevel-mm" class="campo campo-curto" type="text" inputmode="decimal">
-                </div>
-              </div>
-              <label class="marcador"><input id="cfg-malha-desfoque" type="checkbox"><span class="body-md">Desfoque de fundo (foco no troféu)</span></label>
-              <div class="campo-busca" id="cfg-malha-fstop-bloco">
-                <label for="cfg-malha-fstop" class="label-md">Abertura (f/):</label>
-                <span class="body-sm apagado">Menor = mais desfoque (padrão 2,8; de 0,1 a 32).</span>
-                <input id="cfg-malha-fstop" class="campo campo-curto" type="text" inputmode="decimal">
-              </div>
-              <label class="marcador"><input id="cfg-malha-escala" type="checkbox"><span class="body-md">Renderizar em escala de referência</span></label>
-              <div class="campo-busca" id="cfg-malha-altura-bloco">
-                <label for="cfg-malha-altura" class="label-md">Altura de referência (cm):</label>
-                <span class="body-sm apagado">Todo troféu é renderizado nesta altura, com as mesmas câmeras, luzes e desfoque (padrão 20; de 5 a 200). Não muda as medidas reais do modelo.</span>
-                <input id="cfg-malha-altura" class="campo campo-curto" type="text" inputmode="decimal">
-              </div>
-              <label class="marcador"><input id="cfg-malha-animacao" type="checkbox"><span class="body-md">Animação de câmera (direita → esquerda)</span></label>
-              <label class="marcador"><input id="cfg-malha-anim-previa" type="checkbox"><span class="body-md">Prévia rápida da animação (baixa qualidade)</span></label>
-              <span class="body-sm apagado">Gera um vídeo MP4 depois das imagens. Com a prévia: EEVEE em 544×680, sem contornos (Animacao_Camera_previa.mp4). Sem ela: qualidade das imagens, demora muito.</span>
-              <div class="linha-campo">
-                <div class="campo-busca">
-                  <label for="cfg-malha-anim-duracao" class="label-md">Duração (s):</label>
-                  <input id="cfg-malha-anim-duracao" class="campo campo-curto" type="text" inputmode="decimal">
-                </div>
-                <div class="campo-busca">
-                  <label for="cfg-malha-anim-fps" class="label-md">FPS:</label>
-                  <input id="cfg-malha-anim-fps" class="campo campo-curto" type="text" inputmode="numeric">
-                </div>
-              </div>
-              <details class="avancado">
-                <summary class="label-md">Avançado (merge, dissolve, bevel, normais)</summary>
-                <div class="pilha-lg">
-                  <span class="body-sm apagado">Merge, dissolve e normais só agem com "Tratar a malha" ligado; o bevel age sozinho.</span>
-                  <div class="campo-busca"><label for="cfg-malha-merge" class="label-md">Merge by distance (mm):</label>
-                    <span class="body-sm apagado">Junta pontos duplicados. Nunca passa de 10% da espessura da peça.</span>
-                    <input id="cfg-malha-merge" class="campo campo-curto" type="text" inputmode="decimal"></div>
-                  <div class="campo-busca"><label for="cfg-malha-resolucao" class="label-md">Resolução das curvas:</label>
-                    <span class="body-sm apagado">Pontos por trecho de curva do SVG (poucos pontos no SVG = curva facetada).</span>
-                    <input id="cfg-malha-resolucao" class="campo campo-curto" type="text" inputmode="numeric"></div>
-                  <label class="marcador"><input id="cfg-malha-dissolve" type="checkbox"><span class="body-md">Dissolve limitado (menos faces, sem juntar materiais)</span></label>
-                  <div class="campo-busca"><label for="cfg-malha-dissolve-graus" class="label-md">Ângulo do dissolve (graus):</label>
-                    <input id="cfg-malha-dissolve-graus" class="campo campo-curto" type="text" inputmode="decimal"></div>
-                  <div class="campo-busca"><label for="cfg-malha-segmentos" class="label-md">Segmentos do bevel:</label>
-                    <input id="cfg-malha-segmentos" class="campo campo-curto" type="text" inputmode="numeric"></div>
-                  <div class="campo-busca"><label for="cfg-malha-pecas" class="label-md">Peças com bevel:</label>
-                    <span class="body-sm apagado">base = só a peça de base; todas = todas as peças com espessura.</span>
-                    <select id="cfg-malha-pecas" class="campo"><option value="base">base</option><option value="todas">todas</option></select></div>
-                  <label class="marcador"><input id="cfg-malha-suavizar" type="checkbox"><span class="body-md">Sombreamento suave só nas curvas (faces planas ficam retas)</span></label>
-                  <div class="campo-busca"><label for="cfg-malha-suavizar-graus" class="label-md">Ângulo do sombreamento suave (graus):</label>
-                    <input id="cfg-malha-suavizar-graus" class="campo campo-curto" type="text" inputmode="decimal"></div>
-                </div>
-              </details>
+              <span class="body-sm apagado">Pasta onde ficam as cenas de estúdio (.blend); o estúdio ativo se escolhe no passo 4.</span>
+              <div class="linha-campo"><input id="cfg-blend-dir" class="campo" type="text" spellcheck="false" title="Pasta com os estúdios .blend (aparecem no passo 4)"><button id="btn-buscar-blend-dir" type="button" class="botao botao-secundario" title="Escolhe a pasta dos estúdios">Buscar...</button></div>
             </div>
           </div>
         </details>
       </div>
       <footer class="modal-rodape">
-        <button id="btn-config-salvar" type="button" class="botao botao-principal">Salvar Configurações</button>
+        <button id="btn-config-salvar" type="button" class="botao botao-principal" title="Grava os caminhos e as opções da barra">Salvar Configurações</button>
       </footer>
     </div>
   </div>
