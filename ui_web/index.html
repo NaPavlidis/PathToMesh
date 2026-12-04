@@ -34,7 +34,8 @@
       <symbol id="i-imagem" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
       <symbol id="i-anterior" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
       <symbol id="i-proxima" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-      <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></symbol>
+      <symbol id="i-copiar"viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
       <symbol id="i-pasta-aberta" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13l3 3 3-3"/></symbol>
     </defs>
   </svg>
@@ -124,6 +125,11 @@
                       <label class="marcador"><input id="chk-cam-direita" type="checkbox" checked><span class="body-md">Direita</span></label>
                     </div>
                   </fieldset>
+                  <div id="bloco-previa" class="opcao-previa">
+                    <label class="marcador"><input id="cfg-malha-anim-previa" type="checkbox" checked><span class="body-md">Prévia rápida da animação (baixa qualidade)</span></label>
+                    <span class="body-sm apagado dica">Vídeo em EEVEE, 544×680, sem contornos. Desligado: qualidade das imagens, demora muito.</span>
+                    <span class="body-sm motivo" hidden>Ligue "Animação de câmera" nas Configurações para usar.</span>
+                  </div>
                 </section>
 
                 <section class="secao secao-linha">
@@ -317,7 +323,7 @@
         </header>
 
         <details class="cartao secao-config" open>
-          <summary class="cartao-cab"><h2 class="headline-md">Programas e pastas</h2></summary>
+          <summary class="cartao-cab"><h2 class="headline-md">Programas e pastas</h2><span id="res-pastas" class="secao-resumo mono-sm suave"></span></summary>
           <div class="pilha-lg">
             <div class="campo-busca">
               <label for="cfg-blender" class="label-md">Executável do Blender (blender.exe):</label>
@@ -343,83 +349,132 @@
         </details>
 
         <details class="cartao secao-config">
-          <summary class="cartao-cab"><h2 class="headline-md">Renderização</h2></summary>
+          <summary class="cartao-cab"><h2 class="headline-md">Renderização</h2><span id="res-render" class="secao-resumo mono-sm suave"></span></summary>
           <div class="pilha-lg">
             <div class="campo-busca">
               <label for="cfg-blend" class="label-md destaque">Estúdio Base (.blend) Ativo:</label>
+              <span class="body-sm apagado">Cena de estúdio usada no render (da pasta dos estúdios).</span>
               <select id="cfg-blend" class="campo"></select>
             </div>
             <div class="campo-busca">
               <label for="cfg-samples" class="label-md">Qtd de Samples do Cycles:</label>
               <span class="body-sm apagado">Mais samples deixam a imagem mais limpa, mas o render demora mais.</span>
-              <input id="cfg-samples" class="campo campo-curto" type="text" inputmode="numeric">
+              <span class="com-unidade"><input id="cfg-samples" class="campo campo-curto" type="text" inputmode="numeric"><span class="unidade">samples</span></span>
             </div>
-            <div class="campo-busca" id="cfg-malha">
-              <span class="label-md">Malha 3D (depois da conversão do SVG):</span>
+            <label class="marcador"><input id="cfg-malha-desfoque" type="checkbox"><span class="body-md">Desfoque de fundo (foco no troféu)</span></label>
+            <div class="campo-busca" id="cfg-malha-fstop-bloco">
+              <label for="cfg-malha-fstop" class="label-md">Abertura:</label>
+              <span class="body-sm apagado">Menor = mais desfoque (padrão 2,8; de 0,1 a 32).</span>
+              <span class="com-unidade"><input id="cfg-malha-fstop" class="campo campo-curto" type="text" inputmode="decimal"><span class="unidade">f/</span></span>
+              <span class="body-sm motivo" hidden>Ligue "Desfoque de fundo" para usar.</span>
+            </div>
+            <details class="avancado" id="av-escala">
+              <summary class="label-md">Avançado (escala de referência)</summary>
+              <div class="pilha-lg">
+                <label class="marcador"><input id="cfg-malha-escala" type="checkbox"><span class="body-md">Renderizar em escala de referência</span></label>
+                <div class="campo-busca" id="cfg-malha-altura-bloco">
+                  <label for="cfg-malha-altura" class="label-md">Altura de referência:</label>
+                  <span class="body-sm apagado">Todo troféu é renderizado nesta altura, com as mesmas câmeras, luzes e desfoque (padrão 20; de 5 a 200). Não muda as medidas reais do modelo.</span>
+                  <span class="com-unidade"><input id="cfg-malha-altura" class="campo campo-curto" type="text" inputmode="decimal"><span class="unidade">cm</span></span>
+                  <span class="body-sm motivo" hidden>Ligue "Renderizar em escala de referência" para usar.</span>
+                </div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <details class="cartao secao-config">
+          <summary class="cartao-cab"><h2 class="headline-md">Malha 3D</h2><span id="res-malha" class="secao-resumo mono-sm suave"></span></summary>
+          <div class="pilha-lg" id="cfg-malha">
+            <div class="campo-busca">
               <label class="marcador"><input id="cfg-malha-tratar" type="checkbox"><span class="body-md">Tratar a malha (limpeza, dissolve limitado e normais por ângulo)</span></label>
               <label class="marcador"><input id="cfg-malha-arredondar" type="checkbox"><span class="body-md">Arredondar bordas da base (bevel leve)</span></label>
-              <span class="body-sm apagado">Cada opção funciona sozinha: o arredondamento não depende do tratamento.</span>
-              <div class="linha-campo">
+              <span class="body-sm apagado">Depois da conversão do SVG. Cada opção funciona sozinha: o arredondamento não depende do tratamento.</span>
+            </div>
+            <div class="campo-busca" id="dep-arredondar">
+              <div class="linha-medidas">
                 <div class="campo-busca">
                   <label for="cfg-malha-bordas" class="label-md">Bordas arredondadas:</label>
+                  <span class="body-sm apagado">Quais bordas recebem o bevel.</span>
                   <select id="cfg-malha-bordas" class="campo"><option value="topo">topo</option><option value="base">base</option><option value="ambos">ambos</option></select>
                 </div>
                 <div class="campo-busca">
-                  <label for="cfg-malha-bevel-mm" class="label-md">Largura (mm):</label>
-                  <input id="cfg-malha-bevel-mm" class="campo campo-curto" type="text" inputmode="decimal">
+                  <label for="cfg-malha-bevel-mm" class="label-md">Largura:</label>
+                  <span class="body-sm apagado">Tamanho do arredondamento.</span>
+                  <span class="com-unidade"><input id="cfg-malha-bevel-mm" class="campo campo-curto" type="text" inputmode="decimal"><span class="unidade">mm</span></span>
                 </div>
               </div>
-              <label class="marcador"><input id="cfg-malha-desfoque" type="checkbox"><span class="body-md">Desfoque de fundo (foco no troféu)</span></label>
-              <div class="campo-busca" id="cfg-malha-fstop-bloco">
-                <label for="cfg-malha-fstop" class="label-md">Abertura (f/):</label>
-                <span class="body-sm apagado">Menor = mais desfoque (padrão 2,8; de 0,1 a 32).</span>
-                <input id="cfg-malha-fstop" class="campo campo-curto" type="text" inputmode="decimal">
-              </div>
-              <label class="marcador"><input id="cfg-malha-escala" type="checkbox"><span class="body-md">Renderizar em escala de referência</span></label>
-              <div class="campo-busca" id="cfg-malha-altura-bloco">
-                <label for="cfg-malha-altura" class="label-md">Altura de referência (cm):</label>
-                <span class="body-sm apagado">Todo troféu é renderizado nesta altura, com as mesmas câmeras, luzes e desfoque (padrão 20; de 5 a 200). Não muda as medidas reais do modelo.</span>
-                <input id="cfg-malha-altura" class="campo campo-curto" type="text" inputmode="decimal">
-              </div>
-              <label class="marcador"><input id="cfg-malha-animacao" type="checkbox"><span class="body-md">Animação de câmera (direita → esquerda)</span></label>
-              <label class="marcador"><input id="cfg-malha-anim-previa" type="checkbox"><span class="body-md">Prévia rápida da animação (baixa qualidade)</span></label>
-              <span class="body-sm apagado">Gera um vídeo MP4 depois das imagens. Com a prévia: EEVEE em 544×680, sem contornos (Animacao_Camera_previa.mp4). Sem ela: qualidade das imagens, demora muito.</span>
-              <div class="linha-campo">
-                <div class="campo-busca">
-                  <label for="cfg-malha-anim-duracao" class="label-md">Duração (s):</label>
-                  <input id="cfg-malha-anim-duracao" class="campo campo-curto" type="text" inputmode="decimal">
-                </div>
-                <div class="campo-busca">
-                  <label for="cfg-malha-anim-fps" class="label-md">FPS:</label>
-                  <input id="cfg-malha-anim-fps" class="campo campo-curto" type="text" inputmode="numeric">
-                </div>
-              </div>
-              <details class="avancado">
-                <summary class="label-md">Avançado (merge, dissolve, bevel, normais)</summary>
-                <div class="pilha-lg">
-                  <span class="body-sm apagado">Merge, dissolve e normais só agem com "Tratar a malha" ligado; o bevel age sozinho.</span>
-                  <div class="campo-busca"><label for="cfg-malha-merge" class="label-md">Merge by distance (mm):</label>
-                    <span class="body-sm apagado">Junta pontos duplicados. Nunca passa de 10% da espessura da peça.</span>
-                    <input id="cfg-malha-merge" class="campo campo-curto" type="text" inputmode="decimal"></div>
-                  <div class="campo-busca"><label for="cfg-malha-resolucao" class="label-md">Resolução das curvas:</label>
-                    <span class="body-sm apagado">Pontos por trecho de curva do SVG (poucos pontos no SVG = curva facetada).</span>
-                    <input id="cfg-malha-resolucao" class="campo campo-curto" type="text" inputmode="numeric"></div>
+              <span class="body-sm motivo" hidden>Ligue "Arredondar bordas da base" para usar.</span>
+            </div>
+            <details class="avancado">
+              <summary class="label-md">Avançado (merge, dissolve, bevel, normais)</summary>
+              <div class="pilha-lg">
+                <span class="body-sm apagado">Merge, dissolve e normais só agem com "Tratar a malha" ligado; o bevel age sozinho.</span>
+                <div class="campo-busca"><label for="cfg-malha-resolucao" class="label-md">Resolução das curvas:</label>
+                  <span class="body-sm apagado">Pontos por trecho de curva do SVG (poucos pontos no SVG = curva facetada).</span>
+                  <span class="com-unidade"><input id="cfg-malha-resolucao" class="campo campo-curto" type="text" inputmode="numeric"><span class="unidade">pontos</span></span></div>
+                <div class="campo-busca" id="dep-tratar">
+                  <label for="cfg-malha-merge" class="label-md">Merge by distance:</label>
+                  <span class="body-sm apagado">Junta pontos duplicados. Nunca passa de 10% da espessura da peça.</span>
+                  <span class="com-unidade"><input id="cfg-malha-merge" class="campo campo-curto" type="text" inputmode="decimal"><span class="unidade">mm</span></span>
                   <label class="marcador"><input id="cfg-malha-dissolve" type="checkbox"><span class="body-md">Dissolve limitado (menos faces, sem juntar materiais)</span></label>
-                  <div class="campo-busca"><label for="cfg-malha-dissolve-graus" class="label-md">Ângulo do dissolve (graus):</label>
-                    <input id="cfg-malha-dissolve-graus" class="campo campo-curto" type="text" inputmode="decimal"></div>
-                  <div class="campo-busca"><label for="cfg-malha-segmentos" class="label-md">Segmentos do bevel:</label>
-                    <input id="cfg-malha-segmentos" class="campo campo-curto" type="text" inputmode="numeric"></div>
-                  <div class="campo-busca"><label for="cfg-malha-pecas" class="label-md">Peças com bevel:</label>
-                    <span class="body-sm apagado">base = só a peça de base; todas = todas as peças com espessura.</span>
-                    <select id="cfg-malha-pecas" class="campo"><option value="base">base</option><option value="todas">todas</option></select></div>
+                  <div class="campo-busca" id="dep-dissolve">
+                    <label for="cfg-malha-dissolve-graus" class="label-md">Ângulo do dissolve:</label>
+                    <span class="body-sm apagado">Faces com diferença menor que isto são unidas.</span>
+                    <span class="com-unidade"><input id="cfg-malha-dissolve-graus" class="campo campo-curto" type="text" inputmode="decimal"><span class="unidade">graus</span></span>
+                    <span class="body-sm motivo" hidden>Ligue "Dissolve limitado" para usar.</span>
+                  </div>
                   <label class="marcador"><input id="cfg-malha-suavizar" type="checkbox"><span class="body-md">Sombreamento suave só nas curvas (faces planas ficam retas)</span></label>
-                  <div class="campo-busca"><label for="cfg-malha-suavizar-graus" class="label-md">Ângulo do sombreamento suave (graus):</label>
-                    <input id="cfg-malha-suavizar-graus" class="campo campo-curto" type="text" inputmode="decimal"></div>
+                  <div class="campo-busca" id="dep-suavizar">
+                    <label for="cfg-malha-suavizar-graus" class="label-md">Ângulo do sombreamento suave:</label>
+                    <span class="body-sm apagado">Acima deste ângulo a aresta continua viva.</span>
+                    <span class="com-unidade"><input id="cfg-malha-suavizar-graus" class="campo campo-curto" type="text" inputmode="decimal"><span class="unidade">graus</span></span>
+                    <span class="body-sm motivo" hidden>Ligue o sombreamento suave para usar.</span>
+                  </div>
+                  <span class="body-sm motivo" hidden>Ligue "Tratar a malha" para usar.</span>
                 </div>
-              </details>
+                <div class="campo-busca" id="dep-arredondar-av">
+                  <label for="cfg-malha-segmentos" class="label-md">Segmentos do bevel:</label>
+                  <span class="body-sm apagado">Mais segmentos = borda mais redonda e mais faces.</span>
+                  <span class="com-unidade"><input id="cfg-malha-segmentos" class="campo campo-curto" type="text" inputmode="numeric"><span class="unidade">segm.</span></span>
+                  <label for="cfg-malha-pecas" class="label-md">Peças com bevel:</label>
+                  <span class="body-sm apagado">base = só a peça de base; todas = todas as peças com espessura.</span>
+                  <select id="cfg-malha-pecas" class="campo"><option value="base">base</option><option value="todas">todas</option></select>
+                  <span class="body-sm motivo" hidden>Ligue "Arredondar bordas da base" para usar.</span>
+                </div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <details class="cartao secao-config">
+          <summary class="cartao-cab"><h2 class="headline-md">Animação de câmera</h2><span id="res-animacao" class="secao-resumo mono-sm suave"></span></summary>
+          <div class="pilha-lg">
+            <div class="campo-busca">
+              <label class="marcador"><input id="cfg-malha-animacao" type="checkbox"><span class="body-md">Animação de câmera (direita → esquerda)</span></label>
+              <span class="body-sm apagado">Gera um vídeo MP4 depois das imagens. A "Prévia rápida" fica na tela Upload, abaixo das câmeras.</span>
+            </div>
+            <div class="campo-busca" id="dep-animacao">
+              <div class="linha-medidas">
+                <div class="campo-busca">
+                  <label for="cfg-malha-anim-duracao" class="label-md">Duração:</label>
+                  <span class="body-sm apagado">Tempo do vídeo.</span>
+                  <span class="com-unidade"><input id="cfg-malha-anim-duracao" class="campo campo-curto" type="text" inputmode="decimal"><span class="unidade">s</span></span>
+                </div>
+                <div class="campo-busca">
+                  <label for="cfg-malha-anim-fps" class="label-md">Quadros por segundo:</label>
+                  <span class="body-sm apagado">Mais quadros = mais suave e mais demorado.</span>
+                  <span class="com-unidade"><input id="cfg-malha-anim-fps" class="campo campo-curto" type="text" inputmode="numeric"><span class="unidade">fps</span></span>
+                </div>
+              </div>
+              <span class="body-sm motivo" hidden>Ligue "Animação de câmera" para usar.</span>
             </div>
           </div>
         </details>
+      </div>
+      <div id="faixa-blender" class="faixa-blender" role="status">
+        <span class="luz-blender" aria-hidden="true"></span>
+        <span id="faixa-blender-texto" class="body-sm">Conferindo o Blender...</span>
       </div>
       <footer class="modal-rodape">
         <button id="btn-config-salvar" type="button" class="botao botao-principal">Salvar Configurações</button>
@@ -438,7 +493,7 @@
         <div class="acoes-topo">
           <span id="imagem-posicao" class="selo"></span>
           <button id="btn-imagem-copiar" type="button" class="botao botao-secundario" title="Copia a imagem e o arquivo (cole com Ctrl+V)">
-            <svg class="ic"><use href="#i-copiar"/></svg><span>Copiar imagem</span>
+            <svg class="ic"><use href="#i-copiar"/></svg><span id="txt-imagem-copiar">Copiar imagem</span>
           </button>
           <button id="btn-imagem-fechar" type="button" class="botao-icone" aria-label="Fechar" title="Fechar (Esc)"><svg class="ic"><use href="#i-fechar"/></svg></button>
         </div>
@@ -446,6 +501,7 @@
       <div class="imagem-palco">
         <button id="btn-imagem-anterior" type="button" class="botao-icone seta-imagem" aria-label="Imagem anterior" title="Anterior (←)"><svg class="ic"><use href="#i-anterior"/></svg></button>
         <img id="imagem-grande" class="imagem-grande" alt="" draggable="true" title="Arraste para outro programa (WhatsApp, Explorer, e-mail)">
+        <video id="video-grande" class="imagem-grande" controls loop playsinline hidden></video>
         <p id="imagem-carregando" class="body-md suave" hidden>Carregando...</p>
         <button id="btn-imagem-proxima" type="button" class="botao-icone seta-imagem" aria-label="Próxima imagem" title="Próxima (→)"><svg class="ic"><use href="#i-proxima"/></svg></button>
       </div>

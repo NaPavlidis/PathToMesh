@@ -197,6 +197,7 @@ class Api:
             "status_inicial": nucleo.STATUS_INICIAL,
             "samples_inicial": nucleo.SAMPLES_INICIAL,
             "resina": self.listar_resinas(),
+            "malha": dict(self._estado.opcoes_malha),     # a tela Upload mostra a prévia da animação
             # arrastar a imagem para fora (WinForms do pywebview); sem isso, a tela orienta a usar Copiar
             "arrastar": area_transferencia.arrastar_disponivel(self._janela, self._dotnet),
         }
@@ -265,7 +266,7 @@ class Api:
         """Só as imagens geradas no render (o desta sessão ou, ao abrir o app, o último registrado;
         as que já estavam na pasta ficam de fora): câmera, tamanho, dimensões e data. Rápido: não
         lê as imagens (as miniaturas vêm depois, uma por vez)."""
-        pasta, itens = galeria.imagens_da_galeria(self._render)
+        pasta, itens = galeria.imagens_da_galeria(self._render, videos=True)
         if len(self._galeria) > 500:
             self._galeria.clear()
         self._galeria.update({i["chave"]: i["caminho"] for i in itens})
@@ -296,6 +297,8 @@ class Api:
         caminho = self._galeria.get(chave)
         if not caminho:
             return {"ok": False, "erro": "imagem desconhecida"}
+        if galeria.eh_video(caminho):      # sem cache: o vídeo é grande
+            return galeria.imagem_completa(caminho, galeria.LIMITE_VIDEO)
         guardada = self._cache_imagens.pegar(chave)
         if guardada is not None:
             return guardada
@@ -318,11 +321,12 @@ class Api:
         caminhos = self._caminhos_da_tela([chave])
         if not caminhos:
             return {"ok": False, "mensagem": "Imagem desconhecida."}
-        return area_transferencia.copiar(caminhos, self._hwnd(), com_imagem=True, win=self._area)
+        return area_transferencia.copiar(caminhos, self._hwnd(), com_imagem=not galeria.eh_video(caminhos[0]),
+                                         win=self._area)
 
     def copiar_todas(self):
         """Copia todas as imagens da galeria (as do render) como arquivos (CF_HDROP)."""
-        caminhos = self._caminhos_da_tela(self._chaves_galeria)
+        caminhos = [c for c in self._caminhos_da_tela(self._chaves_galeria) if not galeria.eh_video(c)]
         if not caminhos:
             return {"ok": False, "mensagem": "Nenhuma imagem na galeria."}
         return area_transferencia.copiar(caminhos, self._hwnd(), com_imagem=len(caminhos) == 1, win=self._area)
@@ -347,7 +351,18 @@ class Api:
         return {"blender_path": e.blender_path, "catalogo_dir": e.catalogo_dir, "resina_dir": e.resina_dir,
                 "blend_dir": e.blend_dir, "cycles_samples": str(e.cycles_samples),
                 "malha": dict(e.opcoes_malha),
+                "blender_ok": self.verificar_blender(e.blender_path)["ok"],
                 "blends": self.listar_blends(e.blend_dir, e.selected_blend)}
+
+    def verificar_blender(self, caminho):
+        return {"ok": bool(caminho) and os.path.isfile(str(caminho))}
+
+    def definir_previa_animacao(self, ligada):
+        """Caixa 'Prévia rápida da animação' da tela Upload: vale e é salva na hora."""
+        e = self._estado
+        e.opcoes_malha = nucleo.malha_logica.normalizar(dict(e.opcoes_malha, animacao_previa=bool(ligada)))
+        e.salvar_configuracoes_disco()
+        return {"ok": True}
 
     def listar_blends(self, pasta, atual=""):
         arquivos = nucleo.listar_blends(pasta)
@@ -372,7 +387,7 @@ class Api:
             e.opcoes_malha = nucleo.malha_logica.normalizar(dados.get("malha"))
         e.salvar_configuracoes_disco()
         return {"ok": True, "titulo": "Sucesso", "mensagem": "Configurações salvas permanentemente!",
-                "resina": self.listar_resinas()}
+                "resina": self.listar_resinas(), "malha": dict(e.opcoes_malha)}
 
     # ------------------------------------------------------------ fundo translúcido (Windows 11)
     def ativar_fundo_translucido(self):

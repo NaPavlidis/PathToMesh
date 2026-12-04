@@ -27,7 +27,11 @@ EXTENSOES = (".png", ".jpg", ".jpeg", ".webp", ".bmp")
 TIPOS_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".bmp": "image/bmp"}
 # Ordem das câmeras do blender_engine (as imagens se chamam <câmera>.png)
 ORDEM_CAMERAS = ("Camera_Principal", "Camera_Esquerda", "Camera_Direita")
-LADO_MINIATURA = 320                      # px do lado maior da miniatura
+# Vídeos da animação de câmera (blender_engine.renderizar_animacao); só a galeria web os mostra
+VIDEOS = ("Animacao_Camera.mp4", "Animacao_Camera_previa.mp4")
+TIPOS_MIME[".mp4"] = "video/mp4"
+LIMITE_VIDEO = 150 * 1024 * 1024          # o vídeo vai à tela como data URI até este tamanho
+LADO_MINIATURA = 320                     # px do lado maior da miniatura
 LIMITE_ORIGINAL = 40 * 1024 * 1024        # sem o Pillow, a original só vai à tela até este tamanho
 ARQUIVO_ULTIMO = ".ultimo_render.json"
 PASTA_CACHE = ".cache_miniaturas"         # na pasta do projeto (no .gitignore)
@@ -160,8 +164,13 @@ def _ordem(nome):
     return (ORDEM_CAMERAS.index(base) if base in ORDEM_CAMERAS else len(ORDEM_CAMERAS), nome.lower())
 
 
-def listar_imagens(pasta):
-    """Imagens da pasta (câmeras na ordem do Blender, depois as outras por nome). Cada uma:
+def eh_video(caminho):
+    return os.path.basename(caminho) in VIDEOS
+
+
+def listar_imagens(pasta, videos=False):
+    """Com videos=True, os vídeos da animação vêm depois das imagens (com 'video': True).
+Imagens da pasta (câmeras na ordem do Blender, depois as outras por nome). Cada uma:
     {'chave', 'caminho', 'arquivo', 'camera', 'bytes', 'tamanho', 'largura', 'altura',
     'dimensoes', 'data', 'mtime'}. A chave muda quando a imagem é regravada."""
     if not pasta or not os.path.isdir(pasta):
@@ -171,8 +180,9 @@ def listar_imagens(pasta):
     except OSError:
         return []
     itens = []
-    for nome in sorted(nomes, key=_ordem):
-        if not nome.lower().endswith(EXTENSOES) or nome.startswith("."):
+    for nome in sorted(nomes, key=lambda n: (n in VIDEOS,) + _ordem(n)):
+        video = videos and nome in VIDEOS
+        if not (video or nome.lower().endswith(EXTENSOES)) or nome.startswith("."):
             continue
         caminho = os.path.join(pasta, nome)
         try:
@@ -195,6 +205,8 @@ def listar_imagens(pasta):
             "data": datetime.datetime.fromtimestamp(st.st_mtime).strftime("%d/%m/%Y %H:%M"),
             "mtime": st.st_mtime,
         })
+        if video:
+            itens[-1]["video"] = True
     return itens
 
 
@@ -206,7 +218,7 @@ def _fotografar(pasta):
         return {}
     fotos = {}
     for nome in nomes:
-        if nome.lower().endswith(EXTENSOES) and not nome.startswith("."):
+        if (nome in VIDEOS or nome.lower().endswith(EXTENSOES)) and not nome.startswith("."):
             try:
                 st = os.stat(os.path.join(pasta, nome))
             except OSError:
@@ -250,33 +262,36 @@ class RenderAtual:
             gravar_ultima_saida(self.pasta, self.pasta_projeto, arquivos=self.arquivos, inicio=self.inicio)
         return list(self.arquivos)
 
-    def imagens(self):
-        return filtrar_imagens(self.pasta, self.nomes())
+    def imagens(self, videos=False):
+        return filtrar_imagens(self.pasta, self.nomes(), videos)
 
 
-def filtrar_imagens(pasta, nomes):
+def filtrar_imagens(pasta, nomes, videos=False):
     """listar_imagens(pasta), só com as imagens destes nomes."""
     if not nomes:
         return []
     quais = set(nomes)
-    return [i for i in listar_imagens(pasta) if i["arquivo"] in quais]
+    return [i for i in listar_imagens(pasta, videos) if i["arquivo"] in quais]
 
 
-def imagens_da_galeria(render=None, pasta_projeto=None):
+def imagens_da_galeria(render=None, pasta_projeto=None, videos=False):
     """O que a galeria mostra: as imagens do render desta sessão (RenderAtual) ou, sem render
     nesta sessão, as do último render registrado. Sem registro (ou registro antigo, sem a lista
     das imagens): nada. Devolve (pasta, itens)."""
     if render is not None:
-        return render.pasta, render.imagens()
+        return render.pasta, render.imagens(videos)
     registro = ler_ultimo_render(pasta_projeto)
     if not registro or registro["arquivos"] is None:
         return (registro["pasta"] if registro else ""), []
-    return registro["pasta"], filtrar_imagens(registro["pasta"], registro["arquivos"])
+    return registro["pasta"], filtrar_imagens(registro["pasta"], registro["arquivos"], videos)
 
 
 def para_js(item):
     """O que a tela recebe de cada imagem (sem o caminho do PC)."""
-    return {k: item[k] for k in ("chave", "arquivo", "camera", "tamanho", "dimensoes", "data", "largura", "altura")}
+    dados = {k: item[k] for k in ("chave", "arquivo", "camera", "tamanho", "dimensoes", "data", "largura", "altura")}
+    if item.get("video"):
+        dados["video"] = True
+    return dados
 
 
 # ------------------------------------------------------------------ imagens para a tela

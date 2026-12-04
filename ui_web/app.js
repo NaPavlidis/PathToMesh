@@ -528,7 +528,7 @@
     var botao = document.createElement('button');
     botao.type = 'button';
     botao.className = 'galeria-item';
-    botao.title = 'Ampliar ' + item.arquivo + ' (ou arraste para outro programa)';
+    botao.title = (item.video ? 'Tocar ' : 'Ampliar ') + item.arquivo + ' (ou arraste para outro programa)';
     botao.draggable = true;
     botao.addEventListener('dragstart', function (ev) { aoArrastar(ev, item); });
     var quadro = document.createElement('div');
@@ -536,14 +536,19 @@
     var img = document.createElement('img');
     img.alt = item.camera;
     img.decoding = 'async';
-    if (gal.mini[item.chave]) {
-      img.src = gal.mini[item.chave];
+    if (item.video) {                              // vídeo: só o ícone de play (sem ler o arquivo)
+      quadro.className += ' de-video';
+      quadro.innerHTML = '<svg class="ic"><use href="#i-play"/></svg>';
     } else {
-      img.hidden = true;
-      quadro.innerHTML = '<svg class="ic"><use href="#i-imagem"/></svg>';
+      if (gal.mini[item.chave]) {
+        img.src = gal.mini[item.chave];
+      } else {
+        img.hidden = true;
+        quadro.innerHTML = '<svg class="ic"><use href="#i-imagem"/></svg>';
+      }
+      quadro.appendChild(img);
+      (gal.imgs[item.chave] = gal.imgs[item.chave] || []).push(img);
     }
-    quadro.appendChild(img);
-    (gal.imgs[item.chave] = gal.imgs[item.chave] || []).push(img);
     var nome = document.createElement('span');
     nome.className = 'galeria-nome';
     nome.textContent = item.camera;
@@ -558,8 +563,8 @@
     var copiar = document.createElement('button');
     copiar.type = 'button';
     copiar.className = 'botao-icone galeria-copiar';
-    copiar.title = 'Copiar imagem (cole com Ctrl+V)';
-    copiar.setAttribute('aria-label', 'Copiar imagem ' + item.camera);
+    copiar.title = (item.video ? 'Copiar vídeo' : 'Copiar imagem') + ' (cole com Ctrl+V)';
+    copiar.setAttribute('aria-label', (item.video ? 'Copiar vídeo ' : 'Copiar imagem ') + item.camera);
     copiar.innerHTML = '<svg class="ic"><use href="#i-copiar"/></svg>';
     copiar.addEventListener('click', function (ev) { ev.stopPropagation(); copiarImagem(item); });
     li.appendChild(copiar);
@@ -613,7 +618,7 @@
 
   function pedirMiniaturas() {
     if ((gal.pedindo && Date.now() - gal.pedindo < 30000) || !galeriaVisivel()) return;
-    var falta = gal.itens.filter(function (i) { return !gal.mini[i.chave] && !gal.falhou[i.chave]; })[0];
+    var falta = gal.itens.filter(function (i) { return !i.video && !gal.mini[i.chave] && !gal.falhou[i.chave]; })[0];
     if (!falta) return;
     gal.pedindo = Date.now();
     chamar('miniatura', falta.chave).then(function (r) {
@@ -645,15 +650,20 @@
     $('btn-imagem-anterior').disabled = indice <= 0;
     $('btn-imagem-proxima').disabled = indice >= gal.lista.length - 1;
     var img = $('imagem-grande');
+    var video = $('video-grande');
+    soltarVideo();
+    img.hidden = !!item.video;
+    video.hidden = !item.video;
+    $('txt-imagem-copiar').textContent = item.video ? 'Copiar vídeo' : 'Copiar imagem';
     img.alt = item.camera;
-    if (gal.mini[item.chave]) img.src = gal.mini[item.chave]; else img.removeAttribute('src');
+    if (!item.video && gal.mini[item.chave]) img.src = gal.mini[item.chave]; else img.removeAttribute('src');
     $('imagem-carregando').hidden = false;
     var pedido = ++gal.pedidoGrande;
     chamar('imagem', item.chave).then(function (r) {
       if (pedido !== gal.pedidoGrande) return;      // já foi para outra imagem
       $('imagem-carregando').hidden = true;
       if (r && r.ok) {
-        img.src = r.src;
+        if (item.video) video.src = r.src; else img.src = r.src;
       } else {
         $('imagem-carregando').textContent = (r && r.erro) || 'Não deu para abrir a imagem.';
         $('imagem-carregando').hidden = false;
@@ -669,8 +679,16 @@
     }
   }
 
+  function soltarVideo() {                         // para de tocar e solta a memória
+    var video = $('video-grande');
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  }
+
   function fecharImagem() {
     gal.pedidoGrande++;
+    soltarVideo();
     $('janela-imagem').hidden = true;
     $('imagem-grande').removeAttribute('src');      // solta a memória da imagem grande
     $('imagem-carregando').textContent = 'Carregando...';
@@ -734,6 +752,9 @@
       preencherSelect($('cfg-blend'), c.blends.opcoes, c.blends.selecionado);
       // seções recolhíveis: só a primeira começa aberta
       document.querySelectorAll('#janela-config .secao-config').forEach(function (s, i) { s.open = (i === 0); });
+      document.querySelectorAll('#janela-config .avancado').forEach(function (a) { a.open = false; });
+      atualizarResumos();
+      mostrarBlender(c.blender_ok);
       $('janela-config').hidden = false;
       $('cfg-blender').focus();
     });
@@ -753,12 +774,73 @@
     animacao_fps: ['cfg-malha-anim-fps', 'txt'], animacao_previa: ['cfg-malha-anim-previa', 'bool']
   };
 
-  // Duração, FPS e prévia só valem com a animação de câmera ligada
+  // Estado dependente: o bloco fica cinza, os campos desabilitados e o motivo aparece
+  function dependente(id, ligado) {
+    var bloco = $(id);
+    bloco.classList.toggle('dependente-desligado', !ligado);
+    bloco.querySelectorAll('input, select').forEach(function (el) { el.disabled = !ligado; });
+    var motivo = bloco.querySelector(':scope > .motivo');
+    if (motivo) motivo.hidden = ligado;
+  }
+
+  // Duração e FPS só valem com a animação de câmera ligada
   function atualizarAnimacao() {
-    var ligado = $('cfg-malha-animacao').checked;
-    $('cfg-malha-anim-duracao').disabled = !ligado;
-    $('cfg-malha-anim-fps').disabled = !ligado;
-    $('cfg-malha-anim-previa').disabled = !ligado;
+    dependente('dep-animacao', $('cfg-malha-animacao').checked);
+  }
+
+  // A prévia rápida (tela Upload) segue o que está SALVO: só vale com a animação ligada
+  var animacaoSalva = false;
+
+  function mostrarPrevia(m) {
+    if (!m) return;
+    animacaoSalva = !!m.animacao;
+    $('cfg-malha-anim-previa').checked = !!m.animacao_previa;
+    dependente('bloco-previa', animacaoSalva);
+  }
+
+  function atualizarDependentes() {
+    atualizarFstop();
+    atualizarAltura();
+    atualizarAnimacao();
+    var tratar = $('cfg-malha-tratar').checked;
+    dependente('dep-tratar', tratar);              // primeiro o bloco de fora, depois os de dentro
+    dependente('dep-dissolve', tratar && $('cfg-malha-dissolve').checked);
+    dependente('dep-suavizar', tratar && $('cfg-malha-suavizar').checked);
+    if (!tratar) {                                 // um motivo só: o do bloco de fora
+      $('dep-tratar').querySelectorAll('.dependente-desligado > .motivo').forEach(function (m) { m.hidden = true; });
+      $('dep-tratar').querySelectorAll('.dependente-desligado').forEach(function (b) { b.classList.remove('dependente-desligado'); });
+    }
+    dependente('dep-arredondar', $('cfg-malha-arredondar').checked);
+    dependente('dep-arredondar-av', $('cfg-malha-arredondar').checked);
+  }
+
+  // Resumo ao lado do título de cada seção (aparece com a seção fechada)
+  function ultimaParte(caminho) {
+    return String(caminho || '').split(/[\\/]/).filter(Boolean).pop() || 'não definido';
+  }
+
+  function atualizarResumos() {
+    $('res-pastas').textContent = 'Catálogo: ' + ultimaParte($('cfg-catalogo').value);
+    $('res-render').textContent = $('cfg-blend').value + ' · ' + $('cfg-samples').value + ' samples';
+    var malha = [];
+    if ($('cfg-malha-tratar').checked) malha.push('tratada');
+    if ($('cfg-malha-arredondar').checked) malha.push('bordas ' + $('cfg-malha-bevel-mm').value + ' mm');
+    $('res-malha').textContent = malha.join(' · ') || 'sem tratamento';
+    $('res-animacao').textContent = $('cfg-malha-animacao').checked
+      ? $('cfg-malha-anim-duracao').value + ' s · ' + $('cfg-malha-anim-fps').value + ' fps' : 'desligada';
+  }
+
+  // Status do Blender: uma linha no fim das Configurações
+  function mostrarBlender(ok) {
+    $('faixa-blender').classList.toggle('ok', !!ok);
+    var texto = ok ? 'Blender encontrado: ' + $('cfg-blender').value
+                   : 'Blender não encontrado: confira o caminho em "Programas e pastas".';
+    $('faixa-blender-texto').textContent = texto;
+    $('faixa-blender-texto').title = texto;
+  }
+
+  function conferirBlender() {
+    chamar('verificar_blender', $('cfg-blender').value).then(function (r) { mostrarBlender(r.ok); });
   }
 
   function preencherMalha(m) {
@@ -766,23 +848,17 @@
       var el = $(CAMPOS_MALHA[k][0]);
       if (CAMPOS_MALHA[k][1] === 'bool') el.checked = !!m[k]; else el.value = m[k] === undefined ? '' : m[k];
     });
-    atualizarFstop();
-    atualizarAltura();
-    atualizarAnimacao();
+    atualizarDependentes();
   }
 
-  // A altura de referência só aparece/vale com "Renderizar em escala de referência" ligado
+  // A altura de referência só vale com "Renderizar em escala de referência" ligado
   function atualizarAltura() {
-    var ligado = $('cfg-malha-escala').checked;
-    $('cfg-malha-altura-bloco').hidden = !ligado;
-    $('cfg-malha-altura').disabled = !ligado;
+    dependente('cfg-malha-altura-bloco', $('cfg-malha-escala').checked);
   }
 
-  // A abertura só aparece/vale com "Desfoque de fundo" ligado
+  // A abertura só vale com "Desfoque de fundo" ligado
   function atualizarFstop() {
-    var ligado = $('cfg-malha-desfoque').checked;
-    $('cfg-malha-fstop-bloco').hidden = !ligado;
-    $('cfg-malha-fstop').disabled = !ligado;
+    dependente('cfg-malha-fstop-bloco', $('cfg-malha-desfoque').checked);
   }
 
   function lerMalha() {
@@ -823,6 +899,7 @@
       malha: lerMalha()
     }).then(function (r) {
       mostrarResinas(r.resina);
+      mostrarPrevia(r.malha);
       fecharConfiguracoes();
       mostrarAviso(r.titulo, r.mensagem, 'info');
     });
@@ -856,6 +933,7 @@
       $('proc-status').textContent = e.status_inicial;
       $('proc-samples').textContent = e.samples_inicial;
       mostrarResinas(e.resina);
+      mostrarPrevia(e.malha);
       ajustarLogo();
       // galeria do último render: só a lista (rápida), depois que a tela já apareceu
       setTimeout(atualizarGaleria, 400);
@@ -870,6 +948,15 @@
     $('cfg-malha-desfoque').addEventListener('change', atualizarFstop);
     $('cfg-malha-escala').addEventListener('change', atualizarAltura);
     $('cfg-malha-animacao').addEventListener('change', atualizarAnimacao);
+    ['cfg-malha-tratar', 'cfg-malha-dissolve', 'cfg-malha-suavizar', 'cfg-malha-arredondar'].forEach(function (id) {
+      $(id).addEventListener('change', atualizarDependentes);
+    });
+    $('janela-config').addEventListener('change', atualizarResumos);
+    $('cfg-blender').addEventListener('change', conferirBlender);
+    // a prévia fica na tela Upload: vale e é salva na hora
+    $('cfg-malha-anim-previa').addEventListener('change', function () {
+      chamar('definir_previa_animacao', $('cfg-malha-anim-previa').checked);
+    });
     document.querySelectorAll('.tela').forEach(function (tela) {
       tela.addEventListener('animationend', function (ev) {
         // só a animação da própria tela (as da barra e do logo também disparam animationend aqui)
@@ -898,7 +985,7 @@
     ligar('btn-config-fechar', fecharConfiguracoes);
     ligar('btn-config-salvar', salvarConfiguracoes);
     ligar('btn-buscar-blender', function () {
-      chamar('buscar_blender').then(function (f) { if (f) $('cfg-blender').value = f; });
+      chamar('buscar_blender').then(function (f) { if (f) { $('cfg-blender').value = f; conferirBlender(); } });
     });
     ligar('btn-buscar-catalogo', function () { buscarPasta('cfg-catalogo'); });
     ligar('btn-buscar-resina', function () { buscarPasta('cfg-resina'); });

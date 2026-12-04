@@ -178,6 +178,43 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
   .avancado[open]::details-content, .secao-config[open]::details-content { opacity: 1; transition-duration: var(--t-dur); }
 }
 
+/* Configurações: resumo ao lado do título fechado, campo com unidade,
+   dependentes em cinza com o motivo, seletores na largura da coluna e faixa do Blender no pé */
+.secao-config > summary h2 { min-width: 0; }
+.secao-resumo { margin-left: auto; min-width: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.secao-config[open] .secao-resumo { display: none; }
+.linha-medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); align-items: end; gap: var(--md); }
+.com-unidade { display: flex; align-items: center; gap: var(--sm); min-width: 0; }
+.com-unidade .campo { flex: 0 1 140px; min-width: 0; }
+.unidade { flex: none; font-size: 13px; color: var(--on-surface-variant); }
+input.campo, select.campo { height: 38px; min-width: 0; }
+select.campo { max-width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.dependente-desligado > :not(.motivo) { opacity: .5; }
+.motivo { color: var(--warning); }
+.campo:disabled, .marcador input:disabled { cursor: not-allowed; }
+.faixa-blender { display: flex; align-items: center; gap: var(--sm); min-width: 0; padding: var(--sm) var(--xl); background: var(--surface-container-lowest); }
+.faixa-blender > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.luz-blender { flex: none; width: 8px; height: 8px; border-radius: 9999px; background: var(--warning); }
+.faixa-blender.ok .luz-blender { background: var(--success); }
+
+/* Upload: prévia da animação abaixo das câmeras; nada cortado em janela estreita ou com zoom
+   (125/150%): fieldset e textos podem encolher e quebrar linha */
+.grupo-cameras { min-width: 0; }
+.marcador { min-width: 0; max-width: 100%; }
+.marcador > span { min-width: 0; overflow-wrap: anywhere; }
+.opcao-previa { display: flex; flex-direction: column; align-items: flex-start; gap: var(--xs); padding: 0 var(--md); }
+.opcao-previa .dica, .opcao-previa .motivo { padding-left: calc(16px + var(--md)); }
+.zona-arquivo-info { flex: 1 1 220px; }
+.zona-arquivo-info .coluna { min-width: 0; }
+.cartao-acao .secao { min-width: 0; }
+#sel-resina { text-overflow: ellipsis; }
+.medidas { grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr)); }
+.material { flex-wrap: wrap; }
+
+/* vídeo na galeria: miniatura com o ícone de play */
+.galeria-miniatura.de-video .ic { width: 48px; height: 48px; color: var(--primary); }
+video.imagem-grande { min-width: 0; max-height: 100%; }
+
 /* ---------------------------------------------------------------- análise do SVG */
 .painel {
   flex: 1; background: var(--surface-container-lowest); border: 0; border-radius: var(--r);
@@ -209,7 +246,7 @@ select.campo option { background: var(--surface-container); color: var(--on-surf
 .material-nome { overflow-wrap: anywhere; }
 .material-qtd { color: var(--success); font-variant-numeric: tabular-nums; }
 .lista-vazia { color: var(--outline); padding: var(--xs) var(--md); }
-.medidas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--md); }
+.medidas { display: grid; gap: var(--md); }
 .medida {
   background: var(--surface-opaca); border: 0; border-radius: var(--r-sm);
   padding: var(--md); display: flex; flex-direction: column; gap: var(--xs); min-width: 0; font-variant-numeric: tabular-nums;
