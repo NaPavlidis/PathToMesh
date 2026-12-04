@@ -75,18 +75,6 @@ A janela do launcher é pequena, do tamanho do conteúdo (os 4 cartões e o bot�
 
 Ao clicar em **Abrir o app**, o launcher roda o `app.py` (na falta dele, o `app_ui.py`) e o app abre como um programa independente e o launcher se fecha sozinho (se ainda estiver terminando uma tarefa, como o pip, ele espera ela acabar). Se o app não abrir, o launcher fica aberto, mostra o erro e grava o log de erro.
 
-## Tela do app (opções em passos)
-
-As opções ficam na barra da esquerda, em **passos na ordem de uso**. Cada passo abre e fecha no título e, fechado, mostra ao lado um resumo do que está escolhido:
-
-1. **Arquivo SVG**: escolher o SVG do troféu.
-2. **Materiais e malha**: textura da madeira, verniz, tratar a malha e arredondar a base. Os ajustes finos (merge, resolução, dissolve, sombreamento, segmentos e peças do bevel) ficam em **Avançado**.
-3. **Resina e escala**: modelo de resina e a escala de referência (altura em cm).
-4. **Estúdio, câmeras e desfoque**: estúdio .blend, câmeras e desfoque de fundo (abertura f/).
-5. **Renderização e vídeo**: render automático, samples e animação de câmera (prévia, duração em s, fps).
-
-Todo campo tem dica (passe o mouse) e unidade ao lado. Opções que dependem de outra (por exemplo, a abertura sem o desfoque ou a duração sem a animação) ficam cinza e mostram o motivo. No pé da barra, uma linha mostra o estado do Blender (pronto, não encontrado, trabalhando ou falhou) e a engrenagem abre as Configurações (Blender e pastas). O botão no topo recolhe a barra; em janela estreita (menos de 700 px), ela abre por cima. Enquanto nenhum SVG foi escolhido, a tela mostra um guia de primeiro uso.
-
 ## Configuração
 
 A configuração que o app e o launcher usam fica em **`config.local.json`**, na pasta do projeto. Ele está no `.gitignore`: fica só no seu PC e nunca vai para o GitHub (o repositório é público).
