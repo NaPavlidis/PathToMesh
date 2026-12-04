@@ -219,23 +219,6 @@ def angulo_minimo_triangulo(p1, p2, p3):
     return min(ang(a, b, c), ang(b, a, c), ang(c, a, b))
 
 
-# --- Adesivo sobre ACRÍLICO: sem preto (alpha 0); o escurecimento do adesivo continua ---
-# Luminância <= LIMIAR_PRETO_ADESIVO fica transparente; até LIMIAR + SUAVIDADE sobe linear até opaco
-# (borda suave, sem serrilhado). Os mesmos números alimentam o shader (Map Range) no Blender.
-LIMIAR_PRETO_ADESIVO = 0.08
-SUAVIDADE_PRETO_ADESIVO = 0.06
-
-
-def adesivo_sem_preto(tipos_material):
-    """True se há peça de ACRÍLICO no troféu (só então o adesivo perde o preto)."""
-    return 'ACRILICO' in set(tipos_material)
-
-
-def luminancia(r, g, b):
-    """Luminância Rec.709 (valores 0-1)."""
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
 def fator_escala_referencia(altura_atual_m, opcoes=None):
     """Fator uniforme para o troféu ficar com a altura de referência no render (1.0 = não escala).
     Só vale com 'escala_referencia' ligada e altura atual válida (> 0)."""
@@ -332,13 +315,3 @@ def caixa_orientada(pontos, graus_svg):
     vs = [y*cos - x*sen for x, y in pontos]
     cu, cv = (max(us) + min(us)) / 2.0, (max(vs) + min(vs)) / 2.0
     return (max(us) - min(us), max(vs) - min(vs), cu*cos - cv*sen, cu*sen + cv*cos)
-
-
-def alpha_sem_preto(r, g, b, limiar=LIMIAR_PRETO_ADESIVO, suavidade=SUAVIDADE_PRETO_ADESIVO):
-    """Alpha (0-1) de um pixel do adesivo no acrílico: preto/quase preto -> 0, colorido -> 1."""
-    lum = luminancia(r, g, b)
-    if lum <= limiar:
-        return 0.0
-    if suavidade <= 0 or lum >= limiar + suavidade:
-        return 1.0
-    return (lum - limiar) / suavidade
