@@ -347,9 +347,7 @@ class Api:
         return {"blender_path": e.blender_path, "catalogo_dir": e.catalogo_dir, "resina_dir": e.resina_dir,
                 "blend_dir": e.blend_dir, "cycles_samples": str(e.cycles_samples),
                 "malha": dict(e.opcoes_malha),
-                "blends": self.listar_blends(e.blend_dir, e.selected_blend),
-                # faixa de status no pé da barra: o blender.exe existe nesse caminho?
-                "blender_ok": bool(e.blender_path) and os.path.isfile(e.blender_path)}
+                "blends": self.listar_blends(e.blend_dir, e.selected_blend)}
 
     def listar_blends(self, pasta, atual=""):
         arquivos = nucleo.listar_blends(pasta)
@@ -374,8 +372,7 @@ class Api:
             e.opcoes_malha = nucleo.malha_logica.normalizar(dados.get("malha"))
         e.salvar_configuracoes_disco()
         return {"ok": True, "titulo": "Sucesso", "mensagem": "Configurações salvas permanentemente!",
-                "resina": self.listar_resinas(),
-                "blender_ok": bool(e.blender_path) and os.path.isfile(e.blender_path)}
+                "resina": self.listar_resinas()}
 
     # ------------------------------------------------------------ fundo translúcido (Windows 11)
     def ativar_fundo_translucido(self):

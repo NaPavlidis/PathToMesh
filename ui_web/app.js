@@ -10,7 +10,6 @@
   var fila = [];                  // avisos esperando a vez (um modal por vez)
   var aoFecharAviso = null;
   var configBlendAtual = '';
-  var svgEscolhido = '';          // nome do SVG escolhido nesta sessão ('' = nenhum)
 
   // ------------------------------------------------------------------ ponte com o Python
   function api() {
@@ -25,8 +24,7 @@
     }
     return ponte[metodo].apply(ponte, args).catch(function (erro) {
       registrarErro('erro ao chamar ' + metodo, erro);
-      mostrarAviso('Erro', 'Não deu para concluir a ação (' + metodo + '):\n' + textoErro(erro) +
-        '\n\nO que fazer: tente de novo. Se repetir, feche e abra o PathToMesh pelo launcher; o erro já foi gravado no log.', 'erro');
+      mostrarAviso('Erro', 'Não deu para concluir a ação (' + metodo + '):\n' + textoErro(erro), 'erro');
       return new Promise(function () {});    // já avisado: o resto da ação não roda
     });
   }
@@ -87,7 +85,7 @@
   }
 
   // ------------------------------------------------------------------ telas
-  var ETAPAS = [['1', 'ARQUIVO'], ['2', 'PROCESSAMENTO'], ['3', 'IMAGENS']];
+  var ETAPAS = [['1', 'UPLOAD'], ['2', 'PROCESSING'], ['3', 'DOWNLOAD']];
 
   function montarEtapas() {
     document.querySelectorAll('.tela[data-etapa]').forEach(function (tela) {
@@ -195,8 +193,7 @@
     $('analise-erro').hidden = !!dados;
     $('analise-dados').hidden = !dados;
     if (!dados) {
-      $('analise-erro').textContent = resultado.texto + '\n\nO que fazer: confira se o arquivo é o SVG do troféu ' +
-        '(exportado do CorelDRAW, com as cores da tabela de materiais) e escolha de novo no passo 1.';
+      $('analise-erro').textContent = resultado.texto;
       return;
     }
     $('analise-arquivo').textContent = dados.nome_arquivo;
@@ -244,9 +241,6 @@
       nome.classList.remove('suave');
       nome.classList.add('sucesso');
       $('svg-dica').hidden = false;
-      svgEscolhido = r.nome;
-      $('guia').hidden = true;                       // primeiro uso: o passo a passo some com o SVG escolhido
-      atualizarResumos();
       mostrarAnalise(r);
       atualizarGaleria();                            // a galeria passa a ser a da pasta deste SVG
       // peças que não serão convertidas: o aviso fica só no painel de análise (sem modal)
@@ -265,31 +259,10 @@
     };
   }
 
-  // Antes de mandar ao Blender: o que falta, dizendo onde resolver (o Python confere de novo)
-  function conferirAntes(op) {
-    if (!svgEscolhido) {
-      return { secao: 'arquivo', titulo: 'Falta o arquivo SVG',
-               mensagem: 'Nenhum SVG escolhido ainda.\n\nO que fazer: no passo 1 da barra, clique em "Selecionar Arquivo SVG", escolha o SVG do troféu e clique em "Gerar no Blender" de novo.' };
-    }
-    if (op.render_auto && !(op.cam_principal || op.cam_esquerda || op.cam_direita)) {
-      return { secao: 'cameras', titulo: 'Nenhuma câmera marcada',
-               mensagem: 'Com "Renderizar automaticamente" ligado, pelo menos uma câmera precisa estar marcada.\n\nO que fazer: marque Principal, Esquerda ou Direita no passo 4 (ou desligue a renderização automática no passo 5 para só abrir o Blender).' };
-    }
-    return null;
-  }
-
   function avancar() {
-    var op = opcoesUpload();
-    var falta = conferirAntes(op);
-    if (falta) {
-      abrirSecao(falta.secao, true);
-      mostrarAviso(falta.titulo, falta.mensagem, 'aviso');
-      return;
-    }
-    // as opções da barra vão para o config antes (o comando do Blender é montado com elas)
-    salvarOpcoes().then(function () { return chamar('avancar', op); }).then(function (r) {
+    chamar('avancar', opcoesUpload()).then(function (r) {
       if (!r.ok) {
-        mostrarAviso(r.aviso.titulo, r.aviso.mensagem + '\n\nO que fazer: confira os passos da barra ao lado e clique em "Gerar no Blender" de novo.', 'aviso');
+        mostrarAviso(r.aviso.titulo, r.aviso.mensagem, 'aviso');
         return;
       }
       $('proc-status').textContent = r.status;
@@ -297,7 +270,6 @@
       iniciarProgresso();
       gal.camsProntas = 0;
       mostrarContagem(0, 0);
-      estadoBlender('trabalhando');
       mostrarTela('processing');
     });
   }
@@ -492,7 +464,6 @@
           $('proc-status').textContent = d.status;
           if (d.porcentagem !== null && d.porcentagem !== undefined) porcentagem(d.porcentagem);
           $('proc-samples').textContent = d.samples;
-          estadoBlender(falhou ? 'falhou' : null);
           if (falhou || movimentoReduzido()) {
             mostrarTela('download');                 // atualiza a galeria com as imagens novas
           } else {
@@ -502,9 +473,7 @@
         } else if (d.tipo === 'erro') {
           pararRelogio();
           terminarAnimacoes('erro');
-          estadoBlender('falhou');
-          mostrarAviso(d.titulo, d.mensagem + '\n\nO que fazer: confira o caminho do blender.exe na engrenagem ' +
-            '(Configurações, no pé da barra), salve e clique em "Gerar no Blender" de novo.', 'erro');
+          mostrarAviso(d.titulo, d.mensagem, 'erro');
         }
       } catch (e) {
         registrarErro('erro ao mostrar evento do Blender', e);
@@ -753,145 +722,21 @@
   }
 
   // ------------------------------------------------------------------ Configurações
-  // As opções do troféu (samples, estúdio, malha, desfoque, escala, animação) ficam na barra e
-  // são carregadas ao abrir; os caminhos ficam na janela de Configurações. cfgSalva guarda os
-  // caminhos JÁ SALVOS: o salvamento automático da barra manda estes, não o que está digitado
-  // (sem salvar) na janela.
-  var cfgSalva = null;
-  var salvando = { timer: null, pendente: false };
-
-  function carregarConfiguracoes() {
-    return chamar('configuracoes').then(function (c) {
-      cfgSalva = { blender_path: c.blender_path, catalogo_dir: c.catalogo_dir, resina_dir: c.resina_dir, blend_dir: c.blend_dir };
+  function abrirConfiguracoes() {
+    chamar('configuracoes').then(function (c) {
+      $('cfg-blender').value = c.blender_path;
+      $('cfg-catalogo').value = c.catalogo_dir;
+      $('cfg-resina').value = c.resina_dir;
+      $('cfg-blend-dir').value = c.blend_dir;
       $('cfg-samples').value = c.cycles_samples;
       preencherMalha(c.malha || {});
       configBlendAtual = c.blends.selecionado;
       preencherSelect($('cfg-blend'), c.blends.opcoes, c.blends.selecionado);
-      mostrarBlender(c.blender_ok);
-      atualizarDependentes();
+      // seções recolhíveis: só a primeira começa aberta
+      document.querySelectorAll('#janela-config .secao-config').forEach(function (s, i) { s.open = (i === 0); });
+      $('janela-config').hidden = false;
+      $('cfg-blender').focus();
     });
-  }
-
-  function abrirConfiguracoes() {
-    if (!cfgSalva) { carregarConfiguracoes().then(abrirConfiguracoes); return; }
-    $('cfg-blender').value = cfgSalva.blender_path;
-    $('cfg-catalogo').value = cfgSalva.catalogo_dir;
-    $('cfg-resina').value = cfgSalva.resina_dir;
-    $('cfg-blend-dir').value = cfgSalva.blend_dir;
-    // seções recolhíveis: só a primeira começa aberta
-    document.querySelectorAll('#janela-config .secao-config').forEach(function (s, i) { s.open = (i === 0); });
-    fecharPainel();
-    $('janela-config').hidden = false;
-    $('cfg-blender').focus();
-  }
-
-  // ------------------------------------------------------------------ faixa de status (pé da barra)
-  var blenderOk = null;
-
-  function mostrarBlender(ok) {
-    blenderOk = ok;
-    estadoBlender(null);
-  }
-
-  // estado: null (parado: pronto ou não encontrado), 'trabalhando' ou 'falhou'
-  function estadoBlender(estado) {
-    var luz = $('luz-blender');
-    var texto;
-    var classe;
-    if (estado === 'trabalhando') {
-      classe = 'procurando'; texto = 'Blender trabalhando…';
-    } else if (estado === 'falhou') {
-      classe = 'erro'; texto = 'O último render falhou: veja o aviso e tente de novo';
-    } else if (blenderOk === false) {
-      classe = 'aviso'; texto = 'Blender não encontrado: clique na engrenagem';
-    } else if (blenderOk) {
-      classe = 'ok'; texto = 'Blender pronto';
-    } else {
-      classe = 'procurando'; texto = 'Conferindo o Blender…';
-    }
-    luz.className = 'luz ' + classe;
-    $('st-blender').textContent = texto;
-    $('st-blender').title = texto + (cfgSalva ? ' (' + cfgSalva.blender_path + ')' : '');
-  }
-
-  // ------------------------------------------------------------------ passos da barra (sanfona)
-  var CHAVE_SECOES = 'ptm.secoes';
-
-  function lerEstadoSecoes() {
-    try { return JSON.parse(window.localStorage.getItem(CHAVE_SECOES) || 'null') || {}; } catch (e) { return {}; }
-  }
-
-  function gravarEstadoSecoes() {
-    var estado = {};
-    document.querySelectorAll('.barra-lateral .secao').forEach(function (s) {
-      estado[s.getAttribute('data-secao')] = !s.classList.contains('fechada');
-    });
-    try { window.localStorage.setItem(CHAVE_SECOES, JSON.stringify(estado)); } catch (e) { /* sem armazenamento: não lembra */ }
-  }
-
-  function abrirSecao(nome, abrir) {
-    var s = document.querySelector('.barra-lateral .secao[data-secao="' + nome + '"]');
-    if (!s) return;
-    s.classList.toggle('fechada', !abrir);
-    s.querySelector('.secao-alternar').setAttribute('aria-expanded', abrir ? 'true' : 'false');
-    s.querySelector('.secao-corpo').hidden = !abrir;
-    if (abrir) abrirPainelSeEstreito();
-  }
-
-  function montarSecoes() {
-    var salvo = lerEstadoSecoes();
-    document.querySelectorAll('.barra-lateral .secao').forEach(function (s) {
-      var nome = s.getAttribute('data-secao');
-      // primeira vez: só o passo 1 aberto; os outros mostram o resumo ao lado do título
-      var aberta = salvo.hasOwnProperty(nome) ? !!salvo[nome] : nome === 'arquivo';
-      s.classList.toggle('fechada', !aberta);
-      s.querySelector('.secao-alternar').setAttribute('aria-expanded', aberta ? 'true' : 'false');
-      s.querySelector('.secao-corpo').hidden = !aberta;
-      s.querySelector('.secao-alternar').addEventListener('click', function () {
-        var abrir = s.classList.contains('fechada');
-        s.classList.toggle('fechada', !abrir);
-        this.setAttribute('aria-expanded', abrir ? 'true' : 'false');
-        s.querySelector('.secao-corpo').hidden = !abrir;
-        gravarEstadoSecoes();
-      });
-    });
-  }
-
-  // ------------------------------------------------------------------ barra recolhível / painel (janela estreita)
-  function estreito() {
-    return !!(window.matchMedia && window.matchMedia('(max-width: 699px)').matches);
-  }
-
-  function alternarBarra() {
-    var corpo = $('corpo-app');
-    if (estreito()) {
-      var abrir = !corpo.classList.contains('painel-aberto');
-      corpo.classList.toggle('painel-aberto', abrir);
-      $('fundo-barra').hidden = !abrir;
-      $('btn-barra').setAttribute('aria-expanded', abrir ? 'true' : 'false');
-    } else {
-      var recolher = !corpo.classList.contains('recolhida');
-      corpo.classList.toggle('recolhida', recolher);
-      $('btn-barra').setAttribute('aria-expanded', recolher ? 'false' : 'true');
-    }
-  }
-
-  function fecharPainel() {
-    $('corpo-app').classList.remove('painel-aberto');
-    $('fundo-barra').hidden = true;
-    if (estreito()) $('btn-barra').setAttribute('aria-expanded', 'false');
-  }
-
-  function abrirPainelSeEstreito() {
-    if (estreito() && !$('corpo-app').classList.contains('painel-aberto')) alternarBarra();
-    if (!estreito()) { $('corpo-app').classList.remove('recolhida'); $('btn-barra').setAttribute('aria-expanded', 'true'); }
-  }
-
-  function ajustarBarraAoTamanho() {
-    // ao sair do modo estreito, o painel volta a ser a barra; ao entrar, começa fechado
-    if (!estreito()) { $('fundo-barra').hidden = true; $('corpo-app').classList.remove('painel-aberto'); }
-    $('btn-barra').setAttribute('aria-expanded', estreito() ? ($('corpo-app').classList.contains('painel-aberto') ? 'true' : 'false')
-      : ($('corpo-app').classList.contains('recolhida') ? 'false' : 'true'));
   }
 
   // Opções de malha: campo da tela -> chave salva em config.local.json ("malha"); o Python normaliza e limita os valores
@@ -908,21 +753,12 @@
     animacao_fps: ['cfg-malha-anim-fps', 'txt'], animacao_previa: ['cfg-malha-anim-previa', 'bool']
   };
 
-  // Estado dependente: o bloco fica cinza e desabilitado, e o motivo aparece logo abaixo
-  function dependente(bloco, motivo, ligado) {
-    var b = $(bloco);
-    b.classList.toggle('desligado', !ligado);
-    b.querySelectorAll('input, select').forEach(function (el) { el.disabled = !ligado; });
-    $(motivo).hidden = ligado;
-  }
-
-  // Duração, FPS e prévia só valem com a animação de câmera ligada (e com a renderização automática)
+  // Duração, FPS e prévia só valem com a animação de câmera ligada
   function atualizarAnimacao() {
-    var render = $('chk-render-auto').checked;
-    dependente('bloco-render', 'st-motivo-render', render);
-    dependente('grupo-cameras', 'st-motivo-cameras', render);
-    if (render) dependente('bloco-animacao', 'st-motivo-anim', $('cfg-malha-animacao').checked);
-    else $('st-motivo-anim').hidden = true;
+    var ligado = $('cfg-malha-animacao').checked;
+    $('cfg-malha-anim-duracao').disabled = !ligado;
+    $('cfg-malha-anim-fps').disabled = !ligado;
+    $('cfg-malha-anim-previa').disabled = !ligado;
   }
 
   function preencherMalha(m) {
@@ -930,75 +766,23 @@
       var el = $(CAMPOS_MALHA[k][0]);
       if (CAMPOS_MALHA[k][1] === 'bool') el.checked = !!m[k]; else el.value = m[k] === undefined ? '' : m[k];
     });
-    atualizarDependentes();
-  }
-
-  // A altura de referência só vale com "Renderizar em escala de referência" ligado (fica cinza, com o motivo)
-  function atualizarAltura() {
-    dependente('cfg-malha-altura-bloco', 'st-motivo-altura', $('cfg-malha-escala').checked);
-  }
-
-  // A abertura só vale com "Desfoque de fundo" ligado (fica cinza, com o motivo)
-  function atualizarFstop() {
-    dependente('cfg-malha-fstop-bloco', 'st-motivo-fstop', $('cfg-malha-desfoque').checked);
-  }
-
-  // Bevel (bordas, largura, segmentos, peças) só com "Arredondar"; merge, resolução, dissolve e
-  // sombreamento só com "Tratar a malha"; cada ângulo só com a sua opção
-  function atualizarMalha() {
-    var arredondar = $('cfg-malha-arredondar').checked;
-    var tratar = $('cfg-malha-tratar').checked;
-    dependente('bloco-bevel', 'st-motivo-bevel', arredondar);
-    dependente('bloco-bevel-av', 'st-motivo-bevel-av', arredondar);
-    dependente('bloco-tratar', 'st-motivo-tratar', tratar);
-    if (tratar) {
-      $('cfg-malha-dissolve-graus').disabled = !$('cfg-malha-dissolve').checked;
-      $('cfg-malha-suavizar-graus').disabled = !$('cfg-malha-suavizar').checked;
-    }
-  }
-
-  function atualizarDependentes() {
-    atualizarMalha();
-    atualizarAltura();
     atualizarFstop();
+    atualizarAltura();
     atualizarAnimacao();
-    atualizarResumos();
   }
 
-  // ------------------------------------------------------------------ resumo ao lado do título (passo fechado)
-  function textoSelecionado(sel) {
-    var op = sel.options[sel.selectedIndex];
-    return op ? op.textContent : '';
+  // A altura de referência só aparece/vale com "Renderizar em escala de referência" ligado
+  function atualizarAltura() {
+    var ligado = $('cfg-malha-escala').checked;
+    $('cfg-malha-altura-bloco').hidden = !ligado;
+    $('cfg-malha-altura').disabled = !ligado;
   }
 
-  function resumo(id, texto) {
-    var el = $(id);
-    if (el.textContent !== texto) el.textContent = texto;
-    el.title = texto;
-  }
-
-  function atualizarResumos() {
-    resumo('txt-resumo-arquivo', svgEscolhido || 'nenhum arquivo');
-    var mat = [$('chk-textura').checked ? 'madeira' : 'cor lisa'];
-    if ($('chk-verniz').checked) mat.push('verniz');
-    if ($('cfg-malha-tratar').checked) mat.push('malha tratada');
-    if ($('cfg-malha-arredondar').checked) mat.push('bevel ' + $('cfg-malha-bevel-mm').value + ' mm');
-    resumo('txt-resumo-materiais', mat.join(' · '));
-    var res = [textoSelecionado($('sel-resina')) || 'sem resina'];
-    res.push($('cfg-malha-escala').checked ? $('cfg-malha-altura').value + ' cm' : 'tamanho real');
-    resumo('txt-resumo-resina', res.join(' · '));
-    var cams = [];
-    if ($('chk-cam-principal').checked) cams.push('P');
-    if ($('chk-cam-esquerda').checked) cams.push('E');
-    if ($('chk-cam-direita').checked) cams.push('D');
-    resumo('txt-resumo-cameras', [cams.join(' ') || 'sem câmera',
-      $('cfg-malha-desfoque').checked ? 'f/' + $('cfg-malha-fstop').value : 'sem desfoque',
-      textoSelecionado($('cfg-blend'))].join(' · '));
-    var ren = $('chk-render-auto').checked ? [$('cfg-samples').value + ' samples'] : ['só abrir o Blender'];
-    if ($('chk-render-auto').checked && $('cfg-malha-animacao').checked) {
-      ren.push('vídeo ' + $('cfg-malha-anim-duracao').value + ' s' + ($('cfg-malha-anim-previa').checked ? ' (prévia)' : ''));
-    }
-    resumo('txt-resumo-render', ren.join(' · '));
+  // A abertura só aparece/vale com "Desfoque de fundo" ligado
+  function atualizarFstop() {
+    var ligado = $('cfg-malha-desfoque').checked;
+    $('cfg-malha-fstop-bloco').hidden = !ligado;
+    $('cfg-malha-fstop').disabled = !ligado;
   }
 
   function lerMalha() {
@@ -1022,68 +806,23 @@
     });
   }
 
-  // A lista de estúdios (passo 4) acompanha a pasta SALVA; se o escolhido mudou, salva de novo
   function atualizarBlends(pasta) {
-    return chamar('listar_blends', pasta, $('cfg-blend').value || configBlendAtual).then(function (b) {
-      var antes = $('cfg-blend').value;
+    chamar('listar_blends', pasta, $('cfg-blend').value || configBlendAtual).then(function (b) {
       preencherSelect($('cfg-blend'), b.opcoes, b.selecionado);
-      configBlendAtual = b.selecionado;
-      atualizarResumos();
-      if (antes !== b.selecionado) agendarSalvar();
     });
   }
 
-  function dadosConfig(caminhos) {
-    return {
-      blender_path: caminhos.blender_path,
-      catalogo_dir: caminhos.catalogo_dir,
-      resina_dir: caminhos.resina_dir,
-      blend_dir: caminhos.blend_dir,
+  function salvarConfiguracoes() {
+    chamar('salvar_configuracoes', {
+      blender_path: $('cfg-blender').value,
+      catalogo_dir: $('cfg-catalogo').value,
+      resina_dir: $('cfg-resina').value,
+      blend_dir: $('cfg-blend-dir').value,
       selected_blend: $('cfg-blend').value,
       cycles_samples: $('cfg-samples').value,
       malha: lerMalha()
-    };
-  }
-
-  // Salvamento automático das opções da barra (um pouco depois da última mudança, e sempre
-  // antes de gerar). Só depois de carregar o config: senão gravaria caminhos vazios.
-  function agendarSalvar() {
-    if (!cfgSalva) return;
-    salvando.pendente = true;
-    clearTimeout(salvando.timer);
-    salvando.timer = setTimeout(salvarOpcoes, 700);
-  }
-
-  function salvarOpcoes() {
-    clearTimeout(salvando.timer);
-    if (!cfgSalva || !salvando.pendente) return Promise.resolve(null);
-    salvando.pendente = false;
-    return chamar('salvar_configuracoes', dadosConfig(cfgSalva)).then(function (r) {
-      mostrarBlender(r.blender_ok);
-      return r;
-    });
-  }
-
-  // Botão "Salvar Configurações" (janela): grava os caminhos digitados e as opções da barra
-  function salvarConfiguracoes() {
-    var caminhos = {
-      blender_path: $('cfg-blender').value, catalogo_dir: $('cfg-catalogo').value,
-      resina_dir: $('cfg-resina').value, blend_dir: $('cfg-blend-dir').value
-    };
-    var resinaAntes = $('sel-resina').value;
-    var pastaBlendsMudou = !cfgSalva || caminhos.blend_dir !== cfgSalva.blend_dir;
-    clearTimeout(salvando.timer);
-    salvando.pendente = false;
-    chamar('salvar_configuracoes', dadosConfig(caminhos)).then(function (r) {
-      cfgSalva = caminhos;
+    }).then(function (r) {
       mostrarResinas(r.resina);
-      // a resina escolhida no passo 3 continua, se ainda existir na pasta
-      if (resinaAntes && Array.prototype.some.call($('sel-resina').options, function (o) { return o.value === resinaAntes; })) {
-        $('sel-resina').value = resinaAntes;
-      }
-      mostrarBlender(r.blender_ok);
-      if (pastaBlendsMudou) atualizarBlends(caminhos.blend_dir);
-      atualizarResumos();
       fecharConfiguracoes();
       mostrarAviso(r.titulo, r.mensagem, 'info');
     });
@@ -1118,7 +857,6 @@
       $('proc-samples').textContent = e.samples_inicial;
       mostrarResinas(e.resina);
       ajustarLogo();
-      carregarConfiguracoes();                     // opções do troféu na barra + status do Blender
       // galeria do último render: só a lista (rápida), depois que a tela já apareceu
       setTimeout(atualizarGaleria, 400);
       // fundo translúcido (Acrylic do Windows 11): só se o Python conseguiu ligar o efeito; senão a
@@ -1129,25 +867,9 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     montarEtapas();
-    montarSecoes();
     $('cfg-malha-desfoque').addEventListener('change', atualizarFstop);
     $('cfg-malha-escala').addEventListener('change', atualizarAltura);
     $('cfg-malha-animacao').addEventListener('change', atualizarAnimacao);
-    // toda mudança na barra: estados dependentes e resumos; as opções salvas no config, também gravadas
-    var SALVAM = ['cfg-samples', 'cfg-blend'].concat(Object.keys(CAMPOS_MALHA).map(function (k) { return CAMPOS_MALHA[k][0]; }));
-    document.querySelectorAll('.barra-lateral input, .barra-lateral select').forEach(function (el) {
-      ['change', 'input'].forEach(function (tipo) {
-        el.addEventListener(tipo, function () {
-          atualizarDependentes();
-          if (SALVAM.indexOf(el.id) >= 0) agendarSalvar();
-        });
-      });
-    });
-    ligar('btn-barra', alternarBarra);
-    $('fundo-barra').addEventListener('click', fecharPainel);
-    window.addEventListener('resize', ajustarBarraAoTamanho);
-    ajustarBarraAoTamanho();
-    atualizarDependentes();
     document.querySelectorAll('.tela').forEach(function (tela) {
       tela.addEventListener('animationend', function (ev) {
         // só a animação da própria tela (as da barra e do logo também disparam animationend aqui)
@@ -1180,15 +902,13 @@
     });
     ligar('btn-buscar-catalogo', function () { buscarPasta('cfg-catalogo'); });
     ligar('btn-buscar-resina', function () { buscarPasta('cfg-resina'); });
-    // a lista de estúdios (passo 4) muda ao salvar a pasta nova
-    ligar('btn-buscar-blend-dir', function () { buscarPasta('cfg-blend-dir'); });
+    ligar('btn-buscar-blend-dir', function () { buscarPasta('cfg-blend-dir', atualizarBlends); });
     ligar('btn-aviso-ok', fecharAviso);
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
         if (!$('janela-aviso').hidden) fecharAviso();
         else if (!$('janela-imagem').hidden) fecharImagem();
         else if (!$('janela-config').hidden) fecharConfiguracoes();
-        else if ($('corpo-app').classList.contains('painel-aberto')) fecharPainel();
       } else if (!$('janela-imagem').hidden && $('janela-aviso').hidden && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) {
         ev.preventDefault();
         navegarImagem(ev.key === 'ArrowLeft' ? -1 : 1);
