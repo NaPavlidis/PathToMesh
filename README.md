@@ -116,6 +116,10 @@ Com o tratamento ligado, depois da conversão do SVG e da extrusão, cada peça 
 - Cada etapa que falhar avisa no log e a montagem continua. "Tratar a malha" desligado volta ao comportamento anterior (a resolução da curva também).
 - O motor recebe as opções como o último argumento da linha de comando (`chave=valor;...`).
 
+## Modelo de resina (rotação)
+
+O modelo (kart etc.) entra em pé (90° em X) e segue o giro do desenho verde (`#00a859`): o app soma o `transform` (`rotate`/`matrix`) do elemento e dos grupos acima dele. Sobre a base gira em torno do eixo vertical; sobre a chapa, no plano da chapa. Se o programa de desenho gravar o giro direto nas coordenadas, sem `transform`, o modelo não gira.
+
 ## Progresso da renderização
 
 A barra da tela **Processing** mostra o trabalho real do Blender:

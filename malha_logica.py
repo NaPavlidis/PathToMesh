@@ -6,6 +6,7 @@ e quais arestas recebem bevel.
 """
 import colorsys
 import math
+import re
 
 # Valores padrão e limites (mínimo, máximo). Larguras e distâncias em milímetros, ângulos em graus.
 PADROES = {
@@ -256,6 +257,81 @@ def cor_valor_maximo(r, g, b, a=1.0):
     h, s, _v = colorsys.rgb_to_hsv(max(0.0, min(1.0, r)), max(0.0, min(1.0, g)), max(0.0, min(1.0, b)))
     r2, g2, b2 = colorsys.hsv_to_rgb(h, s, 1.0)
     return (r2, g2, b2, a)
+
+
+# --- Rotação do modelo de resina: segue o transform do desenho no SVG ---
+# Matriz SVG (a, b, c, d, e, f): x' = a*x + c*y + e, y' = b*x + d*y + f. No SVG o Y aponta para baixo,
+# então ângulo positivo = sentido HORÁRIO na tela.
+_IDENTIDADE = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+
+
+def _multiplicar(m, n):
+    a, b, c, d, e, f = m
+    g, h, i, j, k, l = n
+    return (a*g + c*h, b*g + d*h, a*i + c*j, b*i + d*j, a*k + c*l + e, b*k + d*l + f)
+
+
+def matriz_transform(texto):
+    """Matriz de um atributo transform (matrix, translate, scale, rotate, skewX, skewY, em sequência).
+    Funções desconhecidas ou com argumentos errados são ignoradas."""
+    total = _IDENTIDADE
+    for nome, args in re.findall(r'([A-Za-z]+)\s*\(([^)]*)\)', texto or ''):
+        v = [float(n) for n in re.findall(r'[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?', args)]
+        if nome == 'matrix' and len(v) == 6:
+            m = tuple(v)
+        elif nome == 'translate' and len(v) in (1, 2):
+            m = (1.0, 0.0, 0.0, 1.0, v[0], v[1] if len(v) == 2 else 0.0)
+        elif nome == 'scale' and len(v) in (1, 2):
+            m = (v[0], 0.0, 0.0, v[-1], 0.0, 0.0)
+        elif nome == 'rotate' and len(v) in (1, 3):
+            cos, sen = math.cos(math.radians(v[0])), math.sin(math.radians(v[0]))
+            m = (cos, sen, -sen, cos, 0.0, 0.0)
+            if len(v) == 3:   # em torno de (cx, cy)
+                m = _multiplicar(_multiplicar((1.0, 0.0, 0.0, 1.0, v[1], v[2]), m), (1.0, 0.0, 0.0, 1.0, -v[1], -v[2]))
+        elif nome == 'skewX' and len(v) == 1:
+            m = (1.0, 0.0, math.tan(math.radians(v[0])), 1.0, 0.0, 0.0)
+        elif nome == 'skewY' and len(v) == 1:
+            m = (1.0, math.tan(math.radians(v[0])), 0.0, 1.0, 0.0, 0.0)
+        else:
+            continue
+        total = _multiplicar(total, m)
+    return total
+
+
+def rotacao_svg(transforms):
+    """Rotação (graus, horário, em (-180, 180]) de um elemento, dados os transforms da raiz até ele.
+    Espelhamento (determinante negativo) não conta como giro de 180°."""
+    total = _IDENTIDADE
+    for texto in transforms:
+        total = _multiplicar(total, matriz_transform(texto))
+    a, b, c, d = total[:4]
+    graus = math.degrees(math.atan2(b, a))
+    if a*d - b*c < 0 and abs(graus) > 90:
+        graus -= math.copysign(180.0, graus)
+    if abs(graus) < 0.01:
+        return 0.0
+    return 180.0 if graus <= -179.99 else graus
+
+
+def rotacao_resina(eh_na_base, graus_svg, correcao_frente=0.0):
+    """rotation_euler (XYZ, radianos) do modelo de resina: 90° em X (em pé) mais o giro do desenho.
+    Na base gira em torno do Z do mundo (horário visto de cima = negativo); na chapa vertical gira no
+    plano da chapa, em torno do Y do mundo (horário visto de frente = positivo)."""
+    giro = math.radians(graus_svg)
+    if eh_na_base:
+        return (math.radians(90), 0.0, correcao_frente - giro)
+    return (math.radians(90), giro, correcao_frente)
+
+
+def caixa_orientada(pontos, graus_svg):
+    """Caixa de pontos 2D (plano do desenho, "para cima" positivo) alinhada à rotação do SVG.
+    Retorna (comprimento_u, comprimento_v, centro_x, centro_y)."""
+    ang = math.radians(-graus_svg)
+    cos, sen = math.cos(ang), math.sin(ang)
+    us = [x*cos + y*sen for x, y in pontos]
+    vs = [y*cos - x*sen for x, y in pontos]
+    cu, cv = (max(us) + min(us)) / 2.0, (max(vs) + min(vs)) / 2.0
+    return (max(us) - min(us), max(vs) - min(vs), cu*cos - cv*sen, cu*sen + cv*cos)
 
 
 def alpha_sem_preto(r, g, b, limiar=LIMIAR_PRETO_ADESIVO, suavidade=SUAVIDADE_PRETO_ADESIVO):

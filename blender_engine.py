@@ -312,7 +312,8 @@ def analisar_e_preparar_svg(caminho_svg):
     elementos_para_remover = []
     dados_extraidos = {}
     contador = 1
-    
+    pais = {filho: pai for pai in root.iter() for filho in pai}   # p/ somar os transforms dos grupos
+
     for pai in root.iter():
         for filho in list(pai):
             tag_filho = filho.tag.split('}')[-1]
@@ -359,7 +360,13 @@ def analisar_e_preparar_svg(caminho_svg):
                         'contorno': cor_contorno, 
                         'preenchimento': cor_fill_real
                     }
-                    
+                    if REGRAS_MATERIAIS[cor_contorno]['tipo'] == 'RESINA_AREA':
+                        transforms, no = [], filho
+                        while no is not None:
+                            transforms.insert(0, no.get('transform', ''))
+                            no = pais.get(no)
+                        dados_extraidos[id_obj]['rotacao_svg'] = malha_logica.rotacao_svg(transforms)
+
                     filho.set('fill', '#ffffff') 
                     if 'stroke' in filho.attrib: del filho.attrib['stroke']
                     if 'stroke-width' in filho.attrib: del filho.attrib['stroke-width']
@@ -1006,7 +1013,8 @@ def processar_resina_3d(elementos_mapeados, suporte_dos_objetos, caminho_modelo_
     sup_nome = suporte_dos_objetos.get(obj_marcado_svg.name)
     obj_sup = bpy.data.objects.get(sup_nome) if sup_nome else None
 
-    rot_z_original = obj_marcado_svg.rotation_euler.z
+    # Rotação do desenho: vem do transform do SVG (o importador a embute nos pontos; o objeto fica em 0°)
+    rot_svg = dados_resina_pendente['dados'].get('rotacao_svg', 0.0)
 
     cantos_guia = [obj_marcado_svg.matrix_world @ mathutils.Vector(v) for v in obj_marcado_svg.bound_box]
     dx = max(v.x for v in cantos_guia) - min(v.x for v in cantos_guia)
@@ -1020,6 +1028,31 @@ def processar_resina_3d(elementos_mapeados, suporte_dos_objetos, caminho_modelo_
     centro_x_guia = sum(v.x for v in cantos_guia) / 8.0
     centro_y_guia = sum(v.y for v in cantos_guia) / 8.0
     centro_z_guia = sum(v.z for v in cantos_guia) / 8.0
+
+    eh_na_base = False
+    sup_atual = obj_marcado_svg.name
+    visitados = set()
+    while sup_atual and sup_atual not in visitados:
+        visitados.add(sup_atual)
+        pai_nome = suporte_dos_objetos.get(sup_atual)
+        if pai_nome:
+            item_pai = next((i for i in elementos_mapeados if i['obj'] and i['obj'].name == pai_nome), None)
+            if item_pai and 'BASE' in item_pai['tipo_material'].upper():
+                eh_na_base = True
+                break
+            sup_atual = pai_nome
+        else: break
+
+    # Guia girada: a caixa alinhada aos eixos é maior que o desenho; mede no referencial da própria guia
+    if rot_svg:
+        vertices = [obj_marcado_svg.matrix_world @ v.co for v in obj_marcado_svg.data.vertices]
+        plano = [(v.x, v.y if eh_na_base else v.z) for v in vertices]
+        comp_u, comp_v, centro_u, centro_v = malha_logica.caixa_orientada(plano, rot_svg)
+        largura_svg, altura_svg = max(comp_u, comp_v), min(comp_u, comp_v)
+        centro_x_guia = centro_u
+        if eh_na_base: centro_y_guia = centro_v
+        else: centro_z_guia = centro_v
+        print(f">>> Resina: rotação do SVG {rot_svg:.2f}° (sentido horário no desenho)", flush=True)
 
     extensao = os.path.splitext(caminho_modelo_resina)[1].lower()
     objs_antes_import = set(bpy.context.scene.objects)
@@ -1076,24 +1109,10 @@ def processar_resina_3d(elementos_mapeados, suporte_dos_objetos, caminho_modelo_
         bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
         bpy.context.view_layer.update()
 
-        eh_na_base = False
-        sup_atual = obj_marcado_svg.name
-        visitados = set()
-        while sup_atual and sup_atual not in visitados:
-            visitados.add(sup_atual)
-            pai_nome = suporte_dos_objetos.get(sup_atual)
-            if pai_nome:
-                item_pai = next((i for i in elementos_mapeados if i['obj'] and i['obj'].name == pai_nome), None)
-                if item_pai and 'BASE' in item_pai['tipo_material'].upper():
-                    eh_na_base = True
-                    break
-                sup_atual = pai_nome
-            else: break
-
         correcao_frente = 0.0
 
         if eh_na_base:
-            resina_3d_obj.rotation_euler = (0.0, 0.0, -rot_z_original + correcao_frente)
+            resina_3d_obj.rotation_euler = (math.radians(90), 0.0, correcao_frente)   # 90° em X: o kart fica em pé na base
             bpy.context.view_layer.update()
 
             cantos_kart = [resina_3d_obj.matrix_world @ mathutils.Vector(v) for v in resina_3d_obj.bound_box]
@@ -1104,6 +1123,10 @@ def processar_resina_3d(elementos_mapeados, suporte_dos_objetos, caminho_modelo_
                 escala = min(largura_svg / larg_kart, altura_svg / prof_kart)
                 resina_3d_obj.scale = (resina_3d_obj.scale.x * escala, resina_3d_obj.scale.y * escala, resina_3d_obj.scale.z * escala)
                 bpy.context.view_layer.update()
+
+            # Gira só depois de escalar (a medida acima é com o kart alinhado aos eixos)
+            resina_3d_obj.rotation_euler = malha_logica.rotacao_resina(True, rot_svg, correcao_frente)
+            bpy.context.view_layer.update()
 
             cantos_finais = [resina_3d_obj.matrix_world @ mathutils.Vector(v) for v in resina_3d_obj.bound_box]
             cx = sum(v.x for v in cantos_finais) / 8.0
@@ -1116,7 +1139,7 @@ def processar_resina_3d(elementos_mapeados, suporte_dos_objetos, caminho_modelo_
             resina_3d_obj.location.z += (max_z_sup - min_z_res) + 0.001
 
         else:
-            resina_3d_obj.rotation_euler = (math.radians(90), 0.0, -rot_z_original + correcao_frente)
+            resina_3d_obj.rotation_euler = (math.radians(90), 0.0, correcao_frente)
             bpy.context.view_layer.update()
 
             cantos_kart = [resina_3d_obj.matrix_world @ mathutils.Vector(v) for v in resina_3d_obj.bound_box]
@@ -1127,6 +1150,9 @@ def processar_resina_3d(elementos_mapeados, suporte_dos_objetos, caminho_modelo_
                 escala = min(largura_svg / larg_kart, altura_svg / alt_kart)
                 resina_3d_obj.scale = (resina_3d_obj.scale.x * escala, resina_3d_obj.scale.y * escala, resina_3d_obj.scale.z * escala)
                 bpy.context.view_layer.update()
+
+            resina_3d_obj.rotation_euler = malha_logica.rotacao_resina(False, rot_svg, correcao_frente)
+            bpy.context.view_layer.update()
 
             cantos_finais = [resina_3d_obj.matrix_world @ mathutils.Vector(v) for v in resina_3d_obj.bound_box]
             cx = sum(v.x for v in cantos_finais) / 8.0
