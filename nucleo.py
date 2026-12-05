@@ -130,6 +130,17 @@ def listar_pecas_svg(root):
     visitar(root)
     return pecas
 
+ATRIBUTOS_GEOMETRIA = ('d', 'points', 'x', 'y', 'width', 'height', 'cx', 'cy', 'r', 'rx', 'ry',
+                       'x1', 'y1', 'x2', 'y2', 'transform')
+
+def chave_geometria(tag, elem):
+    # Duas peças com a mesma chave são o mesmo objeto (o Corel exporta preenchimento e contorno
+    # separados). None: sem geometria, não há como ter gêmeo
+    atributos = tuple((a, elem.attrib[a]) for a in ATRIBUTOS_GEOMETRIA if a in elem.attrib)
+    if all(a == 'transform' for a, _ in atributos):
+        return None
+    return (tag, atributos)
+
 def extrair_informacoes_svg(caminho_svg):
     if not os.path.exists(caminho_svg):
         return None
@@ -159,14 +170,19 @@ def extrair_informacoes_svg(caminho_svg):
     TIPOS_CORPO_EXCLUSIVO = {'ACRILICO', 'ACRILICO_ESPELHADO', 'MDF'}
     pecas_isoladas = []
 
-    for indice, (tag, elem) in enumerate(listar_pecas_svg(root), start=1):
+    pecas = listar_pecas_svg(root)
+    com_material = {chave_geometria(tag, elem) for tag, elem in pecas
+                    if identificar_material(obter_cor_contorno(elem))} - {None}
+
+    for indice, (tag, elem) in enumerate(pecas, start=1):
         cor = obter_cor_contorno(elem)
         mat_info = identificar_material(cor)
 
         if mat_info:
             chave = (mat_info['tipo'], mat_info['nome_material'])
             materiais_qtd[chave] = materiais_qtd.get(chave, 0) + 1
-        else:
+        elif chave_geometria(tag, elem) not in com_material:
+            # a metade de preenchimento de uma peça reconhecida não é uma peça descartada
             id_peca = elem.attrib.get('id') or f"{tag} nº {indice}"
             pecas_descartadas.append((id_peca, cor))
 
