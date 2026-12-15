@@ -53,6 +53,29 @@ FRACAO_ESPESSURA_MERGE = 0.1   # o merge nunca passa de 10% da espessura da peç
 FRACAO_ESPESSURA_BEVEL = 0.4   # bevel de um lado: <= 40% da parede (ambos os lados: 2 x 40% < 100%)
 LIMITE_NGON_BEAUTY = 64        # n-gons maiores usam ear clip (beauty é lento)
 
+# Contorno do adesivo: o PathDraw grava CMYK 0,100,0,0 e o Corel exporta um hex que varia com o perfil
+# (#ec008c, #e6007e, #ff00ff...). Essa família magenta vira o hex canônico '#ec268f' (Adesivo_Padrao).
+COR_ADESIVO_HEX = '#ec268f'
+ADESIVO_MATIZ = (295.0, 345.0)   # graus; #ff00ff=300, #e6007e=321, #ec008c=326, #ec268f=328
+ADESIVO_SAT_MIN = 0.70           # fora: rosas claros como #f7adaf (0.29)
+ADESIVO_VAL_MIN = 0.85           # fora: tons escuros
+# Fora do matiz: #ed3237 (358), #f7adaf (359), #9d98ca (245), #3e4095 (238) não colidem.
+
+
+def eh_magenta_adesivo(cor):
+    """True se o hex (#rrggbb, já normalizado) é o magenta do adesivo ou um CMYK 0,100,0,0 convertido."""
+    if not isinstance(cor, str) or not re.fullmatch(r'#[0-9a-f]{6}', cor):
+        return False
+    r, g, b = (int(cor[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    return ADESIVO_MATIZ[0] <= h * 360.0 <= ADESIVO_MATIZ[1] and s >= ADESIVO_SAT_MIN and v >= ADESIVO_VAL_MIN
+
+
+def canonizar_cor_contorno(cor):
+    """Cor de contorno já normalizada -> a chave da tabela de materiais. Só o magenta do adesivo muda."""
+    return COR_ADESIVO_HEX if eh_magenta_adesivo(cor) else cor
+
+
 _BOOLS = ("tratar", "dissolve", "arredondar", "suavizar", "desfoque", "escala_referencia", "animacao", "animacao_previa")
 
 

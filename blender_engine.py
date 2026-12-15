@@ -344,7 +344,7 @@ def analisar_e_preparar_svg(caminho_svg):
                     cor_limpa = stroke.replace('"', '').replace("'", "").replace('\n', '').replace(' ', '').lower()
                     if len(cor_limpa) == 4 and cor_limpa.startswith('#'):
                         cor_limpa = f"#{cor_limpa[1]*2}{cor_limpa[2]*2}{cor_limpa[3]*2}"
-                    cor_contorno = cor_limpa
+                    cor_contorno = malha_logica.canonizar_cor_contorno(cor_limpa)
 
                 if cor_contorno and cor_contorno not in REGRAS_MATERIAIS:
                     elementos_para_remover.append((pai, filho))

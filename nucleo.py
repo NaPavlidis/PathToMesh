@@ -114,7 +114,7 @@ def identificar_material(cor_contorno):
     # Só vale a cor de contorno EXATA da tabela; qualquer outra é descartada pelo motor
     if not cor_contorno:
         return None
-    return MAPA_MATERIAIS.get(cor_contorno)
+    return MAPA_MATERIAIS.get(malha_logica.canonizar_cor_contorno(cor_contorno))
 
 def listar_pecas_svg(root):
     # Percorre as peças como o motor: o que está dentro de clipPath/mask é removido e não conta

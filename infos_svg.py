@@ -2,6 +2,8 @@ import os
 import re
 import xml.etree.ElementTree as ET
 
+import malha_logica
+
 try:
     from svgpathtools import parse_path
     HAS_SVGPATH = True
@@ -61,7 +63,7 @@ def identificar_material(cor_contorno):
     # Só vale a cor de contorno EXATA da tabela; qualquer outra é descartada pelo motor
     if not cor_contorno:
         return None
-    return MAPA_MATERIAIS.get(cor_contorno)
+    return MAPA_MATERIAIS.get(malha_logica.canonizar_cor_contorno(cor_contorno))
 
 
 def listar_pecas_svg(root):
