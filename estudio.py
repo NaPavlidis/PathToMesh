@@ -9,7 +9,11 @@ As luzes e malhas da cena base só são ocultadas; as peças do troféu e a resi
 (o que é da cena base vem de objetos_da_cena(), chamada antes de importar o SVG, e não do nome).
 Recurso que faltar na versão do Blender só gera aviso no log (_definir).
 """
+import contextlib
 import math
+import os
+import shutil
+import tempfile
 import warnings
 
 import bpy
@@ -29,6 +33,17 @@ ESTUDIOS = {
     "escuro_quente": {"fundo": (.034, .031, .028), "halo": 4.4, "chao": 2.2, "cor_halo": (1, .80, .58),
                       "principal": 6.5, "frente": 4.5, "contra": (3.5, 3.0), "cor_contra": (1, .82, .58), "reflexo": .858},
 }
+
+# Prévia rápida (EEVEE): o EEVEE não aplica o 'spread' das luzes de área, que chegam mais fracas.
+# Multiplicadores de partida por luz; calibrar_previa() ainda os ajusta contra 1 quadro do Cycles.
+MULT_PREVIA = {"Estudio_Chao": 1.0, "Estudio_Halo": 1.8, "Estudio_Principal": 2.7, "Estudio_Frente": 2.7,
+               "Estudio_Contra_E": 9.3, "Estudio_Contra_D": 9.3}
+LUZES_DO_FUNDO = ("Estudio_Chao", "Estudio_Halo")
+MEDIDA_RESOLUCAO = (136, 170)
+MEDIDA_SAMPLES_CYCLES = 48
+MEDIDA_PASSOS = 5
+MEDIDA_TOLERANCIA = .05
+GANHO_MINIMO, GANHO_MAXIMO = .15, 8.0
 
 # O estúdio montado nesta execução (None = 'cena' ou falha: nada gira e nada muda)
 _ativo = None
@@ -335,6 +350,172 @@ def animar(camera, quadros, previa=False):
         _aproximar_eevee(scene)
     print(f">>> Estúdio automático: giro acompanha a câmera em {quadros} quadros "
           f"({math.degrees(angulos[0]):.1f}° a {math.degrees(angulos[-1]):.1f}°)", flush=True)
+
+
+def proximo_ganho(historico, alvo):
+    """Próximo ganho pela secante. historico = [(ganho, luminância), ...], o mais novo por último."""
+    ganho, valor = historico[-1]
+    if len(historico) > 1 and abs(ganho - historico[-2][0]) > 1e-3:
+        inclinacao = (valor - historico[-2][1]) / (ganho - historico[-2][0])
+        novo = ganho + (alvo - valor) / inclinacao if inclinacao > 1e-6 else ganho
+    else:
+        novo = ganho * alvo / max(valor, 1e-6)
+    return min(GANHO_MAXIMO, max(GANHO_MINIMO, novo))
+
+
+def ajustar_ganhos(medir, alvo):
+    """Um ganho por grupo de luzes até medir(ganhos) ficar a MEDIDA_TOLERANCIA do alvo, em no máximo
+    MEDIDA_PASSOS medições. medir e alvo são {grupo: luminância}. Devolve o MELHOR passo medido:
+    (ganhos, {grupo: medido / alvo})."""
+    if not all(math.isfinite(v) and v > 1e-5 for v in alvo.values()):
+        raise ValueError(f"alvo sem luz para comparar {alvo}")
+    ganhos, historico, melhor = dict.fromkeys(alvo, 1.0), [], None
+    for _ in range(MEDIDA_PASSOS):
+        medido = medir(dict(ganhos))
+        razoes = {g: medido[g] / alvo[g] for g in alvo}
+        if not all(math.isfinite(r) for r in razoes.values()):
+            raise ValueError(f"medição inválida {medido}")
+        erro = max(abs(r - 1) for r in razoes.values())
+        if melhor is None or erro < melhor[0]:
+            melhor = (erro, ganhos, razoes)
+        if erro <= MEDIDA_TOLERANCIA:
+            break
+        historico.append((ganhos, medido))
+        ganhos = {g: proximo_ganho([(k[g], v[g]) for k, v in historico], alvo[g]) for g in alvo}
+    return melhor[1], melhor[2]
+
+
+@contextlib.contextmanager
+def _preservando(itens):
+    """Devolve cada (objeto, atributo) ao valor de antes, na ordem dada, mesmo com erro no meio."""
+    antes = [(alvo, nome, getattr(alvo, nome)) for alvo, nome in itens if hasattr(alvo, nome)]
+    try:
+        yield
+    finally:
+        for alvo, nome, valor in antes:
+            try:
+                setattr(alvo, nome, valor)
+            except Exception as e:
+                _aviso(f"{nome} não restaurado ({e})")
+
+
+def _ler_exr(caminho):
+    """Pixels lineares (altura, largura, RGBA) do EXR."""
+    import numpy
+    imagem = bpy.data.images.load(caminho)
+    try:
+        largura, altura = imagem.size
+        return numpy.array(imagem.pixels[:]).reshape(altura, largura, 4)
+    finally:
+        bpy.data.images.remove(imagem)
+
+
+def _mascaras(recorte):
+    """Do quadro sem o fundo e com filme transparente: onde é troféu e onde é fundo."""
+    alfa = recorte[..., 3]
+    mascaras = {"fundo": alfa < .02, "trofeu": alfa > .98}
+    if not all(m.sum() >= 20 for m in mascaras.values()):
+        raise ValueError("o troféu ou o fundo não aparece no quadro medido")
+    return mascaras
+
+
+def _luminancias(rgba, mascaras):
+    """Luminância linear média de cada região."""
+    lum = rgba[..., :3] @ (.2126, .7152, .0722)
+    return {nome: float(lum[m].clip(0, 1).mean()) for nome, m in mascaras.items()}
+
+
+def _medir_ganhos(scene, luzes, fundo, aplicar, pasta):
+    """1 quadro do meio do vídeo no Cycles (alvo) e até MEDIDA_PASSOS no EEVEE. A cena volta como estava."""
+    render, imagem, cycles = scene.render, scene.render.image_settings, scene.cycles
+    motor = render.engine
+    caminho = os.path.join(pasta, "medida.exr")
+    itens = [(render, "engine"), (render, "resolution_x"), (render, "resolution_y"),
+             (render, "resolution_percentage"), (render, "film_transparent"), (render, "use_persistent_data"),
+             (render, "filepath"), (cycles, "samples"), (cycles, "use_denoising"), (fundo, "hide_render"),
+             (imagem, "media_type"), (imagem, "file_format"), (imagem, "color_mode"), (imagem, "color_depth")]
+    itens += [(o.data, "specular_factor") for o in luzes]
+    especular = [(o.data, o.data.specular_factor) for o in luzes if hasattr(o.data, "specular_factor")]
+
+    def renderizar():
+        if os.path.exists(caminho):
+            os.remove(caminho)    # render que não grave nada não pode reaproveitar a medida anterior
+        bpy.ops.render.render(write_still=True)
+        return _ler_exr(caminho)
+
+    quadro_antes = scene.frame_current
+    try:
+        with _preservando(itens):
+            scene.frame_set((scene.frame_start + scene.frame_end) // 2)
+            render.resolution_x, render.resolution_y = MEDIDA_RESOLUCAO
+            render.resolution_percentage = 100
+            render.use_persistent_data = False    # as potências mudam entre um render e outro
+            if hasattr(imagem, "media_type"):     # Blender 5: antes do formato (o vídeo deixa em VIDEO)
+                imagem.media_type = 'IMAGE'
+            imagem.file_format = 'OPEN_EXR'
+            imagem.color_mode = 'RGBA'
+            imagem.color_depth = '32'
+            render.filepath = caminho
+
+            escondido, transparente = fundo.hide_render, render.film_transparent
+            fundo.hide_render, render.film_transparent = True, True
+            mascaras = _mascaras(renderizar())
+            fundo.hide_render, render.film_transparent = escondido, transparente
+
+            # o alvo é como o vídeo final sai: Cycles, com o reflexo de todas as luzes
+            render.engine = 'CYCLES'
+            cycles.samples = MEDIDA_SAMPLES_CYCLES
+            cycles.use_denoising = False
+            for dados, _ in especular:
+                dados.specular_factor = 1.0
+            alvo = _luminancias(renderizar(), mascaras)
+            for dados, valor in especular:
+                dados.specular_factor = valor
+            render.engine = motor
+
+            def medir(ganhos):
+                aplicar(ganhos)
+                return _luminancias(renderizar(), mascaras)
+
+            return ajustar_ganhos(medir, alvo)
+    finally:
+        scene.frame_set(quadro_antes)
+
+
+def calibrar_previa(scene):
+    """Prévia rápida: acerta a potência das luzes do EEVEE pelo brilho do Cycles. Chamar depois de
+    escolher o motor e antes do vídeo. Sem estúdio montado, ou com a prévia no Cycles, não faz nada.
+    Uma falha não derruba o vídeo: ficam os multiplicadores de partida."""
+    if _ativo is None or scene.render.engine == 'CYCLES':
+        return
+    try:
+        luzes = [o for o in _ativo["criados"] if o.type == 'LIGHT']
+        potencias = [(o, o.data.energy) for o in luzes]
+
+        def aplicar(ganhos):
+            for o, potencia in potencias:
+                grupo = "fundo" if o.name in LUZES_DO_FUNDO else "trofeu"
+                o.data.energy = potencia * MULT_PREVIA.get(o.name, 1.0) * ganhos[grupo]
+
+        ganhos = {"fundo": 1.0, "trofeu": 1.0}
+        pasta = None
+        try:
+            fundo = next(o for o in _ativo["criados"] if o.name == NOME_FUNDO)
+            pasta = tempfile.mkdtemp(prefix="ptm_previa_")
+            ganhos, razoes = _medir_ganhos(scene, luzes, fundo, aplicar, pasta)
+            longe = any(abs(r - 1) > MEDIDA_TOLERANCIA for r in razoes.values())
+            print(f">>> Prévia rápida: ajustando o brilho: ganhos fundo {ganhos['fundo']:.2f}, troféu "
+                  f"{ganhos['trofeu']:.2f}; razão EEVEE/Cycles fundo {razoes['fundo']:.2f}, troféu "
+                  f"{razoes['trofeu']:.2f}{' (melhor passo, fora de 5%)' if longe else ''}", flush=True)
+        except Exception as e:
+            print(f">>> Prévia rápida: ajustando o brilho: não foi possível medir ({type(e).__name__}: {e}); "
+                  "usando os multiplicadores de partida", flush=True)
+        finally:
+            if pasta:
+                shutil.rmtree(pasta, ignore_errors=True)
+            aplicar(ganhos)
+    except Exception as e:
+        _aviso(f"brilho da prévia não ajustado ({e})")
 
 
 def _aproximar_eevee(scene):

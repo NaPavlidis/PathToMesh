@@ -1428,6 +1428,7 @@ def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
         motor = configurar_previa_rapida(scene)
         print(f">>> Prévia rápida: {motor}, {scene.render.resolution_x}x{scene.render.resolution_y}, "
               f"{malha_logica.PREVIA_SAMPLES} samples", flush=True)
+        estudio.calibrar_previa(scene)   # só com o estúdio montado e no EEVEE; antes do handler de progresso
     caminho = os.path.join(pasta_saida_renders, "Animacao_Camera_previa.mp4" if previa else "Animacao_Camera.mp4")
     scene.render.use_file_extension = True
     scene.render.filepath = caminho
