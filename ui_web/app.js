@@ -827,7 +827,8 @@
     escala_referencia: ['cfg-malha-escala', 'bool'], altura_referencia_cm: ['cfg-malha-altura', 'txt'],
     bevel_segmentos: ['cfg-malha-segmentos', 'txt'], suavizar_graus: ['cfg-malha-suavizar-graus', 'txt'],
     animacao: ['cfg-malha-animacao', 'bool'], animacao_duracao_s: ['cfg-malha-anim-duracao', 'txt'],
-    animacao_fps: ['cfg-malha-anim-fps', 'txt'], animacao_previa: ['cfg-malha-anim-previa', 'bool']
+    animacao_fps: ['cfg-malha-anim-fps', 'txt'], animacao_previa: ['cfg-malha-anim-previa', 'bool'],
+    estudio: ['cfg-malha-estudio', 'txt']
   };
 
   // Estado dependente: o bloco fica cinza, os campos desabilitados e o motivo aparece
@@ -877,7 +878,9 @@
 
   function atualizarResumos() {
     $('res-pastas').textContent = 'Catálogo: ' + ultimaParte($('cfg-catalogo').value);
-    $('res-render').textContent = $('cfg-blend').value + ' · ' + $('cfg-samples').value + ' samples';
+    var estudio = $('cfg-malha-estudio');
+    var nomeEstudio = estudio.value === 'cena' || !estudio.selectedOptions ? $('cfg-blend').value : estudio.selectedOptions[0].textContent;
+    $('res-render').textContent = nomeEstudio + ' · ' + $('cfg-samples').value + ' samples';
     var malha = [];
     if ($('cfg-malha-tratar').checked) malha.push('tratada');
     if ($('cfg-malha-arredondar').checked) malha.push('bordas ' + $('cfg-malha-bevel-mm').value + ' mm');

@@ -352,7 +352,12 @@
           <summary class="cartao-cab"><h2 class="headline-md">Renderização</h2><span id="res-render" class="secao-resumo mono-sm suave"></span></summary>
           <div class="pilha-lg">
             <div class="campo-busca">
-              <label for="cfg-blend" class="label-md destaque">Estúdio Base (.blend) Ativo:</label>
+              <label for="cfg-malha-estudio" class="label-md destaque">Estúdio do render:</label>
+              <span class="body-sm apagado">Os escuros trazem fundo e luzes prontos; o último usa os da cena abaixo.</span>
+              <select id="cfg-malha-estudio" class="campo"><option value="escuro">Escuro (padrão)</option><option value="escuro_quente">Escuro quente</option><option value="cena">Cena do Blender (como antes)</option></select>
+            </div>
+            <div class="campo-busca">
+              <label for="cfg-blend"class="label-md destaque">Estúdio Base (.blend) Ativo:</label>
               <span class="body-sm apagado">Cena de estúdio usada no render (da pasta dos estúdios).</span>
               <select id="cfg-blend" class="campo"></select>
             </div>

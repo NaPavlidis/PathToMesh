@@ -410,6 +410,20 @@ class SettingsWindow(tk.Toplevel):
             conteudo, "Renderização", aberta=False, ao_alternar=self._ajustar_tamanho_se_pronto)
         cartao_render.pack(fill="x", padx=ESPACO['g'], pady=(0, ESPACO['m']))
 
+        # Estúdio do render: a tela mostra o nome; malha_vars["estudio"] guarda o valor salvo
+        f_est = tk.Frame(corpo_render, bg=sup)
+        f_est.pack(fill="x", pady=(0, ESPACO['m']))
+        tk.Label(f_est, text="Estúdio do render:", fg=TEMA['destaque'], bg=sup, font=FONTES['rotulo'], anchor="w").pack(fill="x")
+        tk.Label(f_est, text="Os escuros trazem fundo e luzes prontos; o último usa os da cena abaixo.",
+                 fg=TEMA['texto_apagado'], bg=sup, font=FONTES['dica'], anchor="w").pack(fill="x", pady=(0, ESPACO['xs']))
+        estudios = malha_logica.ESTUDIOS
+        self._estudio_nome_var = tk.StringVar(value=estudios[self.malha_vars["estudio"].get()])
+        menu_estudio = tk.OptionMenu(
+            f_est, self._estudio_nome_var, *estudios.values(),
+            command=lambda nome: self.malha_vars["estudio"].set(next(k for k, v in estudios.items() if v == nome)))
+        estilizar_optionmenu(menu_estudio)
+        menu_estudio.pack(fill="x")
+
         # Dropdown Blend
         f_sel = tk.Frame(corpo_render, bg=sup)
         f_sel.pack(fill="x", pady=(0, ESPACO['m']))

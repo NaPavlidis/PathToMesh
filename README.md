@@ -22,6 +22,7 @@ Só vale a cor de contorno **exata** da tabela de materiais (sem diferença entr
 | `assets/icones/` | Ícones e logos: `PathToMash-icon` é o ícone principal (janelas, atalhos e instalador); `1` é o logo do cabeçalho do app e do launcher, trocado pelo `2` quando a janela fica larga (veja o `README.md` da pasta) |
 | `docs/modelo-layout.html` | Modelo de layout (HTML) que serviu de referência para o visual |
 | `blender_engine.py` | Roda dentro do Blender (`bpy`): importa o SVG, aplica materiais e extrusão, configura câmeras e renderiza |
+| `estudio.py` | Estúdio automático dos renders (`bpy`, chamado pelo `blender_engine.py`): fundo, luzes e reflexos montados por script, que giram com a câmera |
 | `malha_logica.py` | Lógica pura (sem `bpy`) do tratamento de malha: opções, padrões, limites e quais arestas recebem bevel. Testável fora do Blender |
 | `mapear_catalogo.py` | Mapeia o catálogo (`CATALOGO/<MODALIDADE>/<MODELO>/SVG/*.svg`) e mostra quais modelos estão prontos |
 | `infos_svg.py` | Analisa um SVG e lista as peças e os materiais encontrados |
@@ -98,6 +99,10 @@ Logo abaixo, no mesmo cartão, fica o **Desfoque de fundo** das câmeras (foco n
 **Animação de câmera:** com **Animação de câmera (direita → esquerda)** (desligada por padrão), depois das imagens o Blender gera `Animacao_Camera.mp4` (H.264, 1080×1350) na mesma pasta dos renders. A câmera `Camera_Animacao` vai da posição da Direita à da Esquerda em arco pela frente, sempre olhando para o troféu, com aceleração e desaceleração suaves, o mesmo desfoque e a escala de referência. **Duração (s)** (padrão 4; de 1 a 30) e **FPS** (padrão 30; de 12 a 60) só valem com a opção ligada. Cada quadro é um render completo (4 s a 30 fps = 120), então demora muito mais que as imagens. O vídeo não aparece na galeria do app. Salvo em `malha.animacao`, `malha.animacao_duracao_s` e `malha.animacao_fps`.
 
 **Prévia rápida da animação** (ligada por padrão; só vale com a animação ligada; `malha.animacao_previa`): em vez do vídeo final, grava `Animacao_Camera_previa.mp4` em 544×680, com EEVEE (16 samples), sem Freestyle (sem os contornos) e sem motion blur; o desfoque de fundo continua. Se o EEVEE não existir, usa Cycles com 16 samples e sem denoise. As imagens estáticas não mudam. Para o vídeo na qualidade final, desmarque a opção. O tempo por quadro aparece no log do render (`>>> Vídeo: ... s por quadro`).
+
+**Estúdio do render** (Configurações > Renderização, web e Tk; `malha.estudio`): **Escuro (padrão)**, **Escuro quente** ou **Cena do Blender (como antes)**. Configuração antiga, sem a chave, usa o Escuro. Nos dois escuros o `estudio.py` monta tudo por script, sem precisar de arquivo nem de cena escolhida: fundo infinito, luzes separadas para o troféu e para o fundo, janelas de luz que só aparecem nos reflexos e AgX Medium High Contrast, sem os contornos do Freestyle. Se houver uma cena `.blend` escolhida, ela é aberta e suas luzes e malhas ficam ocultas. O estúdio gira junto com a câmera: os 3 ângulos têm a mesma luz e, no vídeo, o troféu parece girar num estúdio fixo, com o reflexo correndo pelo acrílico. "Cena do Blender" mantém o comportamento anterior, com o Freestyle e a luz da cena.
+
+Na prévia rápida (EEVEE) o estúdio é aproximado: as luzes de contorno não têm o facho estreito do Cycles, as peças não refletem umas às outras e a luz ambiente pode sair um pouco mais clara. No modo interativo (sem render automático) o estúdio fica virado para a câmera Principal.
 
 **Acrílico:** a cor do acrílico usa HSV com **Value = 1** (sem preto e sem escurecimento; preto/sem cor vira branco), para refletir melhor. O adesivo continua com o padrão de sempre.
 

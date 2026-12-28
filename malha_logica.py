@@ -30,6 +30,7 @@ PADROES = {
     "animacao_duracao_s": 4.0,
     "animacao_fps": 30,
     "animacao_previa": True,   # vídeo em prévia rápida (EEVEE, baixa resolução); só vale com "animacao" ligada
+    "estudio": "escuro",       # estúdio automático (estudio.py): escuro | escuro_quente | cena (a cena .blend, como antes)
 }
 # Prévia rápida: 4:5 como as imagens e com lados pares (o H.264 não aceita 540x675)
 PREVIA_RESOLUCAO = (544, 680)
@@ -48,6 +49,8 @@ LIMITES = {
 }
 OPCOES_BORDAS = ("topo", "base", "ambos")
 OPCOES_PECAS = ("base", "todas")
+# valor salvo -> nome nas telas (a web repete os mesmos nomes no index.html)
+ESTUDIOS = {"escuro": "Escuro (padrão)", "escuro_quente": "Escuro quente", "cena": "Cena do Blender (como antes)"}
 BEVEL_MIN_MM = 0.05            # abaixo disso o bevel não vale a pena (peça muito fina): pula
 FRACAO_ESPESSURA_MERGE = 0.1   # o merge nunca passa de 10% da espessura da peça
 FRACAO_ESPESSURA_BEVEL = 0.4   # bevel de um lado: <= 40% da parede (ambos os lados: 2 x 40% < 100%)
@@ -135,6 +138,8 @@ def normalizar(dados=None):
             r[k] = str(v).strip().lower() if str(v).strip().lower() in OPCOES_BORDAS else padrao
         elif k == "bevel_pecas":
             r[k] = str(v).strip().lower() if str(v).strip().lower() in OPCOES_PECAS else padrao
+        elif k == "estudio":
+            r[k] = str(v).strip().lower() if str(v).strip().lower() in ESTUDIOS else padrao
         else:
             mn, mx = LIMITES[k]
             tipo = int if isinstance(padrao, int) and not isinstance(padrao, bool) else float

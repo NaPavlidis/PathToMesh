@@ -10,6 +10,7 @@ import time
 
 # O Blender roda este arquivo com --python: a pasta do projeto não entra sozinha no sys.path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import estudio  # noqa: E402
 import malha_logica  # noqa: E402
 
 # ==============================================================================
@@ -1361,6 +1362,7 @@ def renderizar_cena(cameras_nomes, pasta_saida_renders, cycles_samples):
     try:
         for idx_cam, (nome_cam, cam) in enumerate(cameras_validas):
             scene.camera = cam
+            estudio.girar_para(cam)   # estúdio automático: a mesma luz em todos os ângulos
             scene.render.filepath = os.path.join(pasta_dest, f"{nome_cam}.png")
             _estado_render.update(passada="principal", ultimo=None)
             print(f"PTM_CAMERA {idx_cam + 1}/{n_cams} {nome_cam}", flush=True)
@@ -1564,6 +1566,7 @@ def processar_svg_no_blender(
     opcoes_malha = malha_logica.normalizar(opcoes_malha)
     marcar_etapa("estudio", "Abrindo o estúdio base")
     carregar_estudio_e_hdri(caminho_blend)
+    objetos_base = estudio.objetos_da_cena()
     marcar_etapa("svg", "Lendo e importando o SVG")
     caminho_temp, dados_extraidos, imagens_disponiveis = analisar_e_preparar_svg(caminho_svg)
     if not caminho_temp: return
@@ -1580,10 +1583,13 @@ def processar_svg_no_blender(
     marcar_etapa("cameras", "Posicionando as câmeras")
     escalar_para_altura_de_referencia(objetos_importados, opcoes_malha)
     cameras_filtradas = configurar_cameras(objetos_importados, cameras_para_renderizar, opcoes_malha)
+    estudio.montar(opcoes_malha["estudio"], objetos_importados, objetos_base)   # 'cena': não faz nada
 
     if renderizar and pasta_saida_renders and cameras_filtradas:
         marcar_etapa("render", "Renderizando as câmeras")
         renderizar_cena(cameras_filtradas, pasta_saida_renders, cycles_samples)
+        estudio.animar(bpy.data.objects.get(NOME_CAMERA_ANIMACAO), malha_logica.quadros_animacao(opcoes_malha),
+                       opcoes_malha["animacao_previa"])
         renderizar_animacao(pasta_saida_renders, opcoes_malha)   # não faz nada com a opção desligada
     else:
         print(">>> Modo interativo ativo ou nenhuma câmera válida foi selecionada.", flush=True)
