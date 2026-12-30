@@ -703,7 +703,7 @@ def carregar_imagem_do_adesivo(caminho_imagem):
     print(f">>> Aviso: imagem do adesivo não abriu: {caminho_imagem} ({motivo})", flush=True)
     return None
 
-def aplicar_materiais_e_empilhar(elementos_mapeados,imagens_disponiveis, usar_verniz,usar_textura, opcoes_malha=None):
+def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis,usar_verniz,usar_textura, opcoes_malha=None):
     print(f">>> Aplicando materiais, texturas e extrusões...", flush=True)
     idx_imagem_global = 0
     suporte_dos_objetos = {}
