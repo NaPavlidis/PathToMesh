@@ -390,9 +390,11 @@ def analisar_e_preparar_svg(caminho_svg):
     if os.path.exists(pasta_imagens):
         for img_nome in imagens_no_svg:
             caminho_img = os.path.join(pasta_imagens, os.path.basename(img_nome))
-            if os.path.exists(caminho_img) and caminho_img not in imagens_disponiveis:
+            if caminho_img not in imagens_disponiveis:
                 imagens_disponiveis.append(caminho_img)
-        if not imagens_disponiveis:
+        # Uma imagem que falta continua na lista (avisada ao aplicar): tirá-la deslocaria as seguintes.
+        if not any(os.path.exists(c) for c in imagens_disponiveis):
+            imagens_disponiveis = []
             for arquivo in os.listdir(pasta_imagens):
                 if arquivo.lower().endswith(('.png', '.jpg', '.jpeg')):
                     imagens_disponiveis.append(os.path.join(pasta_imagens, arquivo))
@@ -684,10 +686,28 @@ def mapear_e_ordenar_elementos(objetos_importados, dados_extraidos):
     elementos_mapeados.sort(key=lambda x: (0 if x['eh_base'] else 1, x['indice_svg']))
     return elementos_mapeados
 
-def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_verniz,usar_textura, opcoes_malha=None):
+def carregar_imagem_do_adesivo(caminho_imagem):
+    """Lê sempre o arquivo da pasta do troféu. Nunca procura pelo nome: a cena .blend pode guardar
+    uma imagem antiga com o mesmo nome. Devolve None (com aviso no log) se não der para abrir."""
+    if not os.path.exists(caminho_imagem):
+        print(f">>> Aviso: imagem do adesivo não encontrada: {caminho_imagem}", flush=True)
+        return None
+    try:
+        imagem = bpy.data.images.load(filepath=caminho_imagem, check_existing=False)
+        if imagem.size[0]:   # arquivo corrompido "carrega" com tamanho 0
+            return imagem
+        bpy.data.images.remove(imagem)
+        motivo = "arquivo inválido"
+    except RuntimeError as e:
+        motivo = str(e)
+    print(f">>> Aviso: imagem do adesivo não abriu: {caminho_imagem} ({motivo})", flush=True)
+    return None
+
+def aplicar_materiais_e_empilhar(elementos_mapeados,imagens_disponiveis, usar_verniz,usar_textura, opcoes_malha=None):
     print(f">>> Aplicando materiais, texturas e extrusões...", flush=True)
     idx_imagem_global = 0
     suporte_dos_objetos = {}
+    materiais_adesivo = {}   # só os criados agora: os guardados na cena têm a arte antiga
 
     for item in elementos_mapeados:
         obj = item['obj']
@@ -772,8 +792,11 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_v
         if tipo_material == 'ADESIVO': 
             nome_mat_unico = f"Mat_Adesivo_{nome_base}"
 
-        mat = bpy.data.materials.get(nome_mat_unico)
-        
+        if tipo_material == 'ADESIVO':
+            mat = materiais_adesivo.get(nome_mat_unico)
+        else:
+            mat = bpy.data.materials.get(nome_mat_unico)
+
         # --- CRIAÇÃO OU ATUALIZAÇÃO DO MATERIAL ---
         if tipo_material in ['MDF', 'MDF_COSTAS', 'BASE'] and usar_textura:
             if not mat:
@@ -811,8 +834,7 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_v
                 if tipo_material == 'ADESIVO' and imagens_disponiveis:
                     caminho_imagem = imagens_disponiveis[idx_imagem_global % len(imagens_disponiveis)]
                     idx_imagem_global += 1 
-                    img_nome_arquivo = os.path.basename(caminho_imagem)
-                    img_blender = bpy.data.images.get(img_nome_arquivo) or (bpy.data.images.load(filepath=caminho_imagem) if os.path.exists(caminho_imagem) else None)
+                    img_blender = carregar_imagem_do_adesivo(caminho_imagem)
                     
                     tex_node = nodes.new('ShaderNodeTexImage')
                     if img_blender: tex_node.image = img_blender
@@ -855,6 +877,8 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_v
                 if 'IOR' in bsdf.inputs and 'ior' in regra: 
                     bsdf.inputs['IOR'].default_value = regra['ior']
 
+        if tipo_material == 'ADESIVO':
+            materiais_adesivo[nome_mat_unico] = mat
         obj.data.materials.append(mat)
         bpy.context.view_layer.update()
 
