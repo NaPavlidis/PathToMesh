@@ -15,6 +15,7 @@ import operator
 import os
 import shutil
 import tempfile
+import time
 import warnings
 
 import bpy
@@ -460,8 +461,8 @@ def _texto_cores(cores):
 @contextlib.contextmanager
 def cores_das_fotos(scene):
     """Durante o vídeo, mantém os valores de cor que as fotos usaram. Uma animação ou driver da cena base
-    pode trocá-los a cada quadro, por isso são repostos também depois de cada troca de quadro. Sem
-    estúdio montado, não faz nada."""
+    pode trocá-los a cada quadro e a cada render, por isso são repostos depois de cada troca de quadro e
+    antes de cada render. Sem estúdio montado, não faz nada."""
     cores = (_referencia or {}).get("cores")
     if _ativo is None or not cores:
         yield
@@ -475,30 +476,43 @@ def cores_das_fotos(scene):
             print(f"⚠️ Vídeo: {c} estava {_texto_valor(v)} e nas fotos era {_texto_valor(cores[c])}; "
                   "valor das fotos reposto", flush=True)
 
-    lista = bpy.app.handlers.frame_change_post
+    listas = (bpy.app.handlers.frame_change_post, bpy.app.handlers.render_pre)
     repor()
-    lista.append(repor)
+    for lista in listas:
+        lista.append(repor)
     try:
         yield
     finally:
-        if repor in lista:
-            lista.remove(repor)
+        for lista in listas:
+            if repor in lista:
+                lista.remove(repor)
 
 
 # ------------------------------------------------------------------ referência: a foto do Cycles
-def guardar_foto(scene, camera, caminho, inicio):
-    """Depois de cada foto: guarda os valores de cor e qual arquivo serve de referência de brilho
-    (de preferência a Camera_Principal). inicio = time.time() de antes do render."""
+def antes_da_foto(scene):
+    """(hora, valores de cor) de antes do render, para guardar_foto. A foto é gravada com estes valores;
+    depois dela, uma animação da cena base já pode tê-los trocado."""
+    try:
+        return time.time(), _ler_cores(scene) if _ativo else {}
+    except Exception as e:
+        _aviso(f"valores de cor das fotos não lidos ({e})")
+        return time.time(), {}
+
+
+def guardar_foto(scene, camera, caminho, antes):
+    """Depois de cada foto: guarda os valores de cor dela e o arquivo como referência de brilho
+    (de preferência a Camera_Principal). antes = antes_da_foto()."""
     global _referencia
     if _ativo is None:
         return
     try:
+        inicio, cores = antes
         if _referencia is None:
-            _referencia = {"cores": _ler_cores(scene)}
+            _referencia = {"cores": cores}
         # 2 s de folga: há sistema de arquivos que arredonda a hora
         valida = os.path.isfile(caminho) and os.path.getmtime(caminho) >= inicio - 2
         if valida and ("foto" not in _referencia or camera.name == CAMERA_REFERENCIA):
-            _referencia.update(foto=caminho, camera=camera, quadro=scene.frame_current)
+            _referencia.update(cores=cores, foto=caminho, camera=camera, quadro=scene.frame_current)
     except Exception as e:
         _aviso(f"foto de referência não guardada ({e})")
 

@@ -1392,9 +1392,9 @@ def renderizar_cena(cameras_nomes, pasta_saida_renders, cycles_samples):
             print(f"PTM_CAMERA {idx_cam + 1}/{n_cams} {nome_cam}", flush=True)
             print(f">>> Renderizando câmera: {nome_cam} via Cycles...", flush=True)
             # As samples são as que o próprio Cycles informa ao render_stats; nada é simulado aqui.
-            inicio_foto = time.time()
+            antes = estudio.antes_da_foto(scene)
             bpy.ops.render.render(write_still=True)
-            estudio.guardar_foto(scene, cam, scene.render.filepath, inicio_foto)   # referência do vídeo
+            estudio.guardar_foto(scene, cam, scene.render.filepath, antes)   # referência do vídeo; só lê
             print(f"PTM_CAMERA_FIM {idx_cam + 1}/{n_cams} {nome_cam}", flush=True)
     finally:
         for lista, funcao in registrados:
