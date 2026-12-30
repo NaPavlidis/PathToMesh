@@ -1392,7 +1392,9 @@ def renderizar_cena(cameras_nomes, pasta_saida_renders, cycles_samples):
             print(f"PTM_CAMERA {idx_cam + 1}/{n_cams} {nome_cam}", flush=True)
             print(f">>> Renderizando câmera: {nome_cam} via Cycles...", flush=True)
             # As samples são as que o próprio Cycles informa ao render_stats; nada é simulado aqui.
+            inicio_foto = time.time()
             bpy.ops.render.render(write_still=True)
+            estudio.guardar_foto(scene, cam, scene.render.filepath, inicio_foto)   # referência do vídeo
             print(f"PTM_CAMERA_FIM {idx_cam + 1}/{n_cams} {nome_cam}", flush=True)
     finally:
         for lista, funcao in registrados:
@@ -1452,8 +1454,20 @@ def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
         motor = configurar_previa_rapida(scene)
         print(f">>> Prévia rápida: {motor}, {scene.render.resolution_x}x{scene.render.resolution_y}, "
               f"{malha_logica.PREVIA_SAMPLES} samples", flush=True)
-        estudio.calibrar_previa(scene)   # só com o estúdio montado e no EEVEE; antes do handler de progresso
     caminho = os.path.join(pasta_saida_renders, "Animacao_Camera_previa.mp4" if previa else "Animacao_Camera.mp4")
+    with estudio.cores_das_fotos(scene):     # só com o estúdio montado
+        scene.frame_set(1)                   # o que a cena base anima aparece aqui, antes de medir
+        if previa:
+            estudio.calibrar_previa(scene)   # só no EEVEE; antes do handler de progresso
+        _gravar_video(scene, caminho, quadros, op["animacao_fps"])
+        capa = salvar_capa_video(scene, caminho, quadros)
+        if previa:
+            estudio.conferir_previa(scene, capa)
+    return caminho
+
+
+def _gravar_video(scene, caminho, quadros, fps):
+    """Renderiza os quadros no MP4, com o progresso (PTM_QUADRO)."""
     scene.render.use_file_extension = True
     scene.render.filepath = caminho
 
@@ -1466,7 +1480,7 @@ def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
     if lista is not None:
         lista.append(quadro_gravado)
     print("PTM_ETAPA animacao", flush=True)
-    print(f">>> Animação de câmera: {quadros} quadros a {op['animacao_fps']} fps", flush=True)
+    print(f">>> Animação de câmera: {quadros} quadros a {fps} fps", flush=True)
     try:
         bpy.ops.render.render(animation=True)
     finally:
@@ -1475,8 +1489,6 @@ def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
     total = time.monotonic() - inicio
     print(f">>> Vídeo: {total:.1f} s no total, {total / quadros:.2f} s por quadro", flush=True)
     print(f"Vídeo salvo em: {caminho}", flush=True)
-    salvar_capa_video(scene, caminho, quadros)
-    return caminho
 
 
 def salvar_capa_video(scene, caminho_video, quadros):
@@ -1613,6 +1625,8 @@ def processar_svg_no_blender(
     if renderizar and pasta_saida_renders and cameras_filtradas:
         marcar_etapa("render", "Renderizando as câmeras")
         renderizar_cena(cameras_filtradas, pasta_saida_renders, cycles_samples)
+        if malha_logica.quadros_animacao(opcoes_malha):
+            estudio.garantir_referencia(bpy.context.scene, opcoes_malha["animacao_previa"])
         estudio.animar(bpy.data.objects.get(NOME_CAMERA_ANIMACAO), malha_logica.quadros_animacao(opcoes_malha),
                        opcoes_malha["animacao_previa"])
         renderizar_animacao(pasta_saida_renders, opcoes_malha)   # não faz nada com a opção desligada

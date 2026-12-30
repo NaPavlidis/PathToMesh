@@ -11,6 +11,7 @@ Recurso que faltar na versão do Blender só gera aviso no log (_definir).
 """
 import contextlib
 import math
+import operator
 import os
 import shutil
 import tempfile
@@ -35,7 +36,7 @@ ESTUDIOS = {
 }
 
 # Prévia rápida (EEVEE): o EEVEE não aplica o 'spread' das luzes de área, que chegam mais fracas.
-# Multiplicadores de partida por luz; calibrar_previa() ainda os ajusta contra 1 quadro do Cycles.
+# Multiplicadores de partida por luz; calibrar_previa() ainda os ajusta contra a foto do Cycles.
 MULT_PREVIA = {"Estudio_Chao": 1.0, "Estudio_Halo": 1.8, "Estudio_Principal": 2.7, "Estudio_Frente": 2.7,
                "Estudio_Contra_E": 9.3, "Estudio_Contra_D": 9.3}
 LUZES_DO_FUNDO = ("Estudio_Chao", "Estudio_Halo")
@@ -44,9 +45,18 @@ MEDIDA_SAMPLES_CYCLES = 48
 MEDIDA_PASSOS = 5
 MEDIDA_TOLERANCIA = .05
 GANHO_MINIMO, GANHO_MAXIMO = .15, 8.0
+CONFERENCIA_TOLERANCIA = .10
+CAMERA_REFERENCIA = "Camera_Principal"
+# O que transforma a luz em cor na imagem gravada, na ordem de repor (um limita as opções do seguinte)
+CORES = ("render.image_settings.color_management", "display_settings.display_device", "display_settings.emulation",
+         "view_settings.view_transform", "view_settings.look", "view_settings.exposure", "view_settings.gamma",
+         "view_settings.use_curve_mapping", "view_settings.use_white_balance",
+         "view_settings.white_balance_temperature", "view_settings.white_balance_tint")
 
 # O estúdio montado nesta execução (None = 'cena' ou falha: nada gira e nada muda)
 _ativo = None
+# Das fotos desta execução: cores, foto (ou pixels), camera, quadro e, depois de medida, alvo
+_referencia = None
 
 
 def _aviso(texto):
@@ -250,8 +260,8 @@ def _desfazer(criados, mundo_antes):
 def montar(nome, objetos_trofeu, objetos_base):
     """Monta o estúdio 'nome' em volta do troféu. objetos_trofeu = lista do motor; objetos_base =
     objetos_da_cena(). Com 'cena' (ou nome desconhecido) não faz nada. Uma falha não derruba o render."""
-    global _ativo
-    _ativo = None
+    global _ativo, _referencia
+    _ativo = _referencia = None
     op = ESTUDIOS.get(nome)
     if not op:
         return None
@@ -329,6 +339,14 @@ def girar_para(camera):
     _aplicar_giro(angulo_da_camera(camera.matrix_world.translation, _ativo["centro"]))
 
 
+def _gravar_giro(angulos):
+    _ativo["angulos"] = angulos
+    for quadro, angulo in enumerate(angulos, start=1):
+        _aplicar_giro(angulo)
+        _ativo["giro"].keyframe_insert(data_path="rotation_euler", index=2, frame=quadro)
+        _ativo["angulo"].keyframe_insert(data_path="default_value", frame=quadro)
+
+
 def animar(camera, quadros, previa=False):
     """Vídeo: um keyframe de giro por quadro, como na câmera (mesma interpolação), lido da posição
     dela em cada quadro. Chamar depois das imagens. Sem estúdio montado, não faz nada."""
@@ -341,10 +359,7 @@ def animar(camera, quadros, previa=False):
         scene.frame_set(quadro)
         posicoes.append(tuple(camera.matrix_world.translation))
     angulos = sem_saltos([angulo_da_camera(p, _ativo["centro"]) for p in posicoes])
-    for quadro, angulo in enumerate(angulos, start=1):
-        _aplicar_giro(angulo)
-        _ativo["giro"].keyframe_insert(data_path="rotation_euler", index=2, frame=quadro)
-        _ativo["angulo"].keyframe_insert(data_path="default_value", frame=quadro)
+    _gravar_giro(angulos)
     scene.frame_set(quadro_antes)
     if previa:
         _aproximar_eevee(scene)
@@ -399,13 +414,130 @@ def _preservando(itens):
                 _aviso(f"{nome} não restaurado ({e})")
 
 
-def _ler_exr(caminho):
-    """Pixels lineares (altura, largura, RGBA) do EXR."""
+# ------------------------------------------------------------------ cor: o vídeo sai com a cor das fotos
+def _ler_cores(scene):
+    """{caminho: valor} do que transforma a luz em cor na imagem gravada."""
+    caminhos = list(CORES)
+    if getattr(scene.render.image_settings, "color_management", "") == 'OVERRIDE':
+        caminhos += ["render.image_settings." + c for c in CORES if not c.startswith("render.")]
+    cores = {}
+    for caminho in caminhos:
+        try:
+            cores[caminho] = operator.attrgetter(caminho)(scene)
+        except AttributeError:
+            pass    # não existe nesta versão do Blender
+    return cores
+
+
+def _mesmo_valor(a, b):
+    return abs(a - b) < 1e-5 if isinstance(a, float) and isinstance(b, float) else a == b
+
+
+def _repor_cores(scene, cores):
+    """Põe de volta os valores de cor que mudaram. Devolve {caminho: valor encontrado}."""
+    mudou = {}
+    for caminho, valor in cores.items():
+        dono, nome = caminho.rsplit(".", 1)
+        try:
+            alvo = operator.attrgetter(dono)(scene)
+            atual = getattr(alvo, nome)
+            if not _mesmo_valor(atual, valor):
+                mudou[caminho] = atual
+                setattr(alvo, nome, valor)
+        except Exception as e:
+            mudou.setdefault(caminho, f"não reposto: {e}")
+    return mudou
+
+
+def _texto_valor(valor):
+    return f"{valor:.3g}" if isinstance(valor, float) else str(valor)
+
+
+def _texto_cores(cores):
+    return ", ".join(f"{c.replace('render.', '')} {_texto_valor(v)}" for c, v in cores.items())
+
+
+@contextlib.contextmanager
+def cores_das_fotos(scene):
+    """Durante o vídeo, mantém os valores de cor que as fotos usaram. Uma animação ou driver da cena base
+    pode trocá-los a cada quadro, por isso são repostos também depois de cada troca de quadro. Sem
+    estúdio montado, não faz nada."""
+    cores = (_referencia or {}).get("cores")
+    if _ativo is None or not cores:
+        yield
+        return
+    avisados = set()
+
+    def repor(*args):
+        mudou = {c: v for c, v in _repor_cores(scene, cores).items() if c not in avisados}
+        avisados.update(mudou)
+        for c, v in mudou.items():
+            print(f"⚠️ Vídeo: {c} estava {_texto_valor(v)} e nas fotos era {_texto_valor(cores[c])}; "
+                  "valor das fotos reposto", flush=True)
+
+    lista = bpy.app.handlers.frame_change_post
+    repor()
+    lista.append(repor)
+    try:
+        yield
+    finally:
+        if repor in lista:
+            lista.remove(repor)
+
+
+# ------------------------------------------------------------------ referência: a foto do Cycles
+def guardar_foto(scene, camera, caminho, inicio):
+    """Depois de cada foto: guarda os valores de cor e qual arquivo serve de referência de brilho
+    (de preferência a Camera_Principal). inicio = time.time() de antes do render."""
+    global _referencia
+    if _ativo is None:
+        return
+    try:
+        if _referencia is None:
+            _referencia = {"cores": _ler_cores(scene)}
+        # 2 s de folga: há sistema de arquivos que arredonda a hora
+        valida = os.path.isfile(caminho) and os.path.getmtime(caminho) >= inicio - 2
+        if valida and ("foto" not in _referencia or camera.name == CAMERA_REFERENCIA):
+            _referencia.update(foto=caminho, camera=camera, quadro=scene.frame_current)
+    except Exception as e:
+        _aviso(f"foto de referência não guardada ({e})")
+
+
+def garantir_referencia(scene, previa):
+    """Prévia sem nenhuma foto válida nesta execução: tira uma referência pequena no Cycles. Chamar
+    ANTES de animar o estúdio e de mudar o motor ou o formato."""
+    global _referencia
+    if _ativo is None or not previa or (_referencia and "foto" in _referencia):
+        return
+    camera = bpy.data.objects.get(CAMERA_REFERENCIA)
+    if camera is None:
+        return
+    try:
+        cores = (_referencia or {}).get("cores") or _ler_cores(scene)
+        with _medindo(scene, camera, scene.frame_current) as renderizar:
+            scene.render.engine = 'CYCLES'
+            scene.cycles.samples = MEDIDA_SAMPLES_CYCLES
+            scene.cycles.use_denoising = False
+            _referencia = {"cores": cores, "pixels": renderizar(), "camera": camera, "quadro": scene.frame_current}
+        print(">>> Prévia rápida: sem foto nesta execução; referência de brilho pequena feita no Cycles", flush=True)
+    except Exception as e:
+        _aviso(f"referência de brilho não gerada ({e})")
+
+
+# ------------------------------------------------------------------ medição na imagem final
+def _ler_imagem(caminho):
+    """Pixels (altura, largura, RGBA) da imagem gravada, com o RGB decodificado do sRGB."""
     import numpy
-    imagem = bpy.data.images.load(caminho)
+    imagem = bpy.data.images.load(caminho, check_existing=False)
     try:
         largura, altura = imagem.size
-        return numpy.array(imagem.pixels[:]).reshape(altura, largura, 4)
+        pixels = numpy.empty(largura * altura * 4, dtype=numpy.float32)
+        imagem.pixels.foreach_get(pixels)
+        pixels = pixels.reshape(altura, largura, 4)
+        if not imagem.is_float:    # 8 bits: o Blender entrega o valor do arquivo; 16 bits já vem linear
+            rgb = pixels[..., :3]
+            pixels[..., :3] = numpy.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
+        return pixels
     finally:
         bpy.data.images.remove(imagem)
 
@@ -419,78 +551,123 @@ def _mascaras(recorte):
     return mascaras
 
 
-def _luminancias(rgba, mascaras):
-    """Luminância linear média de cada região."""
-    lum = rgba[..., :3] @ (.2126, .7152, .0722)
-    return {nome: float(lum[m].clip(0, 1).mean()) for nome, m in mascaras.items()}
+def _luminancias(rgba, mascaras, centro=1.0):
+    """Luminância média de cada região. A imagem pode ter outra resolução (mesma proporção) que as
+    máscaras; centro < 1 usa só essa fração do meio do quadro."""
+    altura, largura = rgba.shape[:2]
+    corte_y, corte_x = (round(n * (1 - centro) / 2) for n in (altura, largura))
+    lum = (rgba[..., :3] @ (.2126, .7152, .0722))[corte_y:altura - corte_y, corte_x:largura - corte_x]
+    medias = {}
+    for nome, m in mascaras.items():
+        linhas = [y * m.shape[0] // altura for y in range(corte_y, altura - corte_y)]
+        colunas = [x * m.shape[1] // largura for x in range(corte_x, largura - corte_x)]
+        medias[nome] = float(lum[m[linhas][:, colunas]].mean())
+    return medias
 
 
-def _medir_ganhos(scene, luzes, fundo, aplicar, pasta):
-    """1 quadro do meio do vídeo no Cycles (alvo) e até MEDIDA_PASSOS no EEVEE. A cena volta como estava."""
+@contextlib.contextmanager
+def _giro_parado(camera):
+    """Estúdio de frente para a câmera, sem os keyframes do vídeo (o render os reavaliaria)."""
+    giro, entrada = _ativo["giro"], _ativo["angulo"]
+    rotacao, angulo = tuple(giro.rotation_euler), entrada.default_value
+    acoes = []
+    for dono in (giro, entrada.id_data):
+        dados = getattr(dono, "animation_data", None)
+        if dados and dados.action:
+            acoes.append((dados, dados.action, getattr(dados, "action_slot", None)))
+    try:
+        for dados, _, _ in acoes:
+            dados.action = None
+        girar_para(camera)
+        yield
+    finally:
+        giro.rotation_euler, entrada.default_value = rotacao, angulo
+        try:
+            for dados, acao, slot in acoes:
+                dados.action = acao
+                if slot is not None:
+                    dados.action_slot = slot
+        except Exception as e:
+            _aviso(f"animação do giro refeita ({e})")
+            _gravar_giro(_ativo["angulos"])
+
+
+@contextlib.contextmanager
+def _medindo(scene, camera, quadro, parado=True):
+    """Prepara um render pequeno da câmera, em PNG de 8 bits com a cor da cena, e entrega
+    renderizar(so_trofeu=False) -> pixels. parado: o estúdio olha para a câmera; senão, vale a animação.
+    Na saída, câmera, giro, quadro, resolução, motor e formato voltam ao que eram."""
     render, imagem, cycles = scene.render, scene.render.image_settings, scene.cycles
-    motor = render.engine
-    caminho = os.path.join(pasta, "medida.exr")
-    itens = [(render, "engine"), (render, "resolution_x"), (render, "resolution_y"),
+    fundo = next(o for o in _ativo["criados"] if o.name == NOME_FUNDO)
+    itens = [(scene, "camera"), (render, "engine"), (render, "resolution_x"), (render, "resolution_y"),
              (render, "resolution_percentage"), (render, "film_transparent"), (render, "use_persistent_data"),
              (render, "filepath"), (cycles, "samples"), (cycles, "use_denoising"), (fundo, "hide_render"),
-             (imagem, "media_type"), (imagem, "file_format"), (imagem, "color_mode"), (imagem, "color_depth")]
-    itens += [(o.data, "specular_factor") for o in luzes]
-    especular = [(o.data, o.data.specular_factor) for o in luzes if hasattr(o.data, "specular_factor")]
+             (imagem, "media_type"), (imagem, "file_format"), (imagem, "color_mode"), (imagem, "color_depth"),
+             (imagem, "color_management")]
+    cor = getattr(imagem, "color_management", None)
+    quadro_antes = scene.frame_current
+    pasta = tempfile.mkdtemp(prefix="ptm_previa_")
+    caminho = os.path.join(pasta, "medida.png")
 
-    def renderizar():
+    def renderizar(so_trofeu=False):
         if os.path.exists(caminho):
             os.remove(caminho)    # render que não grave nada não pode reaproveitar a medida anterior
-        bpy.ops.render.render(write_still=True)
-        return _ler_exr(caminho)
+        with _preservando([(fundo, "hide_render"), (render, "film_transparent"), (imagem, "color_mode")]):
+            if so_trofeu:
+                fundo.hide_render, render.film_transparent, imagem.color_mode = True, True, 'RGBA'
+            bpy.ops.render.render(write_still=True)
+        return _ler_imagem(caminho)
 
-    quadro_antes = scene.frame_current
     try:
         with _preservando(itens):
-            scene.frame_set((scene.frame_start + scene.frame_end) // 2)
+            if quadro != quadro_antes:
+                scene.frame_set(quadro)
+            scene.camera = camera
             render.resolution_x, render.resolution_y = MEDIDA_RESOLUCAO
             render.resolution_percentage = 100
             render.use_persistent_data = False    # as potências mudam entre um render e outro
             if hasattr(imagem, "media_type"):     # Blender 5: antes do formato (o vídeo deixa em VIDEO)
                 imagem.media_type = 'IMAGE'
-            imagem.file_format = 'OPEN_EXR'
-            imagem.color_mode = 'RGBA'
-            imagem.color_depth = '32'
+            imagem.file_format = 'PNG'
+            imagem.color_mode = 'RGB'
+            imagem.color_depth = '8'
+            if cor is not None:
+                imagem.color_management = cor
             render.filepath = caminho
-
-            escondido, transparente = fundo.hide_render, render.film_transparent
-            fundo.hide_render, render.film_transparent = True, True
-            mascaras = _mascaras(renderizar())
-            fundo.hide_render, render.film_transparent = escondido, transparente
-
-            # o alvo é como o vídeo final sai: Cycles, com o reflexo de todas as luzes
-            render.engine = 'CYCLES'
-            cycles.samples = MEDIDA_SAMPLES_CYCLES
-            cycles.use_denoising = False
-            for dados, _ in especular:
-                dados.specular_factor = 1.0
-            alvo = _luminancias(renderizar(), mascaras)
-            for dados, valor in especular:
-                dados.specular_factor = valor
-            render.engine = motor
-
-            def medir(ganhos):
-                aplicar(ganhos)
-                return _luminancias(renderizar(), mascaras)
-
-            return ajustar_ganhos(medir, alvo)
+            with _giro_parado(camera) if parado else contextlib.nullcontext():
+                yield renderizar
     finally:
-        scene.frame_set(quadro_antes)
+        shutil.rmtree(pasta, ignore_errors=True)
+        if scene.frame_current != quadro_antes or parado:
+            scene.frame_set(quadro_antes)
+
+
+def _medir_ganhos(scene, aplicar):
+    """Alvo: a foto do Cycles. Mede o EEVEE da mesma câmera e com o mesmo giro, já na cor final."""
+    if not _referencia or "camera" not in _referencia:
+        raise ValueError("sem foto de referência")
+    pixels = _referencia.get("pixels")
+    if pixels is None:
+        pixels = _ler_imagem(_referencia["foto"])
+    with _medindo(scene, _referencia["camera"], _referencia["quadro"]) as renderizar:
+        mascaras = _mascaras(renderizar(so_trofeu=True))
+        alvo = _referencia["alvo"] = _luminancias(pixels, mascaras)
+
+        def medir(ganhos):
+            aplicar(ganhos)
+            return _luminancias(renderizar(), mascaras)
+
+        return ajustar_ganhos(medir, alvo)
 
 
 def calibrar_previa(scene):
-    """Prévia rápida: acerta a potência das luzes do EEVEE pelo brilho do Cycles. Chamar depois de
-    escolher o motor e antes do vídeo. Sem estúdio montado, ou com a prévia no Cycles, não faz nada.
-    Uma falha não derruba o vídeo: ficam os multiplicadores de partida."""
+    """Prévia rápida: acerta a potência das luzes do EEVEE para a imagem final ter o brilho da foto.
+    Chamar depois de escolher o motor e antes do vídeo. Sem estúdio montado, ou com a prévia no Cycles,
+    não faz nada. Uma falha não derruba o vídeo: ficam os multiplicadores de partida."""
     if _ativo is None or scene.render.engine == 'CYCLES':
         return
     try:
-        luzes = [o for o in _ativo["criados"] if o.type == 'LIGHT']
-        potencias = [(o, o.data.energy) for o in luzes]
+        potencias = [(o, o.data.energy) for o in _ativo["criados"] if o.type == 'LIGHT']
 
         def aplicar(ganhos):
             for o, potencia in potencias:
@@ -498,24 +675,52 @@ def calibrar_previa(scene):
                 o.data.energy = potencia * MULT_PREVIA.get(o.name, 1.0) * ganhos[grupo]
 
         ganhos = {"fundo": 1.0, "trofeu": 1.0}
-        pasta = None
         try:
-            fundo = next(o for o in _ativo["criados"] if o.name == NOME_FUNDO)
-            pasta = tempfile.mkdtemp(prefix="ptm_previa_")
-            ganhos, razoes = _medir_ganhos(scene, luzes, fundo, aplicar, pasta)
+            ganhos, razoes = _medir_ganhos(scene, aplicar)
             longe = any(abs(r - 1) > MEDIDA_TOLERANCIA for r in razoes.values())
             print(f">>> Prévia rápida: ajustando o brilho: ganhos fundo {ganhos['fundo']:.2f}, troféu "
-                  f"{ganhos['trofeu']:.2f}; razão EEVEE/Cycles fundo {razoes['fundo']:.2f}, troféu "
-                  f"{razoes['trofeu']:.2f}{' (melhor passo, fora de 5%)' if longe else ''}", flush=True)
+                  f"{ganhos['trofeu']:.2f}; razão prévia/foto ({_referencia['camera'].name}) fundo "
+                  f"{razoes['fundo']:.2f}, troféu {razoes['trofeu']:.2f}"
+                  f"{' (melhor passo, fora de 5%)' if longe else ''}", flush=True)
         except Exception as e:
             print(f">>> Prévia rápida: ajustando o brilho: não foi possível medir ({type(e).__name__}: {e}); "
                   "usando os multiplicadores de partida", flush=True)
         finally:
-            if pasta:
-                shutil.rmtree(pasta, ignore_errors=True)
             aplicar(ganhos)
+            _ativo["ganhos"] = ganhos
     except Exception as e:
         _aviso(f"brilho da prévia não ajustado ({e})")
+
+
+def conferir_previa(scene, capa):
+    """Depois do vídeo: compara o brilho da capa pronta (quadro atual, Camera_Animacao) com o da foto e
+    escreve no log. Só confere: o vídeo já está gravado."""
+    if _ativo is None or scene.render.engine == 'CYCLES':
+        return
+    inicio = ">>> Prévia rápida: conferência final:"
+    try:
+        alvo = (_referencia or {}).get("alvo")
+        if not capa or not alvo:
+            raise ValueError("sem capa" if not capa else "sem foto de referência medida")
+        antes, depois = _referencia["cores"], _ler_cores(scene)
+        distancias = [math.dist(c.matrix_world.translation, _ativo["centro"])
+                      for c in (_referencia["camera"], scene.camera)]
+        with _medindo(scene, scene.camera, scene.frame_current, parado=False) as renderizar:
+            mascaras = _mascaras(renderizar(so_trofeu=True))
+        # a câmera do vídeo fica mais longe: só o meio da capa mostra o mesmo que a foto
+        medido = _luminancias(_ler_imagem(capa), mascaras, min(1.0, distancias[0] / distancias[1]))
+        razoes = {g: medido[g] / alvo[g] for g in alvo}
+        ganhos = _ativo.get("ganhos") or {}
+        mudou = {c: v for c, v in depois.items() if c in antes and not _mesmo_valor(v, antes[c])}
+        print(f"{inicio} razão capa/foto fundo {razoes['fundo']:.2f}, troféu {razoes['trofeu']:.2f}; "
+              f"{scene.render.engine}, Blender {bpy.app.version_string}; ganhos fundo {ganhos.get('fundo', 1):.2f}, "
+              f"troféu {ganhos.get('trofeu', 1):.2f}; cor nas fotos: {_texto_cores(antes)}; cor no vídeo: "
+              f"{_texto_cores(mudou) if mudou else 'igual'}", flush=True)
+        if any(not abs(r - 1) <= CONFERENCIA_TOLERANCIA for r in razoes.values()):
+            print("⚠️ Prévia rápida: o brilho do vídeo ficou a mais de 10% do das fotos "
+                  f"(fundo {razoes['fundo']:.2f}, troféu {razoes['trofeu']:.2f})", flush=True)
+    except Exception as e:
+        print(f"{inicio} não foi possível medir ({type(e).__name__}: {e})", flush=True)
 
 
 def _aproximar_eevee(scene):
