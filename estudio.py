@@ -64,6 +64,12 @@ def _aviso(texto):
     print(f"⚠️ Estúdio automático: {texto}", flush=True)
 
 
+def _nome(obj):
+    """Nome da peça do estúdio sem o '.001' que o Blender acrescenta quando a cena base já traz um estúdio
+    salvo com os mesmos nomes."""
+    return obj.name.partition(".")[0]
+
+
 def _definir(alvo, atributo, valor):
     """alvo.atributo = valor; se esta versão do Blender não tiver o recurso, só avisa. True se deu certo."""
     try:
@@ -612,7 +618,7 @@ def _medindo(scene, camera, quadro, parado=True):
     renderizar(so_trofeu=False) -> pixels. parado: o estúdio olha para a câmera; senão, vale a animação.
     Na saída, câmera, giro, quadro, resolução, motor e formato voltam ao que eram."""
     render, imagem, cycles = scene.render, scene.render.image_settings, scene.cycles
-    fundo = next(o for o in _ativo["criados"] if o.name == NOME_FUNDO)
+    fundo = next(o for o in _ativo["criados"] if _nome(o) == NOME_FUNDO)
     itens = [(scene, "camera"), (render, "engine"), (render, "resolution_x"), (render, "resolution_y"),
              (render, "resolution_percentage"), (render, "film_transparent"), (render, "use_persistent_data"),
              (render, "filepath"), (cycles, "samples"), (cycles, "use_denoising"), (fundo, "hide_render"),
@@ -685,8 +691,8 @@ def calibrar_previa(scene):
 
         def aplicar(ganhos):
             for o, potencia in potencias:
-                grupo = "fundo" if o.name in LUZES_DO_FUNDO else "trofeu"
-                o.data.energy = potencia * MULT_PREVIA.get(o.name, 1.0) * ganhos[grupo]
+                grupo = "fundo" if _nome(o) in LUZES_DO_FUNDO else "trofeu"
+                o.data.energy = potencia * MULT_PREVIA.get(_nome(o), 1.0) * ganhos[grupo]
 
         ganhos = {"fundo": 1.0, "trofeu": 1.0}
         try:
