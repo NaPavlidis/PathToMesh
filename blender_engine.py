@@ -300,7 +300,8 @@ def carregar_estudio_e_hdri(caminho_blend):
             world_node_tree.update_tag()
             bpy.context.evaluated_depsgraph_get().update()
 
-def analisar_e_preparar_svg(caminho_svg):
+def analisar_e_preparar_svg(caminho_svg, info=None):
+    """`info` (dict), se dado, recebe 'imagens_da_pasta' quando vale a reserva pela pasta."""
     print(f">>> Analisando e importando o arquivo SVG...", flush=True)
     ET.register_namespace('', "http://www.w3.org/2000/svg")
     try:
@@ -397,7 +398,9 @@ def analisar_e_preparar_svg(caminho_svg):
     imagens_disponiveis = []
     pasta_embutidas = None
     # Uma imagem que falta continua na lista (avisada ao aplicar): tirá-la deslocaria as seguintes.
-    for posicao, href in enumerate(imagens_no_svg, 1):
+    # Sem a pasta e sem embutida não há o que carregar: lista vazia (adesivo na cor do preenchimento).
+    tem_origem = os.path.isdir(pasta_imagens) or any(h.lower().startswith('data:') for h in imagens_no_svg)
+    for posicao, href in enumerate(imagens_no_svg if tem_origem else [], 1):
         if href.lower().startswith('data:'):
             if pasta_embutidas is None:   # temporária e própria: nada é gravado na pasta do usuário
                 pasta_embutidas = tempfile.mkdtemp(prefix=malha_logica.PREFIXO_PASTA_EMBUTIDAS)
@@ -417,15 +420,19 @@ def analisar_e_preparar_svg(caminho_svg):
         if imagens_disponiveis:
             print(f">>> Aviso: o SVG não cita imagem; usando as de {os.path.basename(pasta_imagens)} "
                   "em ordem de nome. Confira os adesivos.", flush=True)
-            pecas = sum(REGRAS_MATERIAIS[d['contorno']]['tipo'] == 'ADESIVO' for d in dados_extraidos.values())
-            if pecas != len(imagens_disponiveis):
-                print(f">>> Aviso: a pasta tem {len(imagens_disponiveis)} imagem(ns) para {pecas} peça(s) "
-                      "de adesivo.", flush=True)
+            if info is not None:
+                info['imagens_da_pasta'] = True
 
     caminho_temp = os.path.join(pasta_svg, "temp_import.svg")
     tree.write(caminho_temp)
     
     return caminho_temp, dados_extraidos, imagens_disponiveis
+
+def avisar_quantidade_adesivos(elementos_mapeados, imagens):
+    """Na reserva pela pasta, avisa se há mais ou menos imagens do que peças de adesivo."""
+    pecas = sum(e['tipo_material'] == 'ADESIVO' for e in elementos_mapeados)
+    if pecas != len(imagens):
+        print(f">>> Aviso: a pasta tem {len(imagens)} imagem(ns) para {pecas} peça(s) de adesivo.", flush=True)
 
 def apagar_imagens_extraidas(imagens):
     """Remove a pasta temporária das imagens embutidas (as já carregadas ficam guardadas na cena)."""
@@ -1813,12 +1820,15 @@ def processar_svg_no_blender(
     carregar_estudio_e_hdri(caminho_blend)
     objetos_base = estudio.objetos_da_cena()
     marcar_etapa("svg", "Lendo e importando o SVG")
-    caminho_temp, dados_extraidos, imagens_disponiveis = analisar_e_preparar_svg(caminho_svg)
+    info_svg = {}
+    caminho_temp, dados_extraidos, imagens_disponiveis = analisar_e_preparar_svg(caminho_svg, info_svg)
     if not caminho_temp: return
 
     try:
         objetos_importados = importar_e_converter_svg(caminho_temp, opcoes_malha)
         elementos_mapeados = mapear_e_ordenar_elementos(objetos_importados, dados_extraidos)
+        if info_svg.get('imagens_da_pasta'):
+            avisar_quantidade_adesivos(elementos_mapeados, imagens_disponiveis)
         marcar_etapa("materiais", "Aplicando materiais, texturas e extrusões")
         suporte_dos_objetos = aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_verniz,usar_textura, opcoes_malha)
     finally:
