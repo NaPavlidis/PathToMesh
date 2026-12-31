@@ -30,6 +30,7 @@ PADROES = {
     "animacao_duracao_s": 4.0,
     "animacao_fps": 30,
     "animacao_previa": True,   # vídeo em prévia rápida (EEVEE, baixa resolução); só vale com "animacao" ligada
+    "animacao_ida_volta": True,  # emenda a ida ao contrário no mesmo MP4 (a volta não é renderizada)
     "estudio": "escuro",       # estúdio automático (estudio.py): escuro | escuro_quente | cena (a cena .blend, como antes)
 }
 # Prévia rápida: 4:5 como as imagens e com lados pares (o H.264 não aceita 540x675)
@@ -79,11 +80,17 @@ def canonizar_cor_contorno(cor):
     return COR_ADESIVO_HEX if eh_magenta_adesivo(cor) else cor
 
 
-_BOOLS = ("tratar", "dissolve", "arredondar", "suavizar", "desfoque", "escala_referencia", "animacao", "animacao_previa")
+_BOOLS = ("tratar", "dissolve", "arredondar", "suavizar", "desfoque", "escala_referencia", "animacao", "animacao_previa",
+          "animacao_ida_volta")
+
+
+def quadros_video(quadros):
+    """Quadros do MP4 de ida e volta: o da virada não se repete (120 -> 239)."""
+    return 2 * quadros - 1
 
 
 def quadros_animacao(opcoes=None):
-    """Quantidade de quadros do vídeo (duração x FPS); 0 com a animação desligada."""
+    """Quantidade de quadros RENDERIZADOS (a ida: duração x FPS); 0 com a animação desligada."""
     op = normalizar(opcoes)
     if not op["animacao"]:
         return 0

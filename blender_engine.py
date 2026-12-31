@@ -1552,7 +1552,8 @@ def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
     imagem.color_mode = 'RGB'
     scene.render.ffmpeg.format = 'MPEG4'
     scene.render.ffmpeg.codec = 'H264'
-    scene.render.ffmpeg.constant_rate_factor = 'HIGH'
+    # com ida e volta o MP4 é recodificado na emenda: a ida sai quase sem perda para não perder duas vezes
+    scene.render.ffmpeg.constant_rate_factor = 'PERC_LOSSLESS' if op["animacao_ida_volta"] else 'HIGH'
     scene.render.ffmpeg.audio_codec = 'NONE'
     previa = op["animacao_previa"]
     if previa:
@@ -1570,7 +1571,83 @@ def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
             capa = salvar_capa_video(scene, caminho, quadros)
             if previa:
                 estudio.conferir_previa(scene, capa)
+    if op["animacao_ida_volta"]:
+        emendar_ida_e_volta(scene, caminho, quadros, op["animacao_fps"])
     return caminho
+
+
+def emendar_ida_e_volta(scene, caminho, quadros, fps):
+    """Acrescenta ao MP4 da ida os mesmos quadros ao contrário (sem renderizar de novo), pelo
+    sequenciador do Blender, numa cena temporária com cor neutra (Standard, sem exposição nem look:
+    os quadros já vêm com a cor final). Grava num arquivo temporário e troca no fim; se algo
+    falhar, o vídeo de ida continua valendo. Devolve True se emendou."""
+    inicio = time.monotonic()
+    temporario = os.path.splitext(caminho)[0] + "_emenda_tmp.mp4"
+    montagem = None
+    try:
+        montagem = bpy.data.scenes.new("PTM_Ida_e_Volta")
+        r = montagem.render
+        r.fps, r.fps_base = fps, 1.0
+        r.use_sequencer, r.use_compositing = True, False
+        r.dither_intensity = 0.0
+
+        montagem.display_settings.display_device = 'sRGB'
+        vista = montagem.view_settings
+        vista.view_transform = 'Standard'
+        vista.look = 'None'
+        vista.exposure, vista.gamma = 0.0, 1.0
+        montagem.sequencer_colorspace_settings.name = 'sRGB'
+
+        editor = montagem.sequence_editor_create()
+        faixas = editor.strips if hasattr(editor, "strips") else editor.sequences   # nome antigo: sequences
+        ida = faixas.new_movie(name="ida", filepath=caminho, channel=1, frame_start=1)
+        # a volta começa em cima do último quadro da ida (igual ao seu primeiro): a virada não se repete
+        volta = faixas.new_movie(name="volta", filepath=caminho, channel=2, frame_start=quadros)
+        volta.use_reverse_frames = True
+        for faixa in (ida, volta):
+            if faixa.frame_duration != quadros:
+                raise RuntimeError(f"o vídeo de ida foi lido com {faixa.frame_duration} quadros, não {quadros}")
+        montagem.frame_start, montagem.frame_end = 1, malha_logica.quadros_video(quadros)
+        # o tamanho é o do próprio arquivo, não o da cena (a cena base pode recortar a borda do render)
+        largura, altura = ida.elements[0].orig_width, ida.elements[0].orig_height
+        if not (largura and altura):
+            raise RuntimeError("não deu para ler o tamanho do vídeo de ida")
+        r.resolution_x, r.resolution_y, r.resolution_percentage = largura, altura, 100
+
+        imagem = r.image_settings
+        if hasattr(imagem, "media_type"):
+            imagem.media_type = 'VIDEO'
+        imagem.file_format = 'FFMPEG'
+        imagem.color_mode = 'RGB'
+        r.ffmpeg.format = 'MPEG4'
+        r.ffmpeg.codec = 'H264'
+        r.ffmpeg.constant_rate_factor = 'HIGH'
+        r.ffmpeg.audio_codec = 'NONE'
+        r.use_file_extension = True
+        r.filepath = temporario
+        print(">>> Ida e volta: emendando o vídeo (sem renderizar de novo)", flush=True)
+        bpy.ops.render.render(animation=True, scene=montagem.name)
+        if not os.path.getsize(temporario):
+            raise RuntimeError("o vídeo emendado saiu vazio")
+        bpy.data.scenes.remove(montagem)   # solta o arquivo da ida antes da troca (Windows)
+        montagem = None
+        os.replace(temporario, caminho)
+    except Exception as e:
+        print(f"Aviso: não deu para emendar a volta; o vídeo ficou só com a ida: {e}", flush=True)
+        return False
+    finally:
+        if montagem is not None:
+            try:
+                bpy.data.scenes.remove(montagem)
+            except Exception:
+                pass
+        try:
+            os.remove(temporario)   # só sobra quando falhou
+        except OSError:
+            pass
+    total = malha_logica.quadros_video(quadros)
+    print(f">>> Ida e volta: {total} quadros ({total / fps:.1f} s), emenda em {time.monotonic() - inicio:.1f} s", flush=True)
+    return True
 
 
 def _gravar_video(scene, caminho, quadros, fps):

@@ -512,6 +512,23 @@ class SettingsWindow(tk.Toplevel):
             entrada = criar_entrada(linha_anim, mv[chave], width=8)
             entrada.pack(side="left", ipady=ESPACO['xs'] + 2, padx=(0, ESPACO['m']))
             entradas_anim.append(entrada)
+        check_ida_volta = ttk.Checkbutton(corpo_render, text="Ida e volta (a volta é o vídeo ao contrário, sem renderizar de novo)",
+                                          variable=mv["animacao_ida_volta"], style="Cartao.TCheckbutton", cursor="hand2")
+        check_ida_volta.pack(anchor="w", pady=(ESPACO['xs'], 0))
+        rotulo_total = tk.Label(corpo_render, fg=TEMA['texto_apagado'], bg=sup, font=FONTES['dica'], anchor="w")
+        rotulo_total.pack(fill="x")
+
+        def atualizar_total(*_):
+            op = {k: mv[k].get() for k in ("animacao_duracao_s", "animacao_fps", "animacao_ida_volta")}
+            op = malha_logica.normalizar(dict(op, animacao=True))
+            quadros = malha_logica.quadros_animacao(op)
+            if op["animacao_ida_volta"]:
+                quadros = malha_logica.quadros_video(quadros)
+            segundos = f"{round(quadros / op['animacao_fps'], 1):g}".replace(".", ",")
+            rotulo_total.configure(text=f"Vídeo final: {segundos} s (a duração acima é a da ida).")
+        for chave in ("animacao_duracao_s", "animacao_fps", "animacao_ida_volta"):
+            mv[chave].trace_add("write", atualizar_total)
+        atualizar_total()
         tk.Label(corpo_render, text="Gera um vídeo MP4 depois das imagens. Com a prévia: EEVEE em 544×680, sem contornos (Animacao_Camera_previa.mp4). Sem ela: qualidade das imagens, demora muito.",
                  fg=TEMA['texto_apagado'], bg=sup, font=FONTES['dica'], anchor="w", justify="left", wraplength=560).pack(fill="x")
 
@@ -519,6 +536,7 @@ class SettingsWindow(tk.Toplevel):
             for entrada in entradas_anim:
                 entrada.configure(state="normal" if mv["animacao"].get() else "disabled")
             check_previa.state(["!disabled" if mv["animacao"].get() else "disabled"])
+            check_ida_volta.state(["!disabled" if mv["animacao"].get() else "disabled"])
         mv["animacao"].trace_add("write", atualizar_animacao)
         atualizar_animacao()
 

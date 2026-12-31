@@ -828,6 +828,7 @@
     bevel_segmentos: ['cfg-malha-segmentos', 'txt'], suavizar_graus: ['cfg-malha-suavizar-graus', 'txt'],
     animacao: ['cfg-malha-animacao', 'bool'], animacao_duracao_s: ['cfg-malha-anim-duracao', 'txt'],
     animacao_fps: ['cfg-malha-anim-fps', 'txt'], animacao_previa: ['cfg-malha-anim-previa', 'bool'],
+    animacao_ida_volta: ['cfg-malha-anim-ida-volta', 'bool'],
     estudio: ['cfg-malha-estudio', 'txt']
   };
 
@@ -840,9 +841,27 @@
     if (motivo) motivo.hidden = ligado;
   }
 
-  // Duração e FPS só valem com a animação de câmera ligada
+  // Duração do MP4 (mesma conta de malha_logica: na ida e volta o quadro da virada não se repete); '' se inválida
+  function segundosDoVideo() {
+    var s = parseFloat($('cfg-malha-anim-duracao').value.replace(',', '.'));
+    var fps = parseInt($('cfg-malha-anim-fps').value, 10);
+    if (!(s > 0) || !(fps > 0)) return '';
+    s = Math.min(30, Math.max(1, s));
+    fps = Math.min(60, Math.max(12, fps));
+    var quadros = Math.max(2, Math.round(s * fps));
+    if ($('cfg-malha-anim-ida-volta').checked) quadros = 2 * quadros - 1;
+    return (Math.round(quadros / fps * 10) / 10).toLocaleString('pt-BR');
+  }
+
+  function mostrarTotalVideo() {
+    var total = segundosDoVideo();
+    $('anim-total').textContent = total ? 'Vídeo final: ' + total + ' s.' : '';
+  }
+
+  // Duração, FPS e ida e volta só valem com a animação de câmera ligada
   function atualizarAnimacao() {
     dependente('dep-animacao', $('cfg-malha-animacao').checked);
+    mostrarTotalVideo();
   }
 
   // A prévia rápida (tela Upload) segue o que está SALVO: só vale com a animação ligada
@@ -886,7 +905,9 @@
     if ($('cfg-malha-arredondar').checked) malha.push('bordas ' + $('cfg-malha-bevel-mm').value + ' mm');
     $('res-malha').textContent = malha.join(' · ') || 'sem tratamento';
     $('res-animacao').textContent = $('cfg-malha-animacao').checked
-      ? $('cfg-malha-anim-duracao').value + ' s · ' + $('cfg-malha-anim-fps').value + ' fps' : 'desligada';
+      ? ($('cfg-malha-anim-ida-volta').checked && segundosDoVideo()
+        ? 'ida e volta · ' + segundosDoVideo() : $('cfg-malha-anim-duracao').value) + ' s · ' + $('cfg-malha-anim-fps').value + ' fps'
+      : 'desligada';
   }
 
   // Status do Blender: uma linha no fim das Configurações
@@ -1017,6 +1038,9 @@
     $('cfg-malha-desfoque').addEventListener('change', atualizarFstop);
     $('cfg-malha-escala').addEventListener('change', atualizarAltura);
     $('cfg-malha-animacao').addEventListener('change', atualizarAnimacao);
+    ['cfg-malha-anim-duracao', 'cfg-malha-anim-fps', 'cfg-malha-anim-ida-volta'].forEach(function (id) {
+      $(id).addEventListener('input', mostrarTotalVideo);
+    });
     ['cfg-malha-tratar', 'cfg-malha-dissolve', 'cfg-malha-suavizar', 'cfg-malha-arredondar'].forEach(function (id) {
       $(id).addEventListener('change', atualizarDependentes);
     });
