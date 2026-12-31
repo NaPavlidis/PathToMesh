@@ -396,16 +396,19 @@ def analisar_e_preparar_svg(caminho_svg):
     imagens_disponiveis = []
     if os.path.exists(pasta_imagens):
         for img_nome in imagens_no_svg:
-            caminho_img = os.path.join(pasta_imagens, os.path.basename(img_nome))
+            caminho_img = malha_logica.caminho_imagem_svg(pasta_imagens, img_nome)
             if caminho_img not in imagens_disponiveis:
                 imagens_disponiveis.append(caminho_img)
         # Uma imagem que falta continua na lista (avisada ao aplicar): tirá-la deslocaria as seguintes.
         if not any(os.path.exists(c) for c in imagens_disponiveis):
             imagens_disponiveis = []
-            for arquivo in os.listdir(pasta_imagens):
+            for arquivo in sorted(os.listdir(pasta_imagens), key=malha_logica.ordem_natural):
                 if arquivo.lower().endswith(('.png', '.jpg', '.jpeg')):
                     imagens_disponiveis.append(os.path.join(pasta_imagens, arquivo))
-                    
+            if imagens_disponiveis:
+                print(f">>> Aviso: nenhuma imagem citada no SVG foi achada em {os.path.basename(pasta_imagens)}; "
+                      "usando as imagens da pasta em ordem de nome. Confira os adesivos.", flush=True)
+
     caminho_temp = os.path.join(pasta_svg, "temp_import.svg")
     tree.write(caminho_temp)
     

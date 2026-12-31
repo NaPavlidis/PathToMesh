@@ -6,7 +6,29 @@ e quais arestas recebem bevel.
 """
 import colorsys
 import math
+import os
 import re
+from urllib.parse import unquote
+
+def caminho_imagem_svg(pasta_imagens, href):
+    """Arquivo da pasta _Images citado no href. O SVG usa "\\" (Windows), que o basename do Linux não separa.
+    O nome literal tem prioridade; %20 e afins só são decodificados se ele não existir."""
+    def na_pasta(texto):
+        return os.path.join(pasta_imagens, texto.replace("\\", "/").rsplit("/", 1)[-1])
+
+    literal = na_pasta(href)
+    if not os.path.exists(literal):
+        decodificado = na_pasta(unquote(href))
+        if os.path.exists(decodificado):
+            return decodificado
+    return literal
+
+
+def ordem_natural(nome):
+    """Chave de ordenação: ImgID2 antes de ImgID10; o nome inteiro desempata."""
+    partes = re.split(r"(\d+)", nome)
+    return [int(p) if i % 2 else p.lower() for i, p in enumerate(partes)], nome
+
 
 # Valores padrão e limites (mínimo, máximo). Larguras e distâncias em milímetros, ângulos em graus.
 PADROES = {
