@@ -421,6 +421,27 @@ def _preservando(itens):
                 _aviso(f"{nome} não restaurado ({e})")
 
 
+@contextlib.contextmanager
+def acrilico_sem_grao(scene):
+    """Só para a prévia EEVEE com peça transparente. 'DITHERED' sorteia a transparência e, com poucas
+    samples, o vídeo cintila; 'BLENDED' mistura sem sorteio. O desfoque sai junto porque borraria a peça
+    'blended' (ela não entra na profundidade). Tudo volta ao que era na saída."""
+    materiais = {slot.material for obj in getattr(scene, "objects", ()) if getattr(obj, "type", "") == 'MESH'
+                 for slot in obj.material_slots
+                 if slot.material and slot.material.name.startswith("Mat_Cristal_")}
+    itens = [(m, nome) for m in materiais for nome in ("surface_render_method", "use_transparency_overlap")]
+    dof = getattr(getattr(scene.camera, "data", None), "dof", None) if materiais else None
+    if dof is not None:
+        itens.append((dof, "use_dof"))
+    with _preservando(itens):
+        for material in materiais:
+            _definir(material, "surface_render_method", 'BLENDED')
+            _definir(material, "use_transparency_overlap", True)   # frente e verso da chapa
+        if dof is not None:
+            dof.use_dof = False
+        yield
+
+
 # ------------------------------------------------------------------ cor: o vídeo sai com a cor das fotos
 def _ler_cores(scene):
     """{caminho: valor} do que transforma a luz em cor na imagem gravada."""

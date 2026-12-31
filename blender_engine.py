@@ -1,4 +1,5 @@
 import bpy
+import contextlib
 import xml.etree.ElementTree as ET
 import re
 import os
@@ -702,7 +703,7 @@ def aplicar_material_cristal(mat, parametros, roughness, ior):
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     nodes.clear()
     if hasattr(mat, "surface_render_method"):
-        mat.surface_render_method = 'DITHERED'   # EEVEE: 'blended' borra a peça no desfoque da câmera
+        mat.surface_render_method = 'DITHERED'   # a prévia do vídeo troca por BLENDED (estudio.acrilico_sem_grao)
     if hasattr(mat, "use_transparent_shadow"):
         mat.use_transparent_shadow = True
 
@@ -1560,14 +1561,16 @@ def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
         print(f">>> Prévia rápida: {motor}, {scene.render.resolution_x}x{scene.render.resolution_y}, "
               f"{malha_logica.PREVIA_SAMPLES} samples", flush=True)
     caminho = os.path.join(pasta_saida_renders, "Animacao_Camera_previa.mp4" if previa else "Animacao_Camera.mp4")
-    with estudio.cores_das_fotos(scene):     # só com o estúdio montado
-        scene.frame_set(1)                   # o que a cena base anima aparece aqui, antes de medir
-        if previa:
-            estudio.calibrar_previa(scene)   # só no EEVEE; antes do handler de progresso
-        _gravar_video(scene, caminho, quadros, op["animacao_fps"])
-        capa = salvar_capa_video(scene, caminho, quadros)
-        if previa:
-            estudio.conferir_previa(scene, capa)
+    sem_grao = previa and motor.startswith('BLENDER_EEVEE')
+    with estudio.acrilico_sem_grao(scene) if sem_grao else contextlib.nullcontext():
+        with estudio.cores_das_fotos(scene):     # só com o estúdio montado
+            scene.frame_set(1)                   # o que a cena base anima aparece aqui, antes de medir
+            if previa:
+                estudio.calibrar_previa(scene)   # só no EEVEE; antes do handler de progresso
+            _gravar_video(scene, caminho, quadros, op["animacao_fps"])
+            capa = salvar_capa_video(scene, caminho, quadros)
+            if previa:
+                estudio.conferir_previa(scene, capa)
     return caminho
 
 
