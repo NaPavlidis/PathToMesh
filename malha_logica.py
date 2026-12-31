@@ -329,7 +329,9 @@ def parametros_cristal(cor_linear, opacidade):
     tom = (1.0, 1.0, 1.0)
     if cor_linear is not None:
         viva = cor_valor_maximo(*cor_linear[:3])
-        tom = tuple(1.0 - 0.35 * (1.0 - c) for c in viva[:3])    # leve tom da cor
+        tom = tuple(1.0 - 0.5 * (1.0 - c) for c in viva[:3])     # leve tom da cor
+        if max(cor_linear[:3]) - min(cor_linear[:3]) > 0.02:     # colorido: a cor se lê também no fundo escuro
+            camada = max(camada, 0.12)
     return {
         'filtro': tuple(math.sqrt(c) for c in tom) + (1.0,),
         'camada': 1.0 - math.sqrt(1.0 - camada),

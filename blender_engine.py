@@ -702,7 +702,7 @@ def aplicar_material_cristal(mat, parametros, roughness, ior):
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     nodes.clear()
     if hasattr(mat, "surface_render_method"):
-        mat.surface_render_method = 'DITHERED'   # EEVEE: camadas na ordem certa
+        mat.surface_render_method = 'DITHERED'   # EEVEE: 'blended' borra a peça no desfoque da câmera
     if hasattr(mat, "use_transparent_shadow"):
         mat.use_transparent_shadow = True
 
@@ -1530,7 +1530,9 @@ def configurar_previa_rapida(scene):
             render.engine = motor
         except TypeError:
             continue
-        scene.eevee.taa_render_samples = malha_logica.PREVIA_SAMPLES
+        transparente = any(m.name.startswith("Mat_Cristal_") and m.users for m in bpy.data.materials)
+        # o 'dithered' das peças transparentes fica granulado com poucas samples
+        scene.eevee.taa_render_samples = malha_logica.PREVIA_SAMPLES * (2 if transparente else 1)
         return motor
     scene.cycles.samples = malha_logica.PREVIA_SAMPLES
     scene.cycles.use_denoising = False
@@ -1566,7 +1568,7 @@ def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
     if previa:
         motor = configurar_previa_rapida(scene)
         print(f">>> Prévia rápida: {motor}, {scene.render.resolution_x}x{scene.render.resolution_y}, "
-              f"{malha_logica.PREVIA_SAMPLES} samples", flush=True)
+              f"{scene.eevee.taa_render_samples if motor != 'CYCLES' else malha_logica.PREVIA_SAMPLES} samples", flush=True)
     caminho = os.path.join(pasta_saida_renders, "Animacao_Camera_previa.mp4" if previa else "Animacao_Camera.mp4")
     with estudio.cores_das_fotos(scene):     # só com o estúdio montado
         scene.frame_set(1)                   # o que a cena base anima aparece aqui, antes de medir
