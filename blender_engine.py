@@ -1,5 +1,4 @@
 import bpy
-import contextlib
 import xml.etree.ElementTree as ET
 import re
 import os
@@ -1562,7 +1561,7 @@ def renderizar_animacao(pasta_saida_renders, opcoes_malha=None):
               f"{malha_logica.PREVIA_SAMPLES} samples", flush=True)
     caminho = os.path.join(pasta_saida_renders, "Animacao_Camera_previa.mp4" if previa else "Animacao_Camera.mp4")
     sem_grao = previa and motor.startswith('BLENDER_EEVEE')
-    with estudio.acrilico_sem_grao(scene) if sem_grao else contextlib.nullcontext():
+    with estudio.acrilico_sem_grao(scene, sem_grao):
         with estudio.cores_das_fotos(scene):     # só com o estúdio montado
             scene.frame_set(1)                   # o que a cena base anima aparece aqui, antes de medir
             if previa:

@@ -422,13 +422,13 @@ def _preservando(itens):
 
 
 @contextlib.contextmanager
-def acrilico_sem_grao(scene):
-    """Só para a prévia EEVEE com peça transparente. 'DITHERED' sorteia a transparência e, com poucas
+def acrilico_sem_grao(scene, ativo=True):
+    """Só para a prévia EEVEE com peça transparente (ativo=False: nada muda). 'DITHERED' sorteia a transparência e, com poucas
     samples, o vídeo cintila; 'BLENDED' mistura sem sorteio. O desfoque sai junto porque borraria a peça
     'blended' (ela não entra na profundidade). Tudo volta ao que era na saída."""
-    materiais = {slot.material for obj in getattr(scene, "objects", ()) if getattr(obj, "type", "") == 'MESH'
-                 for slot in obj.material_slots
-                 if slot.material and slot.material.name.startswith("Mat_Cristal_")}
+    materiais = list({slot.material.name: slot.material for obj in (getattr(scene, "objects", ()) if ativo else ())
+                      if getattr(obj, "type", "") == 'MESH' for slot in obj.material_slots
+                      if slot.material and slot.material.name.startswith("Mat_Cristal_")}.values())
     itens = [(m, nome) for m in materiais for nome in ("surface_render_method", "use_transparency_overlap")]
     dof = getattr(getattr(scene.camera, "data", None), "dof", None) if materiais else None
     if dof is not None:
