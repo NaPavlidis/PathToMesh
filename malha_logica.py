@@ -270,6 +270,74 @@ def cor_valor_maximo(r, g, b, a=1.0):
     return (r2, g2, b2, a)
 
 
+# --- Transparência: acrílico cristal (pelo contorno) e opacidade do SVG ---
+
+# Tipos de corpo em que a opacidade do SVG muda a aparência (adesivo, resina, gravado e plotter não)
+TIPOS_COM_OPACIDADE = ('ACRILICO', 'MDF', 'MDF_COSTAS', 'BASE', 'BASE_FINA')
+
+
+def _estilo(elemento):
+    pares = (p.partition(':') for p in elemento.get('style', '').split(';'))
+    return {chave.strip().lower(): valor.replace('!important', '').strip() for chave, _, valor in pares if chave.strip()}
+
+
+def _numero_opacidade(texto):
+    """'0.25' ou '25%' -> 0.25 (limitado a 0..1); None se não for um número."""
+    texto = texto.strip()
+    try:
+        valor = float(texto[:-1]) / 100 if texto.endswith('%') else float(texto)
+    except ValueError:
+        return None
+    return max(0.0, min(1.0, valor)) if math.isfinite(valor) else None
+
+
+def ler_opacidade(elemento, pais):
+    """Opacidade do preenchimento como o SVG a desenha: 'opacity' do elemento e de cada grupo pai se
+    multiplicam; 'fill-opacity' é herdada (vale a mais próxima). O style vale mais que o atributo.
+    pais = {filho: pai}. Devolve (opacidade 0..1, [textos inválidos ignorados])."""
+    total, do_fill, invalidos = 1.0, None, []
+    no = elemento
+    while no is not None:
+        estilo = _estilo(no)
+        for nome in ('opacity', 'fill-opacity'):
+            texto = estilo.get(nome, no.get(nome))
+            if texto is None or texto.strip().lower() in ('', 'inherit') or (nome == 'fill-opacity' and do_fill is not None):
+                continue
+            valor = _numero_opacidade(texto)
+            if valor is None:
+                invalidos.append(f'{nome}="{texto}"')
+            elif nome == 'opacity':
+                total *= valor
+            else:
+                do_fill = valor
+        no = pais.get(no)
+    return total * (1.0 if do_fill is None else do_fill), invalidos
+
+
+def motivo_transparencia(regra, opacidade):
+    """'opacidade', 'contorno' ou None (peça opaca/espelhada, como a regra manda)."""
+    if opacidade < 0.999 and regra.get('tipo') in TIPOS_COM_OPACIDADE:
+        return 'opacidade'
+    return 'contorno' if regra.get('cristal') else None
+
+
+def parametros_cristal(cor_linear, opacidade):
+    """Números do material cristal. cor_linear = (r, g, b) do preenchimento ou None (incolor);
+    opacidade = a do SVG (1 = só o contorno cristal, sem camada de cor). A peça tem duas faces (frente e
+    verso), então tom e camada opaca vão divididos entre elas."""
+    camada = 0.0 if opacidade >= 0.999 else max(0.0, opacidade)
+    tom = (1.0, 1.0, 1.0)
+    if cor_linear is not None:
+        viva = cor_valor_maximo(*cor_linear[:3])
+        tom = tuple(1.0 - 0.35 * (1.0 - c) for c in viva[:3])    # leve tom da cor
+    return {
+        'filtro': tuple(math.sqrt(c) for c in tom) + (1.0,),
+        'camada': 1.0 - math.sqrt(1.0 - camada),
+        'cor_camada': tuple(cor_linear[:3] if cor_linear is not None else (0.6, 0.6, 0.6)) + (1.0,),
+        'cor_borda': tuple(0.8 * c for c in tom) + (1.0,),
+    }
+
+
 # --- Rotação do modelo de resina: segue o transform do desenho no SVG ---
 # Matriz SVG (a, b, c, d, e, f): x' = a*x + c*y + e, y' = b*x + d*y + f. No SVG o Y aponta para baixo,
 # então ângulo positivo = sentido HORÁRIO na tela.

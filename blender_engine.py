@@ -20,7 +20,7 @@ import malha_logica  # noqa: E402
 REGRAS_MATERIAIS = {    
     # ACRÍLICOS
     '#ed3237': { 'tipo': 'ACRILICO', 'nome_material': 'acrilico_padrão', 'extrusao': 0.001, 'roughness': 0.003, 'transmission': 0.8, 'ior': 1.8 },
-    '#fff212': { 'tipo': 'ACRILICO', 'nome_material': 'Acrilico_transparente', 'extrusao': 0.001, 'roughness': 0.001, 'transmission': 1.0, 'ior': 2 },
+    '#fff212': { 'tipo': 'ACRILICO', 'nome_material': 'Acrilico_transparente', 'extrusao': 0.001, 'roughness': 0.02, 'transmission': 1.0, 'ior': 1.49, 'cristal': True },
     '#d2ae6d': { 'tipo': 'ACRILICO', 'nome_material': 'Acrilico_Dourado', 'extrusao': 0.001, 'roughness': 0.003, 'transmission': 0.8, 'ior': 1.8 },
         
     # MDFs
@@ -357,9 +357,16 @@ def analisar_e_preparar_svg(caminho_svg):
                     contador += 1
                     
                     cor_fill_real = fill.strip() if fill and fill.strip() not in ['none', ''] else 'Nenhum'
+                    opacidade, invalidos = malha_logica.ler_opacidade(filho, pais)
+                    for texto in invalidos:
+                        print(f">>> Aviso: {id_obj}: opacidade inválida ignorada ({texto})", flush=True)
+                    if opacidade <= 0 and REGRAS_MATERIAIS[cor_contorno]['tipo'] in malha_logica.TIPOS_COM_OPACIDADE:
+                        print(f">>> Aviso: {id_obj}: opacidade 0 no SVG; a peça continua no troféu, como "
+                              "acrílico totalmente transparente", flush=True)
                     dados_extraidos[id_obj] = {
-                        'contorno': cor_contorno, 
-                        'preenchimento': cor_fill_real
+                        'contorno': cor_contorno,
+                        'preenchimento': cor_fill_real,
+                        'opacidade': opacidade
                     }
                     if REGRAS_MATERIAIS[cor_contorno]['tipo'] == 'RESINA_AREA':
                         transforms, no = [], filho
@@ -686,6 +693,82 @@ def mapear_e_ordenar_elementos(objetos_importados, dados_extraidos):
     elementos_mapeados.sort(key=lambda x: (0 if x['eh_base'] else 1, x['indice_svg']))
     return elementos_mapeados
 
+def aplicar_material_cristal(mat, parametros, roughness, ior):
+    """Acrílico transparente (chapa fina, sem refração): o que está atrás aparece direto, mais o reflexo
+    de Fresnel na superfície e a borda de corte clara. Só transparência e brilho: vale igual no Cycles e
+    no EEVEE (sem raytracing) e a sombra sai clara, não preta. Com opacidade no SVG, uma camada na cor do
+    preenchimento cobre essa fração."""
+    ativar_nodes(mat)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    nodes.clear()
+    if hasattr(mat, "surface_render_method"):
+        mat.surface_render_method = 'DITHERED'   # EEVEE: camadas na ordem certa
+    if hasattr(mat, "use_transparent_shadow"):
+        mat.use_transparent_shadow = True
+
+    def conta(operacao, a, b=None):
+        no = nodes.new('ShaderNodeMath')
+        no.operation = operacao
+        for entrada, valor in zip(no.inputs, (a, b)):
+            if isinstance(valor, (int, float)):
+                entrada.default_value = valor
+            elif valor is not None:
+                links.new(valor, entrada)
+        return no.outputs[0]
+
+    def mistura(fator, shader_a, shader_b):
+        no = nodes.new('ShaderNodeMixShader')
+        if isinstance(fator, (int, float)):
+            no.inputs[0].default_value = fator
+        else:
+            links.new(fator, no.inputs[0])
+        links.new(shader_a, no.inputs[1])
+        links.new(shader_b, no.inputs[2])
+        return no.outputs[0]
+
+    geometria = nodes.new('ShaderNodeNewGeometry')
+    produto = nodes.new('ShaderNodeVectorMath')
+    produto.operation = 'DOT_PRODUCT'
+    links.new(geometria.outputs['Normal'], produto.inputs[0])
+    links.new(geometria.outputs['Incoming'], produto.inputs[1])
+    # Schlick: F = F0 + (1-F0)(1-cos)^5, só na face voltada para a câmera (o nó Fresnel, sem refração,
+    # viraria espelho por dentro da chapa)
+    f0 = ((ior - 1.0) / (ior + 1.0)) ** 2
+    rasante = conta('POWER', conta('SUBTRACT', 1.0, conta('ABSOLUTE', produto.outputs['Value'])), 5.0)
+    fresnel = conta('ADD', f0, conta('MULTIPLY', rasante, 1.0 - f0))
+    fresnel = conta('MULTIPLY', fresnel, conta('SUBTRACT', 1.0, geometria.outputs['Backfacing']))
+
+    filtro = nodes.new('ShaderNodeBsdfTransparent')
+    filtro.inputs['Color'].default_value = parametros['filtro']
+    reflexo = nodes.new('ShaderNodeBsdfGlossy')
+    reflexo.inputs['Color'].default_value = (1.0, 1.0, 1.0, 1.0)
+    reflexo.inputs['Roughness'].default_value = roughness
+    vidro = mistura(fresnel, filtro.outputs['BSDF'], reflexo.outputs['BSDF'])
+
+    if parametros['camada'] > 0:
+        cor = nodes.new('ShaderNodeBsdfPrincipled')
+        cor.inputs['Base Color'].default_value = parametros['cor_camada']
+        cor.inputs['Roughness'].default_value = 0.15
+        cor.inputs['IOR'].default_value = ior
+        vidro = mistura(parametros['camada'], vidro, cor.outputs['BSDF'])
+
+    # Borda de corte (faces laterais da extrusão, no Z local): clara, como no acrílico de verdade
+    normal = nodes.new('ShaderNodeVectorTransform')
+    normal.vector_type = 'NORMAL'
+    normal.convert_from, normal.convert_to = 'WORLD', 'OBJECT'
+    links.new(geometria.outputs['True Normal'], normal.inputs['Vector'])
+    eixos = nodes.new('ShaderNodeSeparateXYZ')
+    links.new(normal.outputs['Vector'], eixos.inputs['Vector'])
+    lateral = conta('LESS_THAN', conta('ABSOLUTE', eixos.outputs['Z']), 0.5)
+    borda = nodes.new('ShaderNodeBsdfPrincipled')
+    borda.inputs['Base Color'].default_value = parametros['cor_borda']
+    borda.inputs['Roughness'].default_value = 0.1
+    borda.inputs['IOR'].default_value = ior
+    final = mistura(conta('MULTIPLY', lateral, 0.4), vidro, borda.outputs['BSDF'])
+
+    saida = nodes.new('ShaderNodeOutputMaterial')
+    links.new(final, saida.inputs['Surface'])
+
 def carregar_imagem_do_adesivo(caminho_imagem):
     """Lê sempre o arquivo da pasta do troféu. Nunca procura pelo nome: a cena .blend pode guardar
     uma imagem antiga com o mesmo nome. Devolve None (com aviso no log) se não der para abrir."""
@@ -708,6 +791,8 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis,usar_ve
     idx_imagem_global = 0
     suporte_dos_objetos = {}
     materiais_adesivo = {}   # só os criados agora: os guardados na cena têm a arte antiga
+    materiais_cristal = {}   # idem: um salvo na cena pode ter outra aparência
+    transparentes = {'contorno': 0, 'opacidade': 0}
 
     for item in elementos_mapeados:
         obj = item['obj']
@@ -797,6 +882,25 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis,usar_ve
         else:
             mat = bpy.data.materials.get(nome_mat_unico)
 
+        # --- ACRÍLICO TRANSPARENTE (contorno cristal ou opacidade no SVG): só muda a aparência ---
+        opacidade = dados.get('opacidade', 1.0)
+        motivo = malha_logica.motivo_transparencia(regra, opacidade)
+        if motivo:
+            tem_cor = preenchimento_val.startswith('#') and preenchimento_val.lower() not in ['#fff', '#ffffff']
+            cor_hex = preenchimento_val.replace('#', '').lower() if tem_cor else 'incolor'
+            opacidade_mat = opacidade if motivo == 'opacidade' else 1.0
+            nome_mat_unico = f"Mat_Cristal_{regra['nome_material']}_{cor_hex}_o{round(opacidade_mat * 1000)}"
+            mat = materiais_cristal.get(nome_mat_unico)
+            if not mat:
+                mat = materiais_cristal[nome_mat_unico] = bpy.data.materials.new(name=nome_mat_unico)
+                cristal = regra.get('cristal')   # por opacidade sobre MDF/outro: números do acrílico
+                aplicar_material_cristal(mat, malha_logica.parametros_cristal(cor_svg_rgba if tem_cor else None, opacidade_mat),
+                                         regra['roughness'] if cristal else 0.02, regra['ior'] if cristal else 1.49)
+            transparentes[motivo] += 1
+            obj.data.materials.append(mat)
+            bpy.context.view_layer.update()
+            continue
+
         # --- CRIAÇÃO OU ATUALIZAÇÃO DO MATERIAL ---
         if tipo_material in ['MDF', 'MDF_COSTAS', 'BASE'] and usar_textura:
             if not mat:
@@ -881,6 +985,15 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis,usar_ve
             materiais_adesivo[nome_mat_unico] = mat
         obj.data.materials.append(mat)
         bpy.context.view_layer.update()
+
+    total = sum(transparentes.values())
+    if total:
+        # Cada peça atravessada gasta duas passagens do raio (frente e verso)
+        cycles = getattr(bpy.context.scene, "cycles", None)
+        if cycles is not None and getattr(cycles, "transparent_max_bounces", 16) < 16:
+            cycles.transparent_max_bounces = 16
+        print(f">>> Transparência: {total} peça(s) transparente(s) ({transparentes['contorno']} pelo contorno, "
+              f"{transparentes['opacidade']} pela opacidade do SVG)", flush=True)
 
     return suporte_dos_objetos
 
