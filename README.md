@@ -106,6 +106,8 @@ Na prévia rápida (EEVEE) o estúdio é aproximado: as luzes de contorno não t
 
 **Acrílico:** a cor do acrílico usa HSV com **Value = 1** (sem preto e sem escurecimento; preto/sem cor vira branco), para refletir melhor. O adesivo continua com o padrão de sempre.
 
+**Acrílico transparente:** o contorno `#fff212` é acrílico cristal (IOR 1,49): o que está atrás aparece, com reflexo na superfície e borda clara; o preenchimento dá um leve tom e sem preenchimento é incolor. Uma peça de acrílico, MDF ou base com **opacidade menor que 100% no SVG** (`opacity` ou `fill-opacity`, inclusive de grupos) também fica transparente, com a cor do preenchimento na proporção da opacidade. Muda só a aparência: espessura e montagem continuam as do contorno. Adesivo, resina, plotter e acrílico gravado não mudam.
+
 **Configurações em seções:** cada cartão (Programas e pastas, Renderização) é uma seção recolhível, com cabeçalho clicável (▸ recolhido / ▾ aberto). Ao abrir as Configurações só a primeira vem aberta (Tk e web).
 
 **Configurações na interface web:** quatro seções (Programas e pastas, Renderização, Malha 3D, Animação de câmera), com um resumo ao lado do título quando fechadas; escala de referência e ajustes finos da malha em **Avançado**; dica e unidade nos campos; opção que depende de outra fica cinza, com o motivo; no fim, uma linha diz se o Blender foi encontrado. A **Prévia rápida da animação** fica na tela Upload, logo abaixo das câmeras (vale e é salva na hora; só habilita com a animação de câmera ligada e salva). Na reserva em Tkinter ela continua nas Configurações.
