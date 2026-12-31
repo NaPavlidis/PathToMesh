@@ -6,6 +6,7 @@ import mathutils  # type: ignore[reportMissingImports]
 import math 
 import sys
 import shutil
+import tempfile
 import time
 
 # O Blender roda este arquivo com --python: a pasta do projeto não entra sozinha no sys.path
@@ -319,10 +320,10 @@ def analisar_e_preparar_svg(caminho_svg):
         for filho in list(pai):
             tag_filho = filho.tag.split('}')[-1]
             if tag_filho == 'image':
-                for attr, val in filho.attrib.items():
-                    if attr.endswith('href') and not val.startswith('data:'):
-                        imagens_no_svg.append(val)
-                        break
+                # "href" (SVG 2) vale mais que "xlink:href"; arquivo e embutida entram na mesma lista
+                href = filho.get('href') or next((v for a, v in filho.attrib.items() if a.endswith('href')), '')
+                if href:
+                    imagens_no_svg.append(href.strip())
                 elementos_para_remover.append((pai, filho))
                 continue
             elif tag_filho in ['clipPath', 'mask']:
@@ -394,25 +395,42 @@ def analisar_e_preparar_svg(caminho_svg):
         pasta_imagens = os.path.join(pasta_svg, f"{nome_arquivo_svg}_Images")
         
     imagens_disponiveis = []
-    if os.path.exists(pasta_imagens):
-        for img_nome in imagens_no_svg:
-            caminho_img = malha_logica.caminho_imagem_svg(pasta_imagens, img_nome)
-            if caminho_img not in imagens_disponiveis:
-                imagens_disponiveis.append(caminho_img)
-        # Uma imagem que falta continua na lista (avisada ao aplicar): tirá-la deslocaria as seguintes.
-        if not any(os.path.exists(c) for c in imagens_disponiveis):
-            imagens_disponiveis = []
-            for arquivo in sorted(os.listdir(pasta_imagens), key=malha_logica.ordem_natural):
-                if arquivo.lower().endswith(('.png', '.jpg', '.jpeg')):
-                    imagens_disponiveis.append(os.path.join(pasta_imagens, arquivo))
-            if imagens_disponiveis:
-                print(f">>> Aviso: nenhuma imagem citada no SVG foi achada em {os.path.basename(pasta_imagens)}; "
-                      "usando as imagens da pasta em ordem de nome. Confira os adesivos.", flush=True)
+    pasta_embutidas = None
+    # Uma imagem que falta continua na lista (avisada ao aplicar): tirá-la deslocaria as seguintes.
+    for posicao, href in enumerate(imagens_no_svg, 1):
+        if href.lower().startswith('data:'):
+            if pasta_embutidas is None:   # temporária e própria: nada é gravado na pasta do usuário
+                pasta_embutidas = tempfile.mkdtemp(prefix=malha_logica.PREFIXO_PASTA_EMBUTIDAS)
+            caminho_img, erro = malha_logica.extrair_imagem_embutida(href, pasta_embutidas)
+            if erro:
+                print(f">>> Aviso: imagem embutida {posicao} do SVG ignorada: {erro}", flush=True)
+        else:
+            caminho_img = malha_logica.caminho_imagem_svg(pasta_imagens, href)
+        if caminho_img not in imagens_disponiveis:
+            imagens_disponiveis.append(caminho_img)
+
+    # A pasta em ordem de nome só vale quando o SVG não cita imagem nenhuma.
+    if not imagens_no_svg and os.path.isdir(pasta_imagens):
+        for arquivo in sorted(os.listdir(pasta_imagens), key=malha_logica.ordem_natural):
+            if arquivo.lower().endswith(('.png', '.jpg', '.jpeg')):
+                imagens_disponiveis.append(os.path.join(pasta_imagens, arquivo))
+        if imagens_disponiveis:
+            print(f">>> Aviso: o SVG não cita imagem; usando as de {os.path.basename(pasta_imagens)} "
+                  "em ordem de nome. Confira os adesivos.", flush=True)
+            pecas = sum(REGRAS_MATERIAIS[d['contorno']]['tipo'] == 'ADESIVO' for d in dados_extraidos.values())
+            if pecas != len(imagens_disponiveis):
+                print(f">>> Aviso: a pasta tem {len(imagens_disponiveis)} imagem(ns) para {pecas} peça(s) "
+                      "de adesivo.", flush=True)
 
     caminho_temp = os.path.join(pasta_svg, "temp_import.svg")
     tree.write(caminho_temp)
     
     return caminho_temp, dados_extraidos, imagens_disponiveis
+
+def apagar_imagens_extraidas(imagens):
+    """Remove a pasta temporária das imagens embutidas (as já carregadas ficam guardadas na cena)."""
+    for pasta in {os.path.dirname(c) for c in imagens if malha_logica.eh_imagem_extraida(c)}:
+        shutil.rmtree(pasta, ignore_errors=True)
 
 def desselecionar_tudo():
     # bpy.ops.object.select_all falha ("context is incorrect") em --background no Blender 5.x,
@@ -769,14 +787,17 @@ def aplicar_material_cristal(mat, parametros, roughness, ior):
     links.new(final, saida.inputs['Surface'])
 
 def carregar_imagem_do_adesivo(caminho_imagem):
-    """Lê sempre o arquivo da pasta do troféu. Nunca procura pelo nome: a cena .blend pode guardar
-    uma imagem antiga com o mesmo nome. Devolve None (com aviso no log) se não der para abrir."""
+    """Lê sempre o arquivo do troféu (da pasta, ou o extraído do SVG). Nunca procura pelo nome: a cena
+    .blend pode guardar uma imagem antiga com o mesmo nome. Devolve None (com aviso no log) se não der
+    para abrir."""
     if not os.path.exists(caminho_imagem):
         print(f">>> Aviso: imagem do adesivo não encontrada: {caminho_imagem}", flush=True)
         return None
     try:
         imagem = bpy.data.images.load(filepath=caminho_imagem, check_existing=False)
         if imagem.size[0]:   # arquivo corrompido "carrega" com tamanho 0
+            if malha_logica.eh_imagem_extraida(caminho_imagem):
+                imagem.pack()   # o arquivo temporário é apagado depois
             return imagem
         bpy.data.images.remove(imagem)
         motivo = "arquivo inválido"
@@ -1795,10 +1816,13 @@ def processar_svg_no_blender(
     caminho_temp, dados_extraidos, imagens_disponiveis = analisar_e_preparar_svg(caminho_svg)
     if not caminho_temp: return
 
-    objetos_importados = importar_e_converter_svg(caminho_temp, opcoes_malha)
-    elementos_mapeados = mapear_e_ordenar_elementos(objetos_importados, dados_extraidos)
-    marcar_etapa("materiais", "Aplicando materiais, texturas e extrusões")
-    suporte_dos_objetos = aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_verniz,usar_textura, opcoes_malha)
+    try:
+        objetos_importados = importar_e_converter_svg(caminho_temp, opcoes_malha)
+        elementos_mapeados = mapear_e_ordenar_elementos(objetos_importados, dados_extraidos)
+        marcar_etapa("materiais", "Aplicando materiais, texturas e extrusões")
+        suporte_dos_objetos = aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis, usar_verniz,usar_textura, opcoes_malha)
+    finally:
+        apagar_imagens_extraidas(imagens_disponiveis)
     marcar_etapa("montagem", "Montando o troféu (corpo, costas e resina)")
     pecas_corpo = erguer_corpo_principal_do_trofeu(elementos_mapeados, suporte_dos_objetos)
     processar_mdf_costas(elementos_mapeados, pecas_corpo, suporte_dos_objetos)

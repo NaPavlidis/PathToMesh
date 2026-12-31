@@ -4,7 +4,9 @@ O blender_engine.py usa estas funções com bmesh; aqui fica o que dá para test
 valores padrão, limites (clamp), texto passado ao Blender, quanto de bevel/merge cada peça aguenta
 e quais arestas recebem bevel.
 """
+import base64
 import colorsys
+import hashlib
 import math
 import os
 import re
@@ -22,6 +24,46 @@ def caminho_imagem_svg(pasta_imagens, href):
         if os.path.exists(decodificado):
             return decodificado
     return literal
+
+
+PREFIXO_PASTA_EMBUTIDAS = "ptm_adesivos_"   # pasta temporária das imagens embutidas no SVG
+MAX_BYTES_EMBUTIDA = 64 * 1024 * 1024
+_ASSINATURAS = {"png": (b"\x89PNG\r\n\x1a\n", ".png"), "jpeg": (b"\xff\xd8\xff", ".jpg"),
+                "jpg": (b"\xff\xd8\xff", ".jpg")}
+
+
+def extrair_imagem_embutida(href, pasta):
+    """Grava em `pasta` a imagem de um href "data:image/...;base64,". Devolve (caminho, erro).
+    Só PNG/JPEG de verdade (assinatura conferida) e até MAX_BYTES_EMBUTIDA. Com erro, o caminho não
+    existe, mas continua ocupando a posição da imagem na lista. O nome vem só do conteúdo (imagens
+    iguais dão o mesmo caminho), nunca do SVG."""
+    nome = "embutida_" + hashlib.sha1(href.encode("utf-8")).hexdigest()[:16]
+    invalida = os.path.join(pasta, nome + "_invalida.png")
+    cabecalho, _, texto = href.partition(",")
+    partes = cabecalho.strip().lower().split(";")
+    formato = partes[0].removeprefix("data:image/")
+    if formato not in _ASSINATURAS or "base64" not in partes[1:]:
+        return invalida, "só PNG ou JPEG em base64"
+    limite = f"maior que {MAX_BYTES_EMBUTIDA // (1024 * 1024)} MB"
+    if len(texto) > MAX_BYTES_EMBUTIDA * 3 // 2:   # folga para quebras de linha
+        return invalida, limite
+    try:
+        dados = base64.b64decode("".join(unquote(texto).split()), validate=True)
+    except ValueError:
+        return invalida, "base64 inválido"
+    if len(dados) > MAX_BYTES_EMBUTIDA:
+        return invalida, limite
+    assinatura, extensao = _ASSINATURAS[formato]
+    if not dados.startswith(assinatura):
+        return invalida, "o conteúdo não é PNG/JPEG"
+    caminho = os.path.join(pasta, nome + extensao)
+    with open(caminho, "wb") as arquivo:
+        arquivo.write(dados)
+    return caminho, ""
+
+
+def eh_imagem_extraida(caminho):
+    return os.path.basename(os.path.dirname(caminho)).startswith(PREFIXO_PASTA_EMBUTIDAS)
 
 
 def ordem_natural(nome):
