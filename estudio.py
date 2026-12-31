@@ -524,22 +524,25 @@ def guardar_foto(scene, camera, caminho, antes):
 
 
 def garantir_referencia(scene, previa):
-    """Prévia sem nenhuma foto válida nesta execução: tira uma referência pequena no Cycles. Chamar
-    ANTES de animar o estúdio e de mudar o motor ou o formato."""
+    """Prévia sem a foto da Camera_Principal nesta execução: tira uma referência pequena dela no Cycles
+    (a capa do vídeo é frontal; a foto de outro ângulo só serve se isto falhar). Chamar ANTES de animar o
+    estúdio e de mudar o motor ou o formato."""
     global _referencia
-    if _ativo is None or not previa or (_referencia and "foto" in _referencia):
+    if _ativo is None or not previa:
+        return
+    if _referencia and "foto" in _referencia and _referencia["camera"].name == CAMERA_REFERENCIA:
         return
     camera = bpy.data.objects.get(CAMERA_REFERENCIA)
     if camera is None:
         return
     try:
         cores = (_referencia or {}).get("cores") or _ler_cores(scene)
-        with _medindo(scene, camera, scene.frame_current) as renderizar:
+        with cores_das_fotos(scene), _medindo(scene, camera, scene.frame_current) as renderizar:
             scene.render.engine = 'CYCLES'
             scene.cycles.samples = MEDIDA_SAMPLES_CYCLES
             scene.cycles.use_denoising = False
             _referencia = {"cores": cores, "pixels": renderizar(), "camera": camera, "quadro": scene.frame_current}
-        print(">>> Prévia rápida: sem foto nesta execução; referência de brilho pequena feita no Cycles", flush=True)
+        print(">>> Prévia rápida: sem foto da Camera_Principal; referência de brilho pequena feita no Cycles", flush=True)
     except Exception as e:
         _aviso(f"referência de brilho não gerada ({e})")
 
