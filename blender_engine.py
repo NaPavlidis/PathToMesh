@@ -20,7 +20,7 @@ import malha_logica  # noqa: E402
 REGRAS_MATERIAIS = {    
     # ACRÍLICOS
     '#ed3237': { 'tipo': 'ACRILICO', 'nome_material': 'acrilico_padrão', 'extrusao': 0.001, 'roughness': 0.003, 'transmission': 0.8, 'ior': 1.8 },
-    '#fff212': { 'tipo': 'ACRILICO', 'nome_material': 'Acrilico_transparente', 'extrusao': 0.001, 'roughness': 0.02, 'transmission': 1.0, 'ior': 1.49, 'cristal': True },
+    '#fff212': { 'tipo': 'ACRILICO', 'nome_material': 'Acrilico_transparente', 'extrusao': 0.001, 'roughness': 0.001, 'transmission': 1.0, 'ior': 2, 'cristal': True },
     '#d2ae6d': { 'tipo': 'ACRILICO', 'nome_material': 'Acrilico_Dourado', 'extrusao': 0.001, 'roughness': 0.003, 'transmission': 0.8, 'ior': 1.8 },
         
     # MDFs
@@ -361,8 +361,7 @@ def analisar_e_preparar_svg(caminho_svg):
                     for texto in invalidos:
                         print(f">>> Aviso: {id_obj}: opacidade inválida ignorada ({texto})", flush=True)
                     if opacidade <= 0 and REGRAS_MATERIAIS[cor_contorno]['tipo'] in malha_logica.TIPOS_COM_OPACIDADE:
-                        print(f">>> Aviso: {id_obj}: opacidade 0 no SVG; a peça continua no troféu, como "
-                              "acrílico totalmente transparente", flush=True)
+                        print(f">>> Aviso: {id_obj}: opacidade 0 no SVG; a peça continua no troféu", flush=True)
                     dados_extraidos[id_obj] = {
                         'contorno': cor_contorno,
                         'preenchimento': cor_fill_real,
@@ -790,6 +789,23 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis,usar_ve
     materiais_cristal = {}   # idem: um salvo na cena pode ter outra aparência
     transparentes = {'contorno': 0, 'opacidade': 0}
 
+    # Troféu com muita área transparente fica opaco como sempre foi: o render não pode ficar mais lento
+    pecas = []
+    for item in elementos_mapeados:
+        if item['tipo_material'] == 'MDF_COSTAS':
+            continue   # desenhada à parte no SVG: aumentaria o retângulo do troféu
+        obj = item['obj']
+        escala = obj.matrix_world.to_scale()
+        area = sum(p.area for p in obj.data.polygons) * abs(escala.x * escala.y)
+        motivo = malha_logica.motivo_transparencia(item['regra'], item['dados'].get('opacidade', 1.0))
+        pecas.append((area, obter_caixa_de_colisao(obj), bool(motivo)))
+    fracao = malha_logica.fracao_transparente(pecas)
+    pode_transparecer = fracao <= malha_logica.LIMITE_AREA_TRANSPARENTE
+    if fracao > 0:
+        print(f">>> Transparência: peças transparentes cobrem {fracao:.0%} do troféu (limite "
+              f"{malha_logica.LIMITE_AREA_TRANSPARENTE:.0%})"
+              + ("" if pode_transparecer else "; ficam opacas para o render não demorar mais"), flush=True)
+
     for item in elementos_mapeados:
         obj = item['obj']
         nome_base = item['nome_base']
@@ -881,7 +897,7 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis,usar_ve
         # --- ACRÍLICO TRANSPARENTE (contorno cristal ou opacidade no SVG): só muda a aparência ---
         opacidade = dados.get('opacidade', 1.0)
         motivo = malha_logica.motivo_transparencia(regra, opacidade)
-        if motivo:
+        if motivo and pode_transparecer:
             tem_cor = preenchimento_val.startswith('#') and preenchimento_val.lower() not in ['#fff', '#ffffff']
             cor_hex = preenchimento_val.replace('#', '').lower() if tem_cor else 'incolor'
             opacidade_mat = opacidade if motivo == 'opacidade' else 1.0
@@ -889,9 +905,8 @@ def aplicar_materiais_e_empilhar(elementos_mapeados, imagens_disponiveis,usar_ve
             mat = materiais_cristal.get(nome_mat_unico)
             if not mat:
                 mat = materiais_cristal[nome_mat_unico] = bpy.data.materials.new(name=nome_mat_unico)
-                cristal = regra.get('cristal')   # por opacidade sobre MDF/outro: números do acrílico
                 aplicar_material_cristal(mat, malha_logica.parametros_cristal(cor_svg_rgba if tem_cor else None, opacidade_mat),
-                                         regra['roughness'] if cristal else 0.02, regra['ior'] if cristal else 1.49)
+                                         0.02, 1.49)   # rugosidade e IOR do acrílico
             transparentes[motivo] += 1
             obj.data.materials.append(mat)
             bpy.context.view_layer.update()

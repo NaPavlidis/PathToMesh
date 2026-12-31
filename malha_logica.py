@@ -314,6 +314,25 @@ def ler_opacidade(elemento, pais):
     return total * (1.0 if do_fill is None else do_fill), invalidos
 
 
+# Ver através da peça custa tempo de render (medido: foto +50% com ~44% do troféu transparente, ou
+# cerca de 1% de tempo a mais por 1% de área). Acima deste limite o troféu sai com os materiais opacos.
+LIMITE_AREA_TRANSPARENTE = 0.05
+
+
+def fracao_transparente(pecas):
+    """pecas = [(área da face, (min_x, max_x, min_y, max_y), é transparente)]. Devolve quanto do
+    retângulo que envolve o troféu é coberto por peças transparentes (sobrepostas contam cada uma)."""
+    if not pecas:
+        return 0.0
+    caixas = [caixa for _, caixa, _ in pecas]
+    largura = max(c[1] for c in caixas) - min(c[0] for c in caixas)
+    altura = max(c[3] for c in caixas) - min(c[2] for c in caixas)
+    area = sum(a for a, _, transparente in pecas if transparente)
+    if largura * altura <= 0:
+        return 1.0 if area > 0 else 0.0
+    return area / (largura * altura)
+
+
 def motivo_transparencia(regra, opacidade):
     """'opacidade', 'contorno' ou None (peça opaca/espelhada, como a regra manda)."""
     if opacidade < 0.999 and regra.get('tipo') in TIPOS_COM_OPACIDADE:
